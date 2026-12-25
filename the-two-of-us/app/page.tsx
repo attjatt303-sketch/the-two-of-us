@@ -78,7 +78,7 @@ function Station(){
    <planeGeometry args={[60,50]}/>
    <meshStandardMaterial color="#242b31" roughness={.92}/>
   </mesh>
-  <ModelAsset file="island-platform.glb" position={[0,-2.9,1]} scale={1.55} collider/>
+  <ModelAsset file="island-platform.glb" position={[0,-2.9,1]} scale={1.55}/>
   <ModelAsset file="platform-canopy.glb" position={[0,-.15,1]} scale={1.45}/>
   <ModelAsset file="station-footbridge.glb" position={[0,.05,-7]} scale={.8}/>
   <ModelAsset file="ticket-office.glb" position={[-10,0,-5]} scale={1.15}/>
@@ -234,7 +234,7 @@ function CoupleCharacters({
   if(keys.current.q)cameraYaw.current+=step*1.45;
   if(keys.current.e)cameraYaw.current-=step*1.45;
   forward.set(Math.sin(cameraYaw.current),0,Math.cos(cameraYaw.current));
-  right.set(-forward.z,0,forward.x);
+  right.set(forward.z,0,-forward.x);
   move.copy(forward).multiplyScalar(iz).addScaledVector(right,ix);
   if(move.lengthSq()>1)move.normalize();
   const current=rb.linvel();
