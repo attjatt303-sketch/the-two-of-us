@@ -260,8 +260,8 @@ function CoupleCharacters({
 
  const startingX=slot===1?-1.2:1.2;
  return <>
-  <RigidBody ref={body} position={[position[0]+startingX,.98,position[2]]} colliders={false} enabledRotations={[false,false,false]} linearDamping={3.5} angularDamping={8} friction={0} restitution={0} ccd>
-   <CapsuleCollider args={[.48,.3]} friction={0} restitution={0}/>
+  <RigidBody ref={body} position={[position[0]+startingX,.82,position[2]]} colliders={false} enabledRotations={[false,false,false]} linearDamping={2.2} angularDamping={8} friction={1} restitution={0} ccd>
+   <CapsuleCollider args={[.48,.3]} friction={1} restitution={0}/>
    <group ref={visual} position={[0,-.55,0]}>
     <InvestigatorAvatar character={selectedCharacter} moving={localMoving}/>
    </group>
@@ -302,24 +302,29 @@ function World({chapter,onInspect,inspected,roomId,userId,slot,selectedCharacter
   <pointLight position={[-8,4,1]} color="#ffad62" intensity={26} distance={18}/><pointLight position={[2,5,-5]} color="#8dbbe8" intensity={20} distance={20}/>
   <Physics gravity={[0,-9.81,0]} timeStep="vary" interpolate>
     <RigidBody type="fixed" colliders={false}><CuboidCollider args={[30,.25,25]} position={[0,-.48,0]} friction={1}/></RigidBody>
-    {/* Solid collision volumes for station architecture and scenery. These are physics colliders, not visual-only blockers. */}
-    <RigidBody type="fixed" colliders={false}>
-      <CuboidCollider args={[2.9,1.5,2.6]} position={[-10,1.5,-5]}/>
-      <CuboidCollider args={[2.5,1.5,1.65]} position={[8,1.5,1]}/>
-      <CuboidCollider args={[.55,1.2,.55]} position={[-7,1.2,3]}/>
-      <CuboidCollider args={[1.7,1.4,1.25]} position={[-9,1.4,5]}/>
-      <CuboidCollider args={[1.2,.55,.65]} position={[4, .55,2]}/><CuboidCollider args={[1.2,.55,.65]} position={[6,.55,2]}/>
-      <CuboidCollider args={[5.5,1.5,1.6]} position={[0,1.5,-3]}/>
-      <CuboidCollider args={[2.2,3,2.2]} position={[13,3,-8]}/>
-      <CuboidCollider args={[2.8,3,2.8]} position={[18,3,9]}/>
-      <CuboidCollider args={[.45,2,2.7]} position={[-4.2,2,-20]}/>
-      <CuboidCollider args={[.45,2,2.7]} position={[4.2,2,-20]}/>
-      <CuboidCollider args={[4,2,.3]} position={[0,2,-22.5]}/>
-      <CuboidCollider args={[3.2,1.6,2.7]} position={[-18,1.6,-7]}/>
-      {[-5,0,5].map(z=><CuboidCollider key={z} args={[2.8,1.5,2.2]} position={[23,1.5,z-3]}/>)}
-      {/* World perimeter prevents walking off the playable station grounds. */}
-      <CuboidCollider args={[30,3,.5]} position={[0,1.5,-25]}/><CuboidCollider args={[30,3,.5]} position={[0,1.5,25]}/>
-      <CuboidCollider args={[.5,3,25]} position={[-30,1.5,0]}/><CuboidCollider args={[.5,3,25]} position={[30,1.5,0]}/>
+    {/* Collision layout: compact colliders around structures, clear walking lanes. */}
+    <RigidBody type="fixed" colliders={false} friction={1}>
+      {/* Passenger railcar, with platform-side walking lane left open. */}
+      <CuboidCollider args={[1.45,1.55,8.2]} position={[0,1.35,-3]}/>
+      {/* Ticket office and waiting shelter */}
+      <CuboidCollider args={[2.6,1.45,2.25]} position={[-10,1.45,-5]}/>
+      <CuboidCollider args={[2.25,1.45,1.45]} position={[8,1.45,1]}/>
+      {/* Ticket equipment and benches */}
+      <CuboidCollider args={[.42,1.05,.42]} position={[-7,1.05,3]}/>
+      <CuboidCollider args={[1.4,.5,.55]} position={[4,.5,2]}/>
+      <CuboidCollider args={[1.4,.5,.55]} position={[6,.5,2]}/>
+      {/* Water tower and outer service buildings */}
+      <CuboidCollider args={[1.8,2.8,1.8]} position={[13,2.8,-8]}/>
+      <CuboidCollider args={[2.8,1.4,2.4]} position={[-18,1.4,-7]}/>
+      <CuboidCollider args={[2.1,2.8,2.1]} position={[18,2.8,9]}/>
+      {/* Footbridge support posts only; keep the stair approach clear. */}
+      <CuboidCollider args={[.22,2.4,.22]} position={[-4.2,2.4,-20]}/>
+      <CuboidCollider args={[.22,2.4,.22]} position={[4.2,2.4,-20]}/>
+      {/* Yard perimeter */}
+      <CuboidCollider args={[30,3,.5]} position={[0,1.5,-25]}/>
+      <CuboidCollider args={[30,3,.5]} position={[0,1.5,25]}/>
+      <CuboidCollider args={[.5,3,25]} position={[-30,1.5,0]}/>
+      <CuboidCollider args={[.5,3,25]} position={[30,1.5,0]}/>
     </RigidBody>
     <Station/><Rain/>
     <CoupleCharacters position={[0,0,5]} roomId={roomId} userId={userId} slot={slot} selectedCharacter={selectedCharacter} onPartnerStatus={onPartnerStatus}/>
