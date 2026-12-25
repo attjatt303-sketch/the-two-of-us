@@ -118,8 +118,6 @@ function InvestigatorAvatar({character,moving}:{character:"man"|"woman";moving:R
   <primitive object={rig} />
  </group>;
 }
-useGLTF.preload("https://characters.vinish.dev/h1-base-bodies/man-average.glb");
-useGLTF.preload("https://characters.vinish.dev/h1-base-bodies/woman-average.glb");
 function Station(){
  const concreteMaps=useMemo(()=>{
   const size=256, data=new Uint8Array(size*size*4);
