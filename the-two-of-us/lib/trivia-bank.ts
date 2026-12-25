@@ -104,6 +104,102 @@ export const marvelComics=make([
 ["Which villain is the ruler of the Negative Zone in classic Fantastic Four stories?","Annihilus","Blastaar","Super-Skrull","Terrax","0","Annihilus rules the Negative Zone."],
 ["What is the name of the cosmic entity representing death?","Death","Eternity","Infinity","Oblivion","0","Mistress Death is a cosmic embodiment of death."]
 ],"Marvel Comics Canon");
+marvelMCU.push(...make([
+["What is the name of the artificial intelligence that controls the Iron Spider suit?", "Karen", "FRIDAY", "EDITH", "JARVIS", "0", "Karen is the suit's AI voice interface in Spider-Man: Homecoming."],
+["Which Avenger is a former Soviet spy?", "Wanda Maximoff", "Natasha Romanoff", "Yelena Belova", "Melina Vostokoff", "1", "Natasha Romanoff trained as a spy in the Red Room."],
+["What is the name of the village where Clint Barton lives with his family?", "Westview", "New Asgard", "His farm has no stated village name", "Sokovia", "2", "The MCU does not establish a canonical village name for the Barton farm."],
+["Who is the ruler of the Dark Dimension?", "Dormammu", "Mephisto", "Shuma-Gorath", "Kaecilius", "0", "Dormammu rules the Dark Dimension."],
+["Which character is known as the Destroyer of Worlds in the MCU's What If...? context?", "Infinity Ultron", "Ego", "Arishem", "Kang", "0", "Infinity Ultron threatens the multiverse in What If...?" ],
+["What is the name of the ship used by the Eternals to travel through space?", "Benatar", "Domo", "Milano", "Dark Aster", "1", "The Eternals travel in the Domo."],
+["Which character is the first to wield the title of Captain America in the MCU timeline?", "Sam Wilson", "Steve Rogers", "Isaiah Bradley", "John Walker", "1", "Steve Rogers is the first Captain America in the MCU's public history."],
+["What is the name of the organisation that created the Super-Soldier Serum used on Isaiah Bradley?", "HYDRA", "US Army", "SSR", "Ten Rings", "1", "Isaiah Bradley was experimented on by the US military."],
+["Who is the leader of the Kree in Captain Marvel?", "Yon-Rogg", "Supreme Intelligence", "Ronan", "Minn-Erva", "1", "The Supreme Intelligence governs the Kree."],
+["Which character is called the God of Stories in Loki season two?", "He Who Remains", "Classic Loki", "Loki Laufeyson", "Mobius", "2", "Loki embraces a new role tied to the timelines."],
+["What is the name of the device that allows the TVA to prune branches?", "TemPad", "Pruning Baton", "Time Twister", "Quantum Band", "1", "Pruning batons send targets to the Void."],
+["Which character becomes the host of the Venom symbiote in Venom: Let There Be Carnage?", "Eddie Brock", "Cletus Kasady", "Patrick Mulligan", "Anne Weying", "1", "Cletus Kasady bonds with the offspring Carnage."],
+["Who is the Wakandan scientist and inventor in Black Panther?", "Nakia", "Shuri", "Okoye", "Ayo", "1", "Shuri leads Wakandan scientific innovation."],
+["Which MCU film first introduces the character America Chavez?", "Doctor Strange in the Multiverse of Madness", "No Way Home", "WandaVision", "Thor: Love and Thunder", "0", "America Chavez debuts in Multiverse of Madness."],
+["What is the name of the organisation that employs the Punisher in his military backstory?", "US Marine Corps", "SHIELD", "CIA", "SWORD", "0", "Frank Castle is a former US Marine."],
+["Which character is the leader of the New Asgard settlement after Endgame?", "Valkyrie", "Thor", "Sif", "Korg", "0", "Valkyrie becomes ruler of New Asgard."],
+["What is the name of the magical weapon wielded by Moon Knight?", "Crescent darts", "Moon blades", "Khonshu's staff", "Ankh spear", "0", "Moon Knight uses crescent-shaped darts."],
+["Which character is the first MCU Black Widow shown in the Red Room flashbacks?", "Natasha Romanoff", "Yelena Belova", "Melina Vostokoff", "Antonia Dreykov", "0", "Natasha is the original Black Widow in the MCU's central story."],
+["What is the name of the planet where the Guardians meet the Collector?", "Knowhere", "Xandar", "Morag", "Contraxia", "0", "The Collector's museum is on Knowhere."],
+["Which character is known as the Star-Lord?", "Peter Quill", "Yondu Udonta", "Adam Warlock", "Rocket", "0", "Peter Quill uses the Star-Lord alias."]
+],"MCU Canon"));
+marvelComics.push(...make([
+["Which comic storyline features the phrase 'No more mutants'?", "Avengers vs. X-Men", "House of M", "Decimation", "M-Day", "1", "Wanda's words at the end of House of M trigger the Decimation."],
+["Who is the first human host of the Phoenix Force in the original X-Men saga?", "Jean Grey", "Rachel Summers", "Hope Summers", "Emma Frost", "0", "Jean Grey is the iconic early Phoenix host."],
+["Which character is the Sorcerer Supreme known as the Ancient One's successor in classic comics?", "Wong", "Stephen Strange", "Clea", "Jericho Drumm", "1", "Stephen Strange succeeds the Ancient One."],
+["What is the name of the Skrull queen central to Secret Invasion?", "Veranke", "Skrullos", "Anelle", "S'Byll", "0", "Veranke leads the Secret Invasion in the comics."],
+["Which hero is the original Nova, Richard Rider?", "Nova Prime", "Nova Corpsman", "Star-Lord", "Quasar", "0", "Richard Rider becomes Nova Prime."],
+["Who is the main antagonist of the Annihilation event?", "Annihilus", "Kang", "Galactus", "Thanos", "0", "Annihilus leads the Annihilation Wave."],
+["Which character is the daughter of Wolverine and a clone of him?", "X-23 / Laura Kinney", "Daken", "Gabby Kinney", "Jubilee", "0", "Laura Kinney is created from Wolverine's genetic material."],
+["What is the name of the group of cosmic beings that includes Eternity and Infinity?", "Abstract entities", "Eternals", "Celestial Hosts", "Elders of the Universe", "0", "Eternity and Infinity are cosmic abstracts."],
+["Who is the original human host of the Venom symbiote in the main comics continuity?", "Peter Parker", "Eddie Brock", "Flash Thompson", "Mac Gargan", "0", "The symbiote first bonds with Peter before Eddie Brock."],
+["Which hero becomes the Sorcerer Supreme in the 2010s after Stephen Strange loses the title?", "Brother Voodoo", "Wong", "Clea", "Loki", "0", "Jericho Drumm briefly becomes Sorcerer Supreme."],
+["Which comic event pits heroes against each other over the Superhuman Registration Act?", "Civil War", "Secret Wars", "World War Hulk", "Siege", "0", "Civil War centres on the Registration Act."],
+["What is the name of the planet where the Shi'ar Empire is centred?", "Chandilar", "Hala", "Skrullos", "Arakko", "0", "Chandilar is the Shi'ar throneworld."],
+["Which character is the leader of the Starjammers and father of Cyclops?", "Corsair", "Vulcan", "Havok", "Cable", "0", "Christopher Summers is Corsair."],
+["What is the name of the mutant who can manipulate probability and is often called Domino?", "Neena Thurman", "Clarice Ferguson", "Raven Darkholme", "Illyana Rasputin", "0", "Domino's real name is Neena Thurman."],
+["Which villain is responsible for the famous 'Days of Future Past' dystopian timeline?", "Sentinels", "Apocalypse", "Onslaught", "Bastion alone", "0", "Sentinels dominate the future in Days of Future Past."],
+["Who is the ruler of the Dark Dimension in Doctor Strange comics?", "Dormammu", "Mephisto", "Nightmare", "Shuma-Gorath", "0", "Dormammu rules the Dark Dimension."],
+["Which hero is known as the Human Torch in the Fantastic Four?", "Johnny Storm", "Jim Hammond", "Ben Grimm", "Reed Richards", "0", "Johnny Storm is the Fantastic Four's Human Torch."],
+["Which character is the daughter of Magneto and the Scarlet Witch in some earlier comic continuity?", "Polaris", "Wiccan", "Speed", "Luna", "0", "Polaris is Magneto's daughter; Wanda's parentage has changed across eras."],
+["What is the name of the cosmic entity that grants the Enigma Force?", "Uni-Power", "Phoenix Force", "Enigma Force itself", "Power Cosmic", "2", "The Enigma Force is itself the force associated with Captain Universe."],
+["Which Marvel hero is the ruler of the underwater kingdom of Atlantis?", "Namor", "Attuma", "Black Bolt", "Triton", "0", "Namor is the Sub-Mariner and king of Atlantis."]
+],"Marvel Comics Canon"));
+triviaSets.knowledge.q.push(...make([
+["Which country is home to the ancient city of Petra?","Jordan","Egypt","Lebanon","Syria","0","Petra is in Jordan."],
+["What is the capital of Slovenia?","Bratislava","Ljubljana","Zagreb","Sarajevo","1","Ljubljana is Slovenia's capital."],
+["Which blood type is the universal red-cell donor?","AB positive","O negative","A negative","B positive","1","O negative red cells are the universal donor type."],
+["Which scientist discovered penicillin?","Alexander Fleming","Louis Pasteur","Joseph Lister","Robert Koch","0","Fleming discovered penicillin in 1928."],
+["What is the largest internal organ in the human body?","Liver","Lung","Brain","Kidney","0","The liver is the largest internal organ."],
+["Which country has the city of Timbuktu?","Mali","Niger","Chad","Senegal","0","Timbuktu is in Mali."],
+["What is the deepest lake in the world?","Lake Superior","Lake Baikal","Lake Tanganyika","Lake Malawi","1","Lake Baikal is the deepest."],
+["Which element has atomic number 79?","Silver","Gold","Platinum","Mercury","1","Gold has atomic number 79."],
+["What is the capital of Estonia?","Riga","Tallinn","Vilnius","Helsinki","1","Tallinn is Estonia's capital."],
+["Which layer of the atmosphere contains most weather?","Stratosphere","Troposphere","Mesosphere","Thermosphere","1","Weather occurs mainly in the troposphere."],
+["Which country is crossed by both the Equator and Tropic of Capricorn?","Brazil","Kenya","Indonesia","Australia","0","Brazil is crossed by the Equator and Tropic of Capricorn."],
+["What is the largest species of penguin?","King penguin","Emperor penguin","Gentoo penguin","Adelie penguin","1","The emperor penguin is the largest."],
+["Which mathematician is associated with the incompleteness theorems?","Kurt Gödel","Alan Turing","David Hilbert","Bertrand Russell","0","Gödel proved the incompleteness theorems."],
+["What is the capital of Mongolia?","Ulaanbaatar","Astana","Tashkent","Bishkek","0","Ulaanbaatar is Mongolia's capital."],
+["Which ocean current warms western Europe?","Kuroshio","Gulf Stream","Humboldt Current","Labrador Current","1","The Gulf Stream and its extension help moderate western Europe's climate."]
+]));
+triviaSets.bollywood.q.push(...make([
+["Who directed the film Black Friday?","Anurag Kashyap","Vishal Bhardwaj","Madhur Bhandarkar","Ram Gopal Varma","0","Anurag Kashyap directed Black Friday."],
+["Which actor played Sardar Khan in Gangs of Wasseypur?","Manoj Bajpayee","Nawazuddin Siddiqui","Pankaj Tripathi","Richa Chadha","0","Manoj Bajpayee plays Sardar Khan."],
+["Which film features the character Laila, played by Katrina Kaif, in a road-trip story?","Zindagi Na Milegi Dobara","Jab Tak Hai Jaan","Baar Baar Dekho","Ajab Prem Ki Ghazab Kahani","0","Katrina Kaif plays Laila in ZNMD."],
+["Who composed the soundtrack of Taal?","A.R. Rahman","Ismail Darbar","Anu Malik","Jatin-Lalit","0","A.R. Rahman composed Taal."],
+["Which actor played the title character in Shahid?","Rajkummar Rao","Irrfan Khan","Nawazuddin Siddiqui","Vikrant Massey","0","Rajkummar Rao plays Shahid Azmi."],
+["Which film won the National Film Award for Best Feature Film in 2021?","Soorarai Pottru","The Great Indian Kitchen","Ayyappanum Koshiyum","Tanhaji","0","Soorarai Pottru won Best Feature Film at the 68th National Film Awards."],
+["Who directed the film Udaan (2010)?","Vikramaditya Motwane","Anurag Kashyap","Rajat Kapoor","Hansal Mehta","0","Vikramaditya Motwane directed Udaan."],
+["Which actor played the role of Sultan Qureshi in Gangs of Wasseypur?","Pankaj Tripathi","Tigmanshu Dhulia","Jaideep Ahlawat","Manoj Bajpayee","0","Pankaj Tripathi plays Sultan."],
+["Which film features the song 'Agar Tum Saath Ho'?","Tamasha","Yeh Jawaani Hai Deewani","Rockstar","Ae Dil Hai Mushkil","0","The song is from Tamasha."],
+["Who directed the Malayalam film Drishyam?","Jeethu Joseph","Lijo Jose Pellissery","Dileesh Pothan","Priyadarshan","0","Jeethu Joseph directed Drishyam."],
+["Which actor played the lead in Article 15?","Ayushmann Khurrana","Rajkummar Rao","Vicky Kaushal","Siddhant Chaturvedi","0","Ayushmann Khurrana plays Ayan Ranjan."],
+["Which film is based on the life of mathematician Anand Kumar?","Super 30","Hichki","Nil Battey Sannata","Chhichhore","0","Super 30 depicts Anand Kumar's programme."],
+["Who directed the film Pather Panchali?","Satyajit Ray","Mrinal Sen","Ritwik Ghatak","Bimal Roy","0","Satyajit Ray directed Pather Panchali."],
+["Which actor played the lead in Vicky Donor?","Ayushmann Khurrana","Riteish Deshmukh","Abhishek Bachchan","Arjun Kapoor","0","Ayushmann Khurrana made his Hindi film debut in Vicky Donor."],
+["Which film features the character Safeena Firdausi?","Gully Boy","Rockstar","Highway","Raazi","0","Alia Bhatt plays Safeena in Gully Boy."]
+]));
+triviaSets.movies.q.push(...make([
+["Which film features the fictional town of Twin Peaks?","Blue Velvet","Twin Peaks: Fire Walk with Me","Mulholland Drive","The Straight Story","1","Twin Peaks is set in the Washington town of the same name."],
+["Who directed the film Stalker (1979)?","Andrei Tarkovsky","Sergei Eisenstein","Elem Klimov","Aleksandr Sokurov","0","Andrei Tarkovsky directed Stalker."],
+["Which film follows a pianist named Władysław Szpilman?","The Pianist","Shine","Amadeus","The Lives of Others","0","The Pianist is based on Szpilman's memoir."],
+["What is the name of the fictional African country in Black Panther?","Zamunda","Wakanda","Genovia","Sokovia","1","Wakanda is the fictional nation."],
+["Which director made the film In the Mood for Love?","Wong Kar-wai","Ang Lee","John Woo","Tsai Ming-liang","0","Wong Kar-wai directed the film."],
+["Which film features the character Travis Bickle?","Taxi Driver","Raging Bull","The King of Comedy","Mean Streets","0","Robert De Niro plays Travis Bickle."],
+["Who directed the animated film Your Name?","Mamoru Hosoda","Makoto Shinkai","Hayao Miyazaki","Satoshi Kon","1","Makoto Shinkai directed Your Name."],
+["Which film's central character is named Daniel Plainview?","There Will Be Blood","The Master","Boogie Nights","Phantom Thread","0","Daniel Day-Lewis plays Plainview."],
+["What is the name of the computer in 2001: A Space Odyssey?","HAL 9000","Mother","Skynet","Deep Thought","0","HAL 9000 controls the Discovery One."],
+["Which film features the fictional hotel called the Grand Budapest?","The Grand Budapest Hotel","The Royal Tenenbaums","The French Dispatch","Asteroid City","0","The hotel gives the film its title."],
+["Who directed the film City of God?","Fernando Meirelles and Kátia Lund","Walter Salles","Alfonso Cuarón","Alejandro González Iñárritu","0","They co-directed City of God."],
+["Which actor played the title character in Lawrence of Arabia?","Peter O'Toole","Omar Sharif","Alec Guinness","Anthony Quinn","0","Peter O'Toole played T. E. Lawrence."],
+["Which film features a character named Keyser Söze?","The Usual Suspects","Se7en","Primal Fear","L.A. Confidential","0","Keyser Söze is central to The Usual Suspects."],
+["Who directed the film The Seventh Seal?","Ingmar Bergman","Carl Theodor Dreyer","Lars von Trier","Victor Sjöström","0","Ingmar Bergman directed The Seventh Seal."],
+["Which film features the planet Solaris?","Solaris","Stalker","Moon","Aniara","0","Solaris is adapted from Stanisław Lem's novel."]
+]));
+
 export const triviaSets:Record<string,{name:string;levels:string[];q:TriviaQuestion[]}>={
 marvel:{name:"Marvel Multiverse Archives",levels:["MCU Initiate","Earth-616 Scholar","Multiverse Expert","Living Archive"],q:[...marvelMCU,...marvelComics]},
 knowledge:{name:"World Knowledge Expedition",levels:["Curious Explorer","Atlas Scholar","Renaissance Mind","Grandmaster"],q:make([
