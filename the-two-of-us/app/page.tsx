@@ -46,22 +46,41 @@ function ModelAsset({file,position=[0,0,0],rotation=[0,0,0],scale=1,collider=fal
 function InvestigatorAvatar({character,moving}:{character:"man"|"woman";moving:React.RefObject<boolean> | boolean}){
  const root=useRef<THREE.Group>(null);
  const activeAction=useRef<THREE.AnimationAction|null>(null);
+ // Anatomical, proportioned humanoid base bodies; shared 65-bone rig with embedded Idle/Walk/Run/Wave clips.
  const modelUrl=character==="woman"
-  ?"https://models.vinish.dev/animations/mannequin-woman.glb"
-  :"https://models.vinish.dev/animations/mannequin-man.glb";
+  ?"https://characters.vinish.dev/h1-base-bodies/woman-average.glb"
+  :"https://characters.vinish.dev/h1-base-bodies/man-average.glb";
  const {scene,animations}=useGLTF(modelUrl);
  const rig=useMemo(()=>cloneSkinned(scene),[scene]);
- const {actions}=useAnimations(animations,root);
+ // Filter every animation against this exact loaded skeleton. This prevents Three.js
+ // PropertyBinding warnings and broken actions when an imported clip references absent finger bones.
+ const compatibleAnimations=useMemo(()=>{
+  return animations.map(clip=>{
+   const tracks=clip.tracks.filter(track=>{
+    try{
+     const parsed=THREE.PropertyBinding.parseTrackName(track.name);
+     return Boolean(THREE.PropertyBinding.findNode(rig,parsed.nodeName));
+    }catch{return false;}
+   });
+   if(process.env.NODE_ENV!=="production"&&tracks.length!==clip.tracks.length){
+    console.warn(`[Midnight Files] filtered incompatible animation tracks in ${clip.name}`);
+   }
+   const safeClip=new THREE.AnimationClip(clip.name,clip.duration,tracks,clip.blendMode);
+   safeClip.userData={...clip.userData};
+   return safeClip;
+  }).filter(clip=>clip.tracks.length>0);
+ },[animations,rig]);
+ const {actions}=useAnimations(compatibleAnimations,root);
  useEffect(()=>{
-  const idle=actions["Idle"];
-  if(idle){idle.reset().fadeIn(.25).play();activeAction.current=idle;}
+  const idle=actions["Idle"]??actions["idle"];
+  if(idle){idle.reset().setLoop(THREE.LoopRepeat,Infinity).fadeIn(.25).play();activeAction.current=idle;}
   return()=>{activeAction.current?.fadeOut(.15);activeAction.current=null;};
  },[actions]);
  useFrame(()=>{
   const isMoving=typeof moving==="boolean"?moving:Boolean(moving.current);
-  const next=actions[isMoving?"Walk":"Idle"];
+  const next=isMoving?(actions["Walk"]??actions["walk"]??actions["Run"]):(actions["Idle"]??actions["idle"]);
   if(next&&activeAction.current!==next){
-   next.reset().fadeIn(.22).play();
+   next.reset().setLoop(THREE.LoopRepeat,Infinity).fadeIn(.22).play();
    activeAction.current?.fadeOut(.22);
    activeAction.current=next;
   }
@@ -70,8 +89,8 @@ function InvestigatorAvatar({character,moving}:{character:"man"|"woman";moving:R
   <primitive object={rig} />
  </group>;
 }
-useGLTF.preload("https://models.vinish.dev/animations/mannequin-man.glb");
-useGLTF.preload("https://models.vinish.dev/animations/mannequin-woman.glb");
+useGLTF.preload("https://characters.vinish.dev/h1-base-bodies/man-average.glb");
+useGLTF.preload("https://characters.vinish.dev/h1-base-bodies/woman-average.glb");
 function Station(){
  const concreteMaps=useMemo(()=>{
   const size=256, data=new Uint8Array(size*size*4);
