@@ -150,9 +150,9 @@ function Station(){
    <planeGeometry args={[10,2.8]}/>
    <MeshReflectorMaterial resolution={512} blur={[420,110]} mixBlur={1} mirror={.58} mixStrength={1.15} depthScale={.8} minDepthThreshold={.35} maxDepthThreshold={1.35} color="#263640" metalness={.48} roughness={.19}/>
   </mesh>
-  {[
+  {([
    [-10,-.178,-1.5,2.2,1.1],[-1.5,-.178,5.2,3.4,1.25],[7,-.178,-1.1,2.8,1.3],[11,-.178,5.5,3.2,1.1]
-  ].map(([x,y,z,w,d],i)=><mesh key={i} rotation={[-Math.PI/2,0,0]} position={[x,y,z]}><circleGeometry args={[1,40]}/><meshPhysicalMaterial color="#263943" metalness={.52} roughness={.16} clearcoat={1} clearcoatRoughness={.08} transparent opacity={.82}/><mesh scale={[w,d,1]} visible={false}><circleGeometry args={[1,32]}/><meshBasicMaterial/></mesh></mesh>)}
+  ] as [number,number,number,number,number][]).map(([x,y,z,w,d],i)=><mesh key={i} rotation={[-Math.PI/2,0,0]} position={[x,y,z]} scale={[w,d,1]}><circleGeometry args={[1,40]}/><meshPhysicalMaterial color="#263943" metalness={.52} roughness={.16} clearcoat={1} clearcoatRoughness={.08} transparent opacity={.82}/></mesh>)}
   {/* Overhead iron canopy ribs and rain gutters give the platform a readable roof silhouette. */}
   <group position={[0,0,1]}>
    {[-10,-6,-2,2,6,10].map((z,i)=><group key={i} position={[0,0,z]}>
