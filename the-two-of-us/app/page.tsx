@@ -363,6 +363,54 @@ function Hotspot({item,active,onClick}:{item:Chapter["objects"][number];active:b
   </Text>
  </group>
 }
+
+function StationAtmosphere(){
+ const steam=useRef<THREE.Group>(null);
+ const flicker=useRef<THREE.PointLight>(null);
+ const beacon=useRef<THREE.PointLight>(null);
+ useFrame((state)=>{
+  const t=state.clock.elapsedTime;
+  if(steam.current){
+   steam.current.children.forEach((child,i)=>{
+    const phase=(t*.22+i*.19)%1;
+    child.position.y=.2+phase*4.6;
+    child.position.x=Math.sin(t*.55+i*1.7)*(.12+phase*.42);
+    const s=.38+phase*.95;
+    child.scale.setScalar(s);
+    const material=(child as THREE.Mesh).material as THREE.MeshBasicMaterial;
+    material.opacity=(1-phase)*.16;
+   });
+  }
+  if(flicker.current)flicker.current.intensity=13+Math.sin(t*7.1)*1.2+Math.sin(t*17.3)*.45;
+  if(beacon.current)beacon.current.intensity=2.8+Math.max(0,Math.sin(t*1.4))*1.8;
+ });
+ return <group>
+  {/* Exhaust steam drifting above the old carriage. */}
+  <group ref={steam} position={[1.6,2.4,-4.8]}>
+   {Array.from({length:7},(_,i)=><mesh key={i} position={[Math.sin(i*2)*.18,i*.52,Math.cos(i)*.12]}>
+    <sphereGeometry args={[.58,14,12]}/>
+    <meshBasicMaterial color="#aebdca" transparent opacity={.12} depthWrite={false}/>
+   </mesh>)}
+  </group>
+  {/* Suspended sodium lamps and cold signal beacons. */}
+  <group position={[-5.2,7.8,1]}>
+   <mesh><cylinderGeometry args={[.055,.055,1.5,8]}/><meshStandardMaterial color="#26333b" metalness={.8}/></mesh>
+   <mesh position={[0,-.78,0]}><sphereGeometry args={[.23,16,12]}/><meshStandardMaterial color="#f4c58c" emissive="#e9a85e" emissiveIntensity={2.4}/></mesh>
+   <pointLight ref={flicker} position={[0,-.9,0]} color="#f0b777" intensity={14} distance={17} decay={2}/>
+  </group>
+  <group position={[7,6.5,-5]}>
+   <mesh><boxGeometry args={[.5,.18,.5]}/><meshStandardMaterial color="#1d2a33" metalness={.8}/></mesh>
+   <mesh position={[0,-.18,0]}><sphereGeometry args={[.16,12,10]}/><meshStandardMaterial color="#7db8d8" emissive="#5a9ec8" emissiveIntensity={2.8}/></mesh>
+   <pointLight ref={beacon} position={[0,-.25,0]} color="#75b8dc" intensity={3} distance={12}/>
+  </group>
+  {/* Suspended power cables break up the empty skyline. */}
+  {[-1,1].map(side=><group key={side}>
+   <mesh position={[side*13,5.2,-11]} rotation={[0,0,side*.08]}><cylinderGeometry args={[.035,.035,27,6]}/><meshStandardMaterial color="#151e25" metalness={.65} roughness={.5}/></mesh>
+   <mesh position={[side*13,5.2,8]} rotation={[0,0,side*.08]}><cylinderGeometry args={[.035,.035,27,6]}/><meshStandardMaterial color="#151e25" metalness={.65} roughness={.5}/></mesh>
+  </group>)}
+ </group>;
+}
+
 function ChapterStage({index}:{index:number}){
  const warm="#d5a66d", steel="#273640", dark="#101820", paper="#b6a17f";
  const wall=(w:number,h:number,d:number,color:string)=> <mesh castShadow receiveShadow><boxGeometry args={[w,h,d]}/><meshStandardMaterial color={color} roughness={.88}/></mesh>;
@@ -384,11 +432,11 @@ function ChapterStage({index}:{index:number}){
 }
 
 function World({chapter,chapterIndex,onInspect,inspected,roomId,userId,slot,selectedCharacter,onPartnerStatus}:{chapter:Chapter;chapterIndex:number;onInspect:(id:string)=>void;inspected:string[];roomId:string;userId:string;slot:number;selectedCharacter:"man"|"woman";onPartnerStatus:(online:boolean)=>void}){
- return <Canvas shadows dpr={[1,1.5]} camera={{position:[0,4,12],fov:48}} gl={{antialias:true,powerPreference:"high-performance",alpha:false,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.12}}>
+ return <Canvas shadows dpr={[1,1.5]} camera={{position:[0,3.6,11.5],fov:43}} gl={{antialias:true,powerPreference:"high-performance",alpha:false,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.12}}>
   <color attach="background" args={["#090f17"]}/><fog attach="fog" args={["#111923",18,58]}/>
   <hemisphereLight args={["#a9c4df","#17120f",1.05]}/>
   <ambientLight intensity={.28}/>
-  <directionalLight position={[-12,18,8]} intensity={2.15} castShadow shadow-mapSize-width={4096} shadow-mapSize-height={4096} shadow-camera-left={-28} shadow-camera-right={28} shadow-camera-top={28} shadow-camera-bottom={-28} shadow-bias={-0.00018}/>
+  <directionalLight position={[-12,18,8]} intensity={2.15} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-camera-left={-28} shadow-camera-right={28} shadow-camera-top={28} shadow-camera-bottom={-28} shadow-bias={-0.00018}/>
   <spotLight position={[-8,8,1]} angle={.72} penumbra={.8} intensity={145} distance={34} color="#f2b978" castShadow/>
   <spotLight position={[2,10,-8]} angle={.9} penumbra={.85} intensity={190} distance={42} color="#9ebfe7"/>
   <pointLight position={[-8,3,1]} color="#ffad62" intensity={18} distance={16}/>
@@ -423,7 +471,7 @@ function World({chapter,chapterIndex,onInspect,inspected,roomId,userId,slot,sele
       <CuboidCollider args={[.5,3,25]} position={[-30,1.5,0]}/>
       <CuboidCollider args={[.5,3,25]} position={[30,1.5,0]}/>
     </RigidBody>
-    <Station/><ChapterStage index={chapterIndex}/><ContactShadows position={[0,-.19,0]} opacity={.42} scale={42} blur={2.8} far={9} resolution={512} color="#03070b"/><Rain/>
+    <Station/><ChapterStage index={chapterIndex}/><StationAtmosphere/><ContactShadows position={[0,-.19,0]} opacity={.42} scale={42} blur={2.8} far={9} resolution={512} color="#03070b"/><Rain/>
     <CoupleCharacters position={[0,0,5]} roomId={roomId} userId={userId} slot={slot} selectedCharacter={selectedCharacter} onPartnerStatus={onPartnerStatus}/>
     {chapter.objects.map(o=><Hotspot key={o.id} item={o} active={inspected.includes(o.id)} onClick={()=>onInspect(o.id)}/>)}
   </Physics>
