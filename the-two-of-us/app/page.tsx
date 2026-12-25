@@ -63,7 +63,7 @@ function ProceduralInvestigator({ character, moving }: { character: "man" | "wom
  return <group ref={root}>
   <mesh position={[0,1.05,0]} castShadow><capsuleGeometry args={[.29,.72,6,12]}/><meshStandardMaterial color={coat} roughness={.78}/></mesh>
   <mesh position={[0,1.76,0]} castShadow><sphereGeometry args={[.235,18,16]}/><meshStandardMaterial color="#b98568" roughness={.82}/></mesh>
-  <mesh position={[0,1.96,-.015]} castShadow><sphereGeometry args={[.24,.24,.24,16,10]}/><meshStandardMaterial color={character==="woman"?"#29212a":"#282321"} roughness={.9}/></mesh>
+  <mesh position={[0,1.96,-.015]} castShadow><sphereGeometry args={[.24,16,10]}/><meshStandardMaterial color={character==="woman"?"#29212a":"#282321"} roughness={.9}/></mesh>
   <mesh position={[-.37,1.04,0]} rotation={[0,0,-.12]} castShadow><capsuleGeometry args={[.09,.55,4,8]}/><meshStandardMaterial color={coat}/></mesh>
   <mesh position={[.37,1.04,0]} rotation={[0,0,.12]} castShadow><capsuleGeometry args={[.09,.55,4,8]}/><meshStandardMaterial color={coat}/></mesh>
   <mesh position={[-.14,.38,0]} castShadow><capsuleGeometry args={[.115,.48,4,8]}/><meshStandardMaterial color="#20272d"/></mesh>
