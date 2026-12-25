@@ -35,10 +35,11 @@ function Rain(){
  useFrame((_,dt)=>{const p=ref.current?.geometry.attributes.position as THREE.BufferAttribute|undefined;if(!p)return;for(let i=0;i<p.count;i++){const y=p.getY(i)-dt*8.5;p.setY(i,y<.15?12:y);}p.needsUpdate=true;});
  return <points ref={ref}><bufferGeometry><bufferAttribute attach="attributes-position" args={[positions,3]}/></bufferGeometry><pointsMaterial color="#b9d5ef" size={.035} transparent opacity={.42} sizeAttenuation/></points>
 }
-function ModelAsset({file,position=[0,0,0],rotation=[0,0,0],scale=1}:{file:string;position?:[number,number,number];rotation?:[number,number,number];scale?:number|[number,number,number]}){
+function ModelAsset({file,position=[0,0,0],rotation=[0,0,0],scale=1,collider=false}:{file:string;position?:[number,number,number];rotation?:[number,number,number];scale?:number|[number,number,number];collider?:boolean}){
  const {scene}=useGLTF(`/models/${file}`);
  const instance=useMemo(()=>scene.clone(true),[scene]);
- return <primitive object={instance} position={position} rotation={rotation} scale={scale}/>;
+ const model=<primitive object={instance} position={position} rotation={rotation} scale={scale}/>;
+ return collider?<RigidBody type="fixed" colliders="trimesh">{model}</RigidBody>:model;
 }
 
 function InvestigatorAvatar({character,moving}:{character:"man"|"woman";moving:React.RefObject<boolean> | boolean}){
@@ -77,7 +78,7 @@ function Station(){
    <planeGeometry args={[60,50]}/>
    <meshStandardMaterial color="#242b31" roughness={.92}/>
   </mesh>
-  <ModelAsset file="island-platform.glb" position={[0,-2.9,1]} scale={1.55}/>
+  <ModelAsset file="island-platform.glb" position={[0,-2.9,1]} scale={1.55} collider/>
   <ModelAsset file="platform-canopy.glb" position={[0,-.15,1]} scale={1.45}/>
   <ModelAsset file="station-footbridge.glb" position={[0,.05,-7]} scale={.8}/>
   <ModelAsset file="ticket-office.glb" position={[-10,0,-5]} scale={1.15}/>
@@ -233,7 +234,7 @@ function CoupleCharacters({
   if(keys.current.q)cameraYaw.current+=step*1.45;
   if(keys.current.e)cameraYaw.current-=step*1.45;
   forward.set(Math.sin(cameraYaw.current),0,Math.cos(cameraYaw.current));
-  right.set(forward.z,0,-forward.x);
+  right.set(-forward.z,0,forward.x);
   move.copy(forward).multiplyScalar(iz).addScaledVector(right,ix);
   if(move.lengthSq()>1)move.normalize();
   const current=rb.linvel();
@@ -243,7 +244,7 @@ function CoupleCharacters({
   const moving=Math.hypot(current.x,current.z)>.18||move.lengthSq()>.01;
   localMoving.current=moving;
   if(visual.current&&moving)visual.current.rotation.y=THREE.MathUtils.damp(visual.current.rotation.y,Math.atan2(move.x,move.z),12,step);
-  sendPosition([pos.x,Math.max(0,pos.y-.92),pos.z],visual.current?.rotation.y||0,moving,selectedCharacter);
+  sendPosition([pos.x,pos.y-.55,pos.z],visual.current?.rotation.y||0,moving,selectedCharacter);
 
   cameraTarget.set(pos.x-Math.sin(cameraYaw.current)*5.2,pos.y+2.55,pos.z-Math.cos(cameraYaw.current)*5.2);
   camera.position.lerp(cameraTarget,1-Math.exp(-step*5.5));
@@ -251,7 +252,7 @@ function CoupleCharacters({
   camera.lookAt(lookTarget);
 
   if(remoteRoot.current&&remotePlayer){
-   remoteTarget.set(remotePlayer.position[0],remotePlayer.position[1]+.92,remotePlayer.position[2]);
+   remoteTarget.set(remotePlayer.position[0],remotePlayer.position[1],remotePlayer.position[2]);
    remoteRoot.current.position.lerp(remoteTarget,1-Math.exp(-step*12));
    remoteRoot.current.rotation.y=THREE.MathUtils.damp(remoteRoot.current.rotation.y,remotePlayer.rotation,10,step);
   }
@@ -261,11 +262,11 @@ function CoupleCharacters({
  return <>
   <RigidBody ref={body} position={[position[0]+startingX,.98,position[2]]} colliders={false} enabledRotations={[false,false,false]} linearDamping={3.5} angularDamping={8} friction={0} restitution={0} ccd>
    <CapsuleCollider args={[.48,.3]} friction={0} restitution={0}/>
-   <group ref={visual} position={[0,-.92,0]}>
+   <group ref={visual} position={[0,-.55,0]}>
     <InvestigatorAvatar character={selectedCharacter} moving={localMoving}/>
    </group>
   </RigidBody>
-  {remotePlayer&&<group ref={remoteRoot} position={[remotePlayer.position[0],remotePlayer.position[1]+.92,remotePlayer.position[2]]}>
+  {remotePlayer&&<group ref={remoteRoot} position={[remotePlayer.position[0],remotePlayer.position[1],remotePlayer.position[2]]}>
    <InvestigatorAvatar character={remotePlayer.character} moving={remotePlayer.moving}/>
   </group>}
  </>;
