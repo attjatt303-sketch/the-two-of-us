@@ -222,10 +222,11 @@ function Station(){
 
 
 function CoupleCharacters({
- position, roomId, userId, slot, selectedCharacter, onPartnerStatus,
+ position, roomId, userId, slot, selectedCharacter, onPartnerStatus, playerPositionRef,
 }: {
  position:[number,number,number]; roomId:string; userId:string; slot:number;
  selectedCharacter:"man"|"woman"; onPartnerStatus:(online:boolean)=>void;
+ playerPositionRef:React.RefObject<THREE.Vector3>;
 }) {
  const body=useRef<RapierRigidBody|null>(null);
  const visual=useRef<THREE.Group>(null);
@@ -297,6 +298,7 @@ function CoupleCharacters({
   const speed=keys.current.shift?5.2:3.35;
   rb.setLinvel({x:THREE.MathUtils.damp(current.x,move.x*speed,13,step),y:current.y,z:THREE.MathUtils.damp(current.z,move.z*speed,13,step)},true);
   const pos=rb.translation();
+  playerPositionRef.current.set(pos.x,pos.y-.55,pos.z);
   const moving=Math.hypot(current.x,current.z)>.18||move.lengthSq()>.01;
   localMoving.current=moving;
   if(visual.current&&moving)visual.current.rotation.y=THREE.MathUtils.damp(visual.current.rotation.y,Math.atan2(move.x,move.z),12,step);
@@ -328,28 +330,28 @@ function CoupleCharacters({
  </>;
 }
 
-function Hotspot({item,active,onClick}:{item:Chapter["objects"][number];active:boolean;onClick:()=>void}){
- const ring=useRef<THREE.Mesh>(null);const core=useRef<THREE.Mesh>(null);
- useFrame((state,dt)=>{if(ring.current){ring.current.rotation.y+=dt*.55;const s=1+Math.sin(state.clock.elapsedTime*2.4)*.08;ring.current.scale.setScalar(s);}if(core.current){const m=core.current.material as THREE.MeshBasicMaterial;m.opacity=.55+Math.sin(state.clock.elapsedTime*2.8)*.2;}});
+function Hotspot({item,active,onClick,playerPositionRef}:{item:Chapter["objects"][number];active:boolean;onClick:()=>void;playerPositionRef:React.RefObject<THREE.Vector3>}){
+ const ring=useRef<THREE.Mesh>(null);
+ const core=useRef<THREE.Mesh>(null);
+ const label=useRef<THREE.Mesh>(null);
+ const nearby=useRef(false);
+ useFrame((state,dt)=>{
+  const player=playerPositionRef.current;
+  const dx=player.x-item.position[0],dy=player.y-item.position[1],dz=player.z-item.position[2];
+  nearby.current=dx*dx+dy*dy+dz*dz<4.2*4.2;
+  if(ring.current){ring.current.visible=nearby.current;ring.current.rotation.z+=dt*.55;const pulse=1+Math.sin(state.clock.elapsedTime*2.4)*.09;ring.current.scale.setScalar(pulse);}
+  if(core.current){core.current.visible=nearby.current;const material=core.current.material as THREE.MeshBasicMaterial;material.opacity=.55+Math.sin(state.clock.elapsedTime*2.8)*.2;}
+  if(label.current)label.current.visible=nearby.current;
+ });
+ const inspect=()=>{if(nearby.current)onClick();};
  return <group position={item.position}>
   <mesh ref={ring} rotation={[Math.PI/2,0,0]}><torusGeometry args={[.32,.018,8,32]}/><meshBasicMaterial color="#f7c77f" transparent opacity={.8}/></mesh>
   <mesh ref={core}><sphereGeometry args={[.075,12,12]}/><meshBasicMaterial color="#ffe0a8" transparent/></mesh>
-  <mesh onClick={onClick}><sphereGeometry args={[.68,12,12]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/></mesh>
-  <Text
-    position={[0, 0.72, 0]}
-    fontSize={0.19}
-    maxWidth={3.2}
-    anchorX="center"
-    anchorY="middle"
-    textAlign="center"
-    color={active ? "#111111" : "#ffe7bd"}
-    outlineWidth={0.012}
-    outlineColor="#101820"
-    onClick={(event) => { event.stopPropagation(); onClick(); }}
-  >
-    {active ? "✓ " : "◈ "}{item.label}
+  <mesh onClick={inspect}><sphereGeometry args={[.68,12,12]}/><meshBasicMaterial transparent opacity={0} depthWrite={false}/></mesh>
+  <Text ref={label} position={[0,.72,0]} fontSize={.19} maxWidth={3.2} anchorX="center" anchorY="middle" textAlign="center" color={active?"#b8e4c7":"#ffe7bd"} outlineWidth={.012} outlineColor="#101820">
+   {active?"✓ ":"◈ "}{item.label}
   </Text>
- </group>
+ </group>;
 }
 
 function StationAtmosphere(){
@@ -420,6 +422,7 @@ function ChapterStage({index}:{index:number}){
 }
 
 function World({chapter,chapterIndex,onInspect,inspected,roomId,userId,slot,selectedCharacter,onPartnerStatus}:{chapter:Chapter;chapterIndex:number;onInspect:(id:string)=>void;inspected:string[];roomId:string;userId:string;slot:number;selectedCharacter:"man"|"woman";onPartnerStatus:(online:boolean)=>void}){
+ const playerPositionRef=useRef(new THREE.Vector3(0,0,5));
  return <Canvas shadows dpr={[1,1.5]} camera={{position:[0,3.6,11.5],fov:43}} gl={{antialias:true,powerPreference:"high-performance",alpha:false,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.12}}>
   <color attach="background" args={["#090f17"]}/><fog attach="fog" args={["#111923",18,58]}/>
   <hemisphereLight args={["#a9c4df","#17120f",1.05]}/>
@@ -460,8 +463,8 @@ function World({chapter,chapterIndex,onInspect,inspected,roomId,userId,slot,sele
       <CuboidCollider args={[.5,3,25]} position={[30,1.5,0]}/>
     </RigidBody>
     <Station/><ChapterStage index={chapterIndex}/><StationAtmosphere/><ContactShadows position={[0,-.19,0]} opacity={.42} scale={42} blur={2.8} far={9} resolution={512} color="#03070b"/><Rain/>
-    <CoupleCharacters position={[0,0,5]} roomId={roomId} userId={userId} slot={slot} selectedCharacter={selectedCharacter} onPartnerStatus={onPartnerStatus}/>
-    {chapter.objects.map(o=><Hotspot key={o.id} item={o} active={inspected.includes(o.id)} onClick={()=>onInspect(o.id)}/>)}
+    <CoupleCharacters position={[0,0,5]} roomId={roomId} userId={userId} slot={slot} selectedCharacter={selectedCharacter} onPartnerStatus={onPartnerStatus} playerPositionRef={playerPositionRef}/>
+    {chapter.objects.map(o=><Hotspot key={o.id} item={o} active={inspected.includes(o.id)} onClick={()=>onInspect(o.id)} playerPositionRef={playerPositionRef}/>) }
   </Physics>
  </Canvas>;
 }
