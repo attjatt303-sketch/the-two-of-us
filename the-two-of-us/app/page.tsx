@@ -3,7 +3,7 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Physics, RigidBody, CapsuleCollider, CuboidCollider } from "@react-three/rapier";
 import type { RapierRigidBody } from "@react-three/rapier";
-import { Text, useGLTF } from "@react-three/drei";
+import { Text, useGLTF, Clone, useAnimations } from "@react-three/drei";
 import * as THREE from "three";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "../utils/supabase/client";
@@ -33,7 +33,7 @@ function Rain(){
  const ref=useRef<THREE.Points>(null);
  const positions=useMemo(()=>{const a=new Float32Array(420*3);for(let i=0;i<420;i++){a[i*3]=((i*37)%300)/10-15;a[i*3+1]=((i*53)%120)/10+1;a[i*3+2]=((i*29)%240)/10-12;}return a;},[]);
  useFrame((_,dt)=>{const p=ref.current?.geometry.attributes.position as THREE.BufferAttribute|undefined;if(!p)return;for(let i=0;i<p.count;i++){const y=p.getY(i)-dt*8.5;p.setY(i,y<.15?12:y);}p.needsUpdate=true;});
- return <points ref={ref}><bufferGeometry><bufferAttribute attach="attributes-position" args={[positions,3]}/></bufferGeometry><pointsMaterial color="#b9d5ef" size={.035} transparent opacity={.42} sizeAttenuation/></points>
+ return <points ref={ref}><bufferGeometry><bufferAttribute attach="attributes-position" args={[positions,3]}/></bufferGeometry><pointsMaterial color="#d3e4f5" size={.045} transparent opacity={.58} sizeAttenuation/></points>
 }
 function ModelAsset({file,position=[0,0,0],rotation=[0,0,0],scale=1,collider=false}:{file:string;position?:[number,number,number];rotation?:[number,number,number];scale?:number|[number,number,number];collider?:boolean}){
  const {scene}=useGLTF(`/models/${file}`);
@@ -43,40 +43,39 @@ function ModelAsset({file,position=[0,0,0],rotation=[0,0,0],scale=1,collider=fal
 }
 
 function InvestigatorAvatar({character,moving}:{character:"man"|"woman";moving:React.RefObject<boolean> | boolean}){
- const leftLeg=useRef<THREE.Group>(null),rightLeg=useRef<THREE.Group>(null);
- const leftArm=useRef<THREE.Group>(null),rightArm=useRef<THREE.Group>(null);
  const root=useRef<THREE.Group>(null);
- const palette=character==="woman"?{coat:"#583b54",trim:"#d6a2a9",hair:"#1d1823"}:{coat:"#344c57",trim:"#d4aa73",hair:"#252329"};
- useFrame((state)=> {
-  const t=state.clock.elapsedTime;
-  const isMoving=typeof moving==="boolean"?moving:Boolean(moving.current);
-  const swing=isMoving?Math.sin(t*9)*.48:0;
-  if(leftLeg.current)leftLeg.current.rotation.x=swing;
-  if(rightLeg.current)rightLeg.current.rotation.x=-swing;
-  if(leftArm.current)leftArm.current.rotation.x=-swing*.65;
-  if(rightArm.current)rightArm.current.rotation.x=swing*.65;
-  if(root.current)root.current.position.y=isMoving?Math.abs(Math.sin(t*9))*.025:0;
+ const modelUrl=character==="woman"
+  ? "https://mint.gg/api/moving-packs/free/realistic-female-character"
+  : "https://mint.gg/api/moving-packs/free/realistic-male-character";
+ const {scene,animations}=useGLTF(modelUrl);
+ const {actions}=useAnimations(animations,root);
+ const isMoving=typeof moving==="boolean"?moving:Boolean(moving.current);
+ useEffect(()=>{
+  const clips=Object.keys(actions);
+  const walk=clips.find(n=>/walk/i.test(n))||clips.find(n=>/idle/i.test(n))||clips[0];
+  const action=walk?actions[walk]:undefined;
+  if(action){action.reset().fadeIn(.18).play();if(!isMoving)action.paused=true;else action.paused=false;}
+  return ()=>{action?.fadeOut(.12);};
+ },[actions,isMoving]);
+ useFrame((state,dt)=>{
+  if(!root.current)return;
+  const target=isMoving?1:0;
+  root.current.position.y=THREE.MathUtils.damp(root.current.position.y,target*.035,7,dt);
  });
- return <group ref={root}>
-  <mesh position={[0,1.02,0]} castShadow><capsuleGeometry args={[.25,.52,5,10]}/><meshStandardMaterial color={palette.coat} roughness={.8}/></mesh>
-  <mesh position={[0,1.12,.245]}><boxGeometry args={[.12,.58,.025]}/><meshStandardMaterial color={palette.trim} metalness={.35}/></mesh>
-  <mesh position={[0,1.43,0]}><cylinderGeometry args={[.075,.075,.14,10]}/><meshStandardMaterial color="#ba896a"/></mesh>
-  <mesh position={[0,1.63,.015]} castShadow><sphereGeometry args={[.19,16,14]}/><meshStandardMaterial color="#b98768" roughness={.86}/></mesh>
-  <mesh position={[0,1.77,-.035]} castShadow><sphereGeometry args={[.2,.19,.16,14]}/><meshStandardMaterial color={palette.hair} roughness={.9}/></mesh>
-  {character==="woman"&&<mesh position={[0,1.48,-.13]} castShadow><capsuleGeometry args={[.11,.38,4,8]}/><meshStandardMaterial color={palette.hair}/></mesh>}
-  <group ref={leftArm} position={[-.29,1.25,0]}><mesh position={[0,-.2,0]} rotation={[0,0,-.08]}><capsuleGeometry args={[.075,.34,4,8]}/><meshStandardMaterial color={palette.coat}/></mesh><mesh position={[0,-.43,.015]}><sphereGeometry args={[.07,10,8]}/><meshStandardMaterial color="#b98768"/></mesh></group>
-  <group ref={rightArm} position={[.29,1.25,0]}><mesh position={[0,-.2,0]} rotation={[0,0,.08]}><capsuleGeometry args={[.075,.34,4,8]}/><meshStandardMaterial color={palette.coat}/></mesh><mesh position={[0,-.43,.015]}><sphereGeometry args={[.07,10,8]}/><meshStandardMaterial color="#b98768"/></mesh></group>
-  <group ref={leftLeg} position={[-.13,.65,0]}><mesh position={[0,-.27,0]}><capsuleGeometry args={[.095,.42,4,8]}/><meshStandardMaterial color="#222a33"/></mesh><mesh position={[0,-.51,.08]}><boxGeometry args={[.2,.12,.34]}/><meshStandardMaterial color="#11171c"/></mesh></group>
-  <group ref={rightLeg} position={[.13,.65,0]}><mesh position={[0,-.27,0]}><capsuleGeometry args={[.095,.42,4,8]}/><meshStandardMaterial color="#222a33"/></mesh><mesh position={[0,-.51,.08]}><boxGeometry args={[.2,.12,.34]}/><meshStandardMaterial color="#11171c"/></mesh></group>
+ return <group ref={root} scale={.95} position={[0,-.02,0]}>
+  <Clone object={scene} />
  </group>;
 }
-
 function Station(){
  return <group>
   {/* Large continuous platform and track bed */}
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.22,0]} receiveShadow>
    <planeGeometry args={[60,50]}/>
-   <meshStandardMaterial color="#242b31" roughness={.92}/>
+   <meshPhysicalMaterial color="#252b31" roughness={.26} metalness={.18} clearcoat={.72} clearcoatRoughness={.18}/>
+  </mesh>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.205,0]} receiveShadow>
+   <planeGeometry args={[60,50]}/>
+   <meshBasicMaterial color="#34414d" transparent opacity={.12}/>
   </mesh>
   <ModelAsset file="island-platform.glb" position={[0,-2.9,1]} scale={1.55}/>
   <ModelAsset file="platform-canopy.glb" position={[0,-.15,1]} scale={1.45}/>
@@ -296,10 +295,15 @@ function Hotspot({item,active,onClick}:{item:Chapter["objects"][number];active:b
  </group>
 }
 function World({chapter,onInspect,inspected,roomId,userId,slot,selectedCharacter,onPartnerStatus}:{chapter:Chapter;onInspect:(id:string)=>void;inspected:string[];roomId:string;userId:string;slot:number;selectedCharacter:"man"|"woman";onPartnerStatus:(online:boolean)=>void}){
- return <Canvas shadows dpr={[1,1.15]} camera={{position:[0,4,12],fov:48}} gl={{antialias:false,powerPreference:"high-performance",alpha:false}}>
-  <color attach="background" args={["#101923"]}/><ambientLight intensity={.72}/>
-  <directionalLight position={[-5,12,4]} intensity={1.35} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048}/>
-  <pointLight position={[-8,4,1]} color="#ffad62" intensity={26} distance={18}/><pointLight position={[2,5,-5]} color="#8dbbe8" intensity={20} distance={20}/>
+ return <Canvas shadows dpr={[1,1.5]} camera={{position:[0,4,12],fov:48}} gl={{antialias:true,powerPreference:"high-performance",alpha:false,toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.12}}>
+  <color attach="background" args={["#090f17"]}/><fog attach="fog" args={["#111923",18,58]}/>
+  <hemisphereLight args={["#a9c4df","#17120f",1.05]}/>
+  <ambientLight intensity={.28}/>
+  <directionalLight position={[-12,18,8]} intensity={2.15} castShadow shadow-mapSize-width={4096} shadow-mapSize-height={4096} shadow-camera-left={-28} shadow-camera-right={28} shadow-camera-top={28} shadow-camera-bottom={-28} shadow-bias={-0.00018}/>
+  <spotLight position={[-8,8,1]} target-position={[-8,0,1]} angle={.72} penumbra={.8} intensity={145} distance={34} color="#f2b978" castShadow/>
+  <spotLight position={[2,10,-8]} target-position={[0,0,-4]} angle={.9} penumbra={.85} intensity={190} distance={42} color="#9ebfe7"/>
+  <pointLight position={[-8,3,1]} color="#ffad62" intensity={18} distance={16}/>
+  <pointLight position={[2,4,-5]} color="#8dbbe8" intensity={16} distance={18}/>
   <Physics gravity={[0,-9.81,0]} timeStep="vary" interpolate>
     <RigidBody type="fixed" colliders={false}><CuboidCollider args={[30,.25,25]} position={[0,-.48,0]} friction={1}/></RigidBody>
     {/* Collision layout: compact colliders around structures, clear walking lanes. */}
