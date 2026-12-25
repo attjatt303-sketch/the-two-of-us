@@ -3,7 +3,7 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Physics, RigidBody, CapsuleCollider, CuboidCollider } from "@react-three/rapier";
 import type { RapierRigidBody } from "@react-three/rapier";
-import { Text, useGLTF } from "@react-three/drei";
+import { Text, useGLTF, ContactShadows, Sparkles, MeshReflectorMaterial } from "@react-three/drei";
 import * as THREE from "three";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "../utils/supabase/client";
@@ -145,6 +145,25 @@ function Station(){
   {/* Tracks and sleepers give the scene depth around the imported railcar */}
   {[-2.8,2.8].map(x=><mesh key={x} position={[x,-.02,-3]}><boxGeometry args={[.16,.16,29]}/><meshStandardMaterial color="#62676b" metalness={.82} roughness={.3}/></mesh>)}
   {Array.from({length:28},(_,i)=><mesh key={i} position={[0,-.12,-16+i*1.0]}><boxGeometry args={[6.2,.18,.23]}/><meshStandardMaterial color="#493a30" roughness={.95}/></mesh>)}
+  {/* Rain-polished platform: shallow mirror pools catch the canopy and signal lamps. */}
+  <mesh rotation={[-Math.PI/2,0,0]} position={[-4,-.185,3.8]} receiveShadow>
+   <planeGeometry args={[10,2.8]}/>
+   <MeshReflectorMaterial resolution={512} blur={[420,110]} mixBlur={1} mirror={.58} mixStrength={1.15} depthScale={.8} minDepthThreshold={.35} maxDepthThreshold={1.35} color="#263640" metalness={.48} roughness={.19}/>
+  </mesh>
+  {[
+   [-10,-.178,-1.5,2.2,1.1],[-1.5,-.178,5.2,3.4,1.25],[7,-.178,-1.1,2.8,1.3],[11,-.178,5.5,3.2,1.1]
+  ].map(([x,y,z,w,d],i)=><mesh key={i} rotation={[-Math.PI/2,0,0]} position={[x,y,z]}><circleGeometry args={[1,40]}/><meshPhysicalMaterial color="#263943" metalness={.52} roughness={.16} clearcoat={1} clearcoatRoughness={.08} transparent opacity={.82}/><mesh scale={[w,d,1]} visible={false}><circleGeometry args={[1,32]}/><meshBasicMaterial/></mesh></mesh>)}
+  {/* Overhead iron canopy ribs and rain gutters give the platform a readable roof silhouette. */}
+  <group position={[0,0,1]}>
+   {[-10,-6,-2,2,6,10].map((z,i)=><group key={i} position={[0,0,z]}>
+    <mesh position={[-5.2,6.2,0]} rotation={[0,0,-.12]}><boxGeometry args={[.18,12.5,.22]}/><meshStandardMaterial color="#202c34" metalness={.72} roughness={.38}/></mesh>
+    <mesh position={[5.2,6.2,0]} rotation={[0,0,.12]}><boxGeometry args={[.18,12.5,.22]}/><meshStandardMaterial color="#202c34" metalness={.72} roughness={.38}/></mesh>
+    <mesh position={[0,9.3,0]}><boxGeometry args={[10.8,.16,.2]}/><meshStandardMaterial color="#36434a" metalness={.68} roughness={.42}/></mesh>
+   </group>)}
+   <mesh position={[0,9.25,0]}><boxGeometry args={[11,.12,23]}/><meshStandardMaterial color="#26343c" metalness={.25} roughness={.28} transparent opacity={.34} side={THREE.DoubleSide}/></mesh>
+  </group>
+  {/* Fine airborne rain mist catches the warm practical lights. */}
+  <Sparkles count={150} scale={[36,7,42]} size={1.35} speed={.22} opacity={.24} color="#b9d5e7" noise={1.1} position={[0,3.2,0]}/>
   <mesh position={[0,0,-24]}><boxGeometry args={[60,9,.3]}/><meshStandardMaterial color="#141b22" roughness={1}/></mesh>
   {/* Newly opened outer yard: service road, freight containers and tower silhouette. */}
   <mesh position={[17,-.08,1]}><boxGeometry args={[18,.12,28]}/><meshStandardMaterial color="#30353a" roughness={.96}/></mesh>
@@ -374,6 +393,10 @@ function World({chapter,chapterIndex,onInspect,inspected,roomId,userId,slot,sele
   <spotLight position={[2,10,-8]} angle={.9} penumbra={.85} intensity={190} distance={42} color="#9ebfe7"/>
   <pointLight position={[-8,3,1]} color="#ffad62" intensity={18} distance={16}/>
   <pointLight position={[2,4,-5]} color="#8dbbe8" intensity={16} distance={18}/>
+  <pointLight position={[-7,5,-4]} color="#e6a765" intensity={22} distance={24}/>
+  <pointLight position={[7,5,2]} color="#7daed0" intensity={17} distance={22}/>
+  <spotLight position={[0,11,1]} target-position={[0,0,1]} angle={.82} penumbra={.92} intensity={95} distance={32} color="#c7d6e1"/>
+
   <Physics gravity={[0,-9.81,0]} timeStep="vary" interpolate>
     <RigidBody type="fixed" colliders={false}><CuboidCollider args={[30,.25,25]} position={[0,-.48,0]} friction={1}/></RigidBody>
     {/* Collision layout: compact colliders around structures, clear walking lanes. */}
@@ -400,7 +423,7 @@ function World({chapter,chapterIndex,onInspect,inspected,roomId,userId,slot,sele
       <CuboidCollider args={[.5,3,25]} position={[-30,1.5,0]}/>
       <CuboidCollider args={[.5,3,25]} position={[30,1.5,0]}/>
     </RigidBody>
-    <Station/><ChapterStage index={chapterIndex}/><Rain/>
+    <Station/><ChapterStage index={chapterIndex}/><ContactShadows position={[0,-.19,0]} opacity={.42} scale={42} blur={2.8} far={9} resolution={512} color="#03070b"/><Rain/>
     <CoupleCharacters position={[0,0,5]} roomId={roomId} userId={userId} slot={slot} selectedCharacter={selectedCharacter} onPartnerStatus={onPartnerStatus}/>
     {chapter.objects.map(o=><Hotspot key={o.id} item={o} active={inspected.includes(o.id)} onClick={()=>onInspect(o.id)}/>)}
   </Physics>
