@@ -3,8 +3,7 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Physics, RigidBody, CapsuleCollider, CuboidCollider } from "@react-three/rapier";
 import type { RapierRigidBody } from "@react-three/rapier";
-import { Text, useGLTF, useAnimations } from "@react-three/drei";
-import { clone as cloneSkeleton } from "three/examples/jsm/utils/SkeletonUtils.js";
+import { Text, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "../utils/supabase/client";
@@ -42,29 +41,33 @@ function ModelAsset({file,position=[0,0,0],rotation=[0,0,0],scale=1}:{file:strin
  return <primitive object={instance} position={position} rotation={rotation} scale={scale}/>;
 }
 
-const investigatorModels = {
- man: "https://models.codelove.in/library/rigged-professions/business-male-01.glb",
- woman: "https://models.codelove.in/library/rigged-professions/business-female-01.glb",
-} as const;
-
 function InvestigatorAvatar({character,moving}:{character:"man"|"woman";moving:React.RefObject<boolean> | boolean}){
+ const leftLeg=useRef<THREE.Group>(null),rightLeg=useRef<THREE.Group>(null);
+ const leftArm=useRef<THREE.Group>(null),rightArm=useRef<THREE.Group>(null);
  const root=useRef<THREE.Group>(null);
- const model=useGLTF(investigatorModels[character]);
- const cloned=useMemo(()=>cloneSkeleton(model.scene),[model.scene]);
- const {actions}=useAnimations(model.animations,root);
- const activeAction=useRef("");
- useFrame(()=>{
-  const isMoving=typeof moving==="boolean"?moving:moving.current;
-  const candidates=isMoving?["Walk","walk","Run","run"]:["Idle","idle","Standing","standing"];
-  const next=candidates.find(name=>actions[name]) ?? Object.keys(actions)[0];
-  if(next && activeAction.current!==next){
-   actions[activeAction.current]?.fadeOut(.18);
-   actions[next]?.reset().fadeIn(.18).play();
-   activeAction.current=next;
-  }
+ const palette=character==="woman"?{coat:"#583b54",trim:"#d6a2a9",hair:"#1d1823"}:{coat:"#344c57",trim:"#d4aa73",hair:"#252329"};
+ useFrame((state)=> {
+  const t=state.clock.elapsedTime;
+  const isMoving=typeof moving==="boolean"?moving:Boolean(moving.current);
+  const swing=isMoving?Math.sin(t*9)*.48:0;
+  if(leftLeg.current)leftLeg.current.rotation.x=swing;
+  if(rightLeg.current)rightLeg.current.rotation.x=-swing;
+  if(leftArm.current)leftArm.current.rotation.x=-swing*.65;
+  if(rightArm.current)rightArm.current.rotation.x=swing*.65;
+  if(root.current)root.current.position.y=isMoving?Math.abs(Math.sin(t*9))*.025:0;
  });
- useEffect(()=>()=>{Object.values(actions).forEach(action=>action?.stop());},[actions]);
- return <group ref={root}><primitive object={cloned}/></group>;
+ return <group ref={root}>
+  <mesh position={[0,1.02,0]} castShadow><capsuleGeometry args={[.25,.52,5,10]}/><meshStandardMaterial color={palette.coat} roughness={.8}/></mesh>
+  <mesh position={[0,1.12,.245]}><boxGeometry args={[.12,.58,.025]}/><meshStandardMaterial color={palette.trim} metalness={.35}/></mesh>
+  <mesh position={[0,1.43,0]}><cylinderGeometry args={[.075,.075,.14,10]}/><meshStandardMaterial color="#ba896a"/></mesh>
+  <mesh position={[0,1.63,.015]} castShadow><sphereGeometry args={[.19,16,14]}/><meshStandardMaterial color="#b98768" roughness={.86}/></mesh>
+  <mesh position={[0,1.77,-.035]} castShadow><sphereGeometry args={[.2,.19,.16,14]}/><meshStandardMaterial color={palette.hair} roughness={.9}/></mesh>
+  {character==="woman"&&<mesh position={[0,1.48,-.13]} castShadow><capsuleGeometry args={[.11,.38,4,8]}/><meshStandardMaterial color={palette.hair}/></mesh>}
+  <group ref={leftArm} position={[-.29,1.25,0]}><mesh position={[0,-.2,0]} rotation={[0,0,-.08]}><capsuleGeometry args={[.075,.34,4,8]}/><meshStandardMaterial color={palette.coat}/></mesh><mesh position={[0,-.43,.015]}><sphereGeometry args={[.07,10,8]}/><meshStandardMaterial color="#b98768"/></mesh></group>
+  <group ref={rightArm} position={[.29,1.25,0]}><mesh position={[0,-.2,0]} rotation={[0,0,.08]}><capsuleGeometry args={[.075,.34,4,8]}/><meshStandardMaterial color={palette.coat}/></mesh><mesh position={[0,-.43,.015]}><sphereGeometry args={[.07,10,8]}/><meshStandardMaterial color="#b98768"/></mesh></group>
+  <group ref={leftLeg} position={[-.13,.65,0]}><mesh position={[0,-.27,0]}><capsuleGeometry args={[.095,.42,4,8]}/><meshStandardMaterial color="#222a33"/></mesh><mesh position={[0,-.51,.08]}><boxGeometry args={[.2,.12,.34]}/><meshStandardMaterial color="#11171c"/></mesh></group>
+  <group ref={rightLeg} position={[.13,.65,0]}><mesh position={[0,-.27,0]}><capsuleGeometry args={[.095,.42,4,8]}/><meshStandardMaterial color="#222a33"/></mesh><mesh position={[0,-.51,.08]}><boxGeometry args={[.2,.12,.34]}/><meshStandardMaterial color="#11171c"/></mesh></group>
+ </group>;
 }
 
 function Station(){
