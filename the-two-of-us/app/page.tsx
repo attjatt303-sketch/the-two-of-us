@@ -479,27 +479,58 @@ export default function Home(){
  const [selectionSaving,setSelectionSaving] = useState(false);
  const [selectionError,setSelectionError] = useState("");
  const [roomLoading,setRoomLoading] = useState(true);
+ const [roomError,setRoomError] = useState("");
  const [partnerOnline,setPartnerOnline] = useState(false);
  const [openingStage,setOpeningStage] = useState(0);
  const [openingDismissed,setOpeningDismissed] = useState(false);
  useEffect(()=>{
   let active=true;
   async function loadRoomPlayer(){
-   const params=new URLSearchParams(window.location.search);
-   const id=params.get("room");
-   if(!id){
-    window.location.replace("/play");
-    return;
+   try {
+    const params=new URLSearchParams(window.location.search);
+    const id=params.get("room");
+    if(!id){
+     window.location.replace("/play");
+     return;
+    }
+    const {data:authData,error:authError}=await supabase.auth.getUser();
+    if(!active)return;
+    if(authError||!authData.user){
+     setRoomError("Your sign-in session could not be verified. Return to the lobby and sign in again; your room progress is preserved.");
+     setRoomLoading(false);
+     return;
+    }
+    const {data:player,error:playerError}=await supabase.from("room_players").select("user_id, character_slot, character_choice").eq("room_id",id).eq("user_id",authData.user.id).maybeSingle();
+    if(!active)return;
+    if(playerError){
+     console.error("Could not load room membership:",playerError.message);
+     setRoomError("We could not verify your membership in this room. Check your connection and retry.");
+     setRoomLoading(false);
+     return;
+    }
+    if(!player){
+     setRoomError("This account is not a member of this room. Sign in with the account that accepted the invitation.");
+     setRoomLoading(false);
+     return;
+    }
+    setRoomError("");
+    setRoomId(id);
+    setUserId(authData.user.id);
+    setPlayerSlot(player.character_slot);
+    if(player.character_choice === "man" || player.character_choice === "woman"){
+     setSelectedCharacter(player.character_choice);
+     setSelectionConfirmed(true);
+    }
+    setRoomLoading(false);
+   } catch (error) {
+    console.error("Unexpected investigation startup error:",error);
+    if(active){
+     setRoomError("The room could not be opened because the connection failed. Your saved progress is safe; retry or return to the lobby.");
+     setRoomLoading(false);
+    }
    }
-   const {data:authData,error:authError}=await supabase.auth.getUser();
-   if(authError||!authData.user){if(active)setRoomLoading(false);return;}
-   const {data:player,error:playerError}=await supabase.from("room_players").select("user_id, character_slot, character_choice").eq("room_id",id).eq("user_id",authData.user.id).maybeSingle();
-   if(!active)return;
-   if(playerError){console.error("Could not load room membership:",playerError.message);setRoomLoading(false);return;}
-   if(!player){console.error("This account is not a member of this room.");setRoomLoading(false);return;}
-   setRoomId(id);setUserId(authData.user.id);setPlayerSlot(player.character_slot);if(player.character_choice === "man" || player.character_choice === "woman"){setSelectedCharacter(player.character_choice);setSelectionConfirmed(true);}setRoomLoading(false);
   }
-  loadRoomPlayer();
+  void loadRoomPlayer();
   return ()=>{active=false;};
  },[supabase]);
 async function confirmCharacterSelection(){
@@ -598,7 +629,7 @@ async function confirmCharacterSelection(){
 ) : roomId && userId && playerSlot && selectedCharacter && selectionConfirmed ? (
  <World chapter={chapter} chapterIndex={chapterIndex} onInspect={inspect} inspected={inspected.filter(key=>key.startsWith(`${chapterIndex}:`)).map(key=>key.slice(String(chapterIndex).length+1))} roomId={roomId} userId={userId} slot={playerSlot} selectedCharacter={selectedCharacter} onPartnerStatus={setPartnerOnline}/>
 ) : (
- <div className="mx-auto flex h-full max-w-lg flex-col items-center justify-center p-6 text-center"><div className="game-mono text-[9px] tracking-[.3em] text-amber-200/70">INVESTIGATION CONNECTION</div><h2 className="game-serif mt-4 text-3xl text-amber-50">{sharedError ? "The case file could not be opened." : "We could not identify your investigator."}</h2><p className="mt-3 text-sm leading-6 text-white/55">{sharedError || "Your account is not linked to this room. Return to the lobby and rejoin the invitation."}</p><div className="mt-6 flex w-full flex-col gap-2 sm:flex-row"><button onClick={()=>window.location.reload()} className="flex-1 rounded-lg bg-amber-200 px-5 py-3 text-xs font-semibold text-[#17120c]">RETRY CONNECTION</button><a href="/play" className="flex-1 rounded-lg border border-white/15 px-5 py-3 text-xs text-white/70">RETURN TO LOBBY</a></div><p className="mt-4 text-[9px] text-white/30">Your saved investigation progress is not deleted by retrying.</p></div>
+ <div className="mx-auto flex h-full max-w-lg flex-col items-center justify-center p-6 text-center"><div className="game-mono text-[9px] tracking-[.3em] text-amber-200/70">INVESTIGATION CONNECTION</div><h2 className="game-serif mt-4 text-3xl text-amber-50">{roomError || sharedError ? "The case file could not be opened." : "We could not identify your investigator."}</h2><p className="mt-3 text-sm leading-6 text-white/55">{roomError || sharedError || "Your account is not linked to this room. Return to the lobby and rejoin the invitation."}</p><div className="mt-6 flex w-full flex-col gap-2 sm:flex-row"><button onClick={()=>window.location.reload()} className="flex-1 rounded-lg bg-amber-200 px-5 py-3 text-xs font-semibold text-[#17120c]">RETRY CONNECTION</button><a href="/play" className="flex-1 rounded-lg border border-white/15 px-5 py-3 text-xs text-white/70">RETURN TO LOBBY</a></div><p className="mt-4 text-[9px] text-white/30">Your saved investigation progress is not deleted by retrying.</p></div>
 )}</Suspense></div><div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#070b11]/75 via-transparent to-[#070b11]/85"/><div className="pointer-events-none absolute left-5 top-24 z-10 max-w-xs fade-in md:left-8"><p className="game-mono text-[9px] tracking-[.28em] text-amber-200">CHAPTER {String(chapterIndex+1).padStart(2,"0")} / {String(chapters.length).padStart(2,"0")} · {chapter.time}</p><h1 className="game-serif mt-2 text-3xl leading-tight md:text-5xl">{chapter.title}</h1><p className="mt-2 text-xs text-white/55">{chapter.location}</p><div className="glass mt-5 rounded-xl p-4"><p className="game-mono text-[9px] tracking-widest text-amber-200">CURRENT OBJECTIVE</p><p className="mt-2 text-sm">{chapter.objective}</p><p className="mt-3 border-t border-white/10 pt-3 text-xs leading-5 text-white/55">{chapter.intro[0]}</p>{chapterIndex===0&&<div className="mt-3 rounded-lg border border-amber-200/15 bg-black/25 p-3"><p className="text-[10px] leading-5 text-white/70">“You both came. Good. I wasn&apos;t certain either of you would. Twenty years ago, two people disappeared from this station. The official records say they never existed. One of you will find what happened. The other will find out why it was hidden. Do not trust the station master. And whatever you do... do not let the 11:47 train leave.”</p><button onClick={playCallerVoice} className="mt-3 rounded-lg bg-amber-200/15 px-3 py-2 text-[9px] tracking-wider text-amber-100">▶ HEAR CALLER · SYNTHESISED PREVIEW</button><p className="mt-2 text-[9px] text-white/35">Temporary browser-generated voice. Replace with recorded voice acting for the final release.</p></div>}<div className="mt-3 h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-amber-300 transition-all" style={{width:`${progress}%`}}/></div></div></div>
  <div className="pointer-events-none absolute bottom-24 left-5 z-10 hidden max-w-xs text-[10px] leading-5 text-white/45 md:block">MOVE · WASD / ARROW KEYS<br/>CAMERA · DRAG TO ORBIT / Q + E TO TURN<br/>REMOTE PARTNER · LIVE SYNC<br/>INSPECT · CLICK OBJECTS IN THE WORLD<br/>INVESTIGATE · OPEN THE OBJECT FILE<br/>Use the mouse to explore the scene.</div>
  <section aria-label="Investigation progress" className="glass absolute bottom-24 right-5 z-20 hidden w-64 rounded-xl p-4 shadow-2xl md:block">
