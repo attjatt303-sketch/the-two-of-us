@@ -155,58 +155,6 @@ marvelMCU.push(...make([
 ["Who leads the Black Order in Infinity War?","Ebony Maw","Cull Obsidian","Corvus Glaive","Proxima Midnight","2","Corvus Glaive is the Black Order's field leader."],
 ["Which character is known as the Goddess of Death?","Hela","Valkyrie","Sif","Frigga","0","Hela is the Asgardian goddess of death."]
 ],"MCU Canon"));
-triviaSets.knowledge.q.push(...make([
-["Which country is home to the ancient city of Petra?","Jordan","Egypt","Lebanon","Syria","0","Petra is in Jordan."],
-["What is the capital of Slovenia?","Bratislava","Ljubljana","Zagreb","Sarajevo","1","Ljubljana is Slovenia's capital."],
-["Which blood type is the universal red-cell donor?","AB positive","O negative","A negative","B positive","1","O negative red cells are the universal donor type."],
-["Which scientist discovered penicillin?","Alexander Fleming","Louis Pasteur","Joseph Lister","Robert Koch","0","Fleming discovered penicillin in 1928."],
-["What is the largest internal organ in the human body?","Liver","Lung","Brain","Kidney","0","The liver is the largest internal organ."],
-["Which country has the city of Timbuktu?","Mali","Niger","Chad","Senegal","0","Timbuktu is in Mali."],
-["What is the deepest lake in the world?","Lake Superior","Lake Baikal","Lake Tanganyika","Lake Malawi","1","Lake Baikal is the deepest."],
-["Which element has atomic number 79?","Silver","Gold","Platinum","Mercury","1","Gold has atomic number 79."],
-["What is the capital of Estonia?","Riga","Tallinn","Vilnius","Helsinki","1","Tallinn is Estonia's capital."],
-["Which layer of the atmosphere contains most weather?","Stratosphere","Troposphere","Mesosphere","Thermosphere","1","Weather occurs mainly in the troposphere."],
-["Which country is crossed by both the Equator and Tropic of Capricorn?","Brazil","Kenya","Indonesia","Australia","0","Brazil is crossed by the Equator and Tropic of Capricorn."],
-["What is the largest species of penguin?","King penguin","Emperor penguin","Gentoo penguin","Adelie penguin","1","The emperor penguin is the largest."],
-["Which mathematician is associated with the incompleteness theorems?","Kurt Gödel","Alan Turing","David Hilbert","Bertrand Russell","0","Gödel proved the incompleteness theorems."],
-["What is the capital of Mongolia?","Ulaanbaatar","Astana","Tashkent","Bishkek","0","Ulaanbaatar is Mongolia's capital."],
-["Which ocean current warms western Europe?","Kuroshio","Gulf Stream","Humboldt Current","Labrador Current","1","The Gulf Stream and its extension help moderate western Europe's climate."]
-]));
-triviaSets.bollywood.q.push(...make([
-["Who directed the film Black Friday?","Anurag Kashyap","Vishal Bhardwaj","Madhur Bhandarkar","Ram Gopal Varma","0","Anurag Kashyap directed Black Friday."],
-["Which actor played Sardar Khan in Gangs of Wasseypur?","Manoj Bajpayee","Nawazuddin Siddiqui","Pankaj Tripathi","Richa Chadha","0","Manoj Bajpayee plays Sardar Khan."],
-["Which film features the character Laila, played by Katrina Kaif, in a road-trip story?","Zindagi Na Milegi Dobara","Jab Tak Hai Jaan","Baar Baar Dekho","Ajab Prem Ki Ghazab Kahani","0","Katrina Kaif plays Laila in ZNMD."],
-["Who composed the soundtrack of Taal?","A.R. Rahman","Ismail Darbar","Anu Malik","Jatin-Lalit","0","A.R. Rahman composed Taal."],
-["Which actor played the title character in Shahid?","Rajkummar Rao","Irrfan Khan","Nawazuddin Siddiqui","Vikrant Massey","0","Rajkummar Rao plays Shahid Azmi."],
-["Which film won the National Film Award for Best Feature Film in 2021?","Soorarai Pottru","The Great Indian Kitchen","Ayyappanum Koshiyum","Tanhaji","0","Soorarai Pottru won Best Feature Film at the 68th National Film Awards."],
-["Who directed the film Udaan (2010)?","Vikramaditya Motwane","Anurag Kashyap","Rajat Kapoor","Hansal Mehta","0","Vikramaditya Motwane directed Udaan."],
-["Which actor played the role of Sultan Qureshi in Gangs of Wasseypur?","Pankaj Tripathi","Tigmanshu Dhulia","Jaideep Ahlawat","Manoj Bajpayee","0","Pankaj Tripathi plays Sultan."],
-["Which film features the song 'Agar Tum Saath Ho'?","Tamasha","Yeh Jawaani Hai Deewani","Rockstar","Ae Dil Hai Mushkil","0","The song is from Tamasha."],
-["Who directed the Malayalam film Drishyam?","Jeethu Joseph","Lijo Jose Pellissery","Dileesh Pothan","Priyadarshan","0","Jeethu Joseph directed Drishyam."],
-["Which actor played the lead in Article 15?","Ayushmann Khurrana","Rajkummar Rao","Vicky Kaushal","Siddhant Chaturvedi","0","Ayushmann Khurrana plays Ayan Ranjan."],
-["Which film is based on the life of mathematician Anand Kumar?","Super 30","Hichki","Nil Battey Sannata","Chhichhore","0","Super 30 depicts Anand Kumar's programme."],
-["Who directed the film Pather Panchali?","Satyajit Ray","Mrinal Sen","Ritwik Ghatak","Bimal Roy","0","Satyajit Ray directed Pather Panchali."],
-["Which actor played the lead in Vicky Donor?","Ayushmann Khurrana","Riteish Deshmukh","Abhishek Bachchan","Arjun Kapoor","0","Ayushmann Khurrana made his Hindi film debut in Vicky Donor."],
-["Which film features the character Safeena Firdausi?","Gully Boy","Rockstar","Highway","Raazi","0","Alia Bhatt plays Safeena in Gully Boy."]
-]));
-triviaSets.movies.q.push(...make([
-["Which film features the fictional town of Twin Peaks?","Blue Velvet","Twin Peaks: Fire Walk with Me","Mulholland Drive","The Straight Story","1","Twin Peaks is set in the Washington town of the same name."],
-["Who directed the film Stalker (1979)?","Andrei Tarkovsky","Sergei Eisenstein","Elem Klimov","Aleksandr Sokurov","0","Andrei Tarkovsky directed Stalker."],
-["Which film follows a pianist named Władysław Szpilman?","The Pianist","Shine","Amadeus","The Lives of Others","0","The Pianist is based on Szpilman's memoir."],
-["What is the name of the fictional African country in Black Panther?","Zamunda","Wakanda","Genovia","Sokovia","1","Wakanda is the fictional nation."],
-["Which director made the film In the Mood for Love?","Wong Kar-wai","Ang Lee","John Woo","Tsai Ming-liang","0","Wong Kar-wai directed the film."],
-["Which film features the character Travis Bickle?","Taxi Driver","Raging Bull","The King of Comedy","Mean Streets","0","Robert De Niro plays Travis Bickle."],
-["Who directed the animated film Your Name?","Mamoru Hosoda","Makoto Shinkai","Hayao Miyazaki","Satoshi Kon","1","Makoto Shinkai directed Your Name."],
-["Which film's central character is named Daniel Plainview?","There Will Be Blood","The Master","Boogie Nights","Phantom Thread","0","Daniel Day-Lewis plays Plainview."],
-["What is the name of the computer in 2001: A Space Odyssey?","HAL 9000","Mother","Skynet","Deep Thought","0","HAL 9000 controls the Discovery One."],
-["Which film features the fictional hotel called the Grand Budapest?","The Grand Budapest Hotel","The Royal Tenenbaums","The French Dispatch","Asteroid City","0","The hotel gives the film its title."],
-["Who directed the film City of God?","Fernando Meirelles and Kátia Lund","Walter Salles","Alfonso Cuarón","Alejandro González Iñárritu","0","They co-directed City of God."],
-["Which actor played the title character in Lawrence of Arabia?","Peter O'Toole","Omar Sharif","Alec Guinness","Anthony Quinn","0","Peter O'Toole played T. E. Lawrence."],
-["Which film features a character named Keyser Söze?","The Usual Suspects","Se7en","Primal Fear","L.A. Confidential","0","Keyser Söze is central to The Usual Suspects."],
-["Who directed the film The Seventh Seal?","Ingmar Bergman","Carl Theodor Dreyer","Lars von Trier","Victor Sjöström","0","Ingmar Bergman directed The Seventh Seal."],
-["Which film features the planet Solaris?","Solaris","Stalker","Moon","Aniara","0","Solaris is adapted from Stanisław Lem's novel."]
-]));
-
 export const triviaSets:Record<string,{name:string;levels:string[];q:TriviaQuestion[]}>={
 marvel:{name:"Marvel Multiverse Archives",levels:["MCU Initiate","Earth-616 Scholar","Multiverse Expert","Living Archive"],q:[...marvelMCU,...marvelComics]},
 knowledge:{name:"World Knowledge Expedition",levels:["Curious Explorer","Atlas Scholar","Renaissance Mind","Grandmaster"],q:make([
@@ -307,3 +255,55 @@ movies:{name:"Cinema Detective",levels:["Frame One","Soundtrack Sleuth","Plot Ar
 ["Which director made Rashomon?","Akira Kurosawa","Yasujirō Ozu","Kenji Mizoguchi","Masaki Kobayashi","0","Akira Kurosawa directed Rashomon."]
 ])}
 };
+
+triviaSets.knowledge.q.push(...make([
+["Which country is home to the ancient city of Petra?","Jordan","Egypt","Lebanon","Syria","0","Petra is in Jordan."],
+["What is the capital of Slovenia?","Bratislava","Ljubljana","Zagreb","Sarajevo","1","Ljubljana is Slovenia's capital."],
+["Which blood type is the universal red-cell donor?","AB positive","O negative","A negative","B positive","1","O negative red cells are the universal donor type."],
+["Which scientist discovered penicillin?","Alexander Fleming","Louis Pasteur","Joseph Lister","Robert Koch","0","Fleming discovered penicillin in 1928."],
+["What is the largest internal organ in the human body?","Liver","Lung","Brain","Kidney","0","The liver is the largest internal organ."],
+["Which country has the city of Timbuktu?","Mali","Niger","Chad","Senegal","0","Timbuktu is in Mali."],
+["What is the deepest lake in the world?","Lake Superior","Lake Baikal","Lake Tanganyika","Lake Malawi","1","Lake Baikal is the deepest."],
+["Which element has atomic number 79?","Silver","Gold","Platinum","Mercury","1","Gold has atomic number 79."],
+["What is the capital of Estonia?","Riga","Tallinn","Vilnius","Helsinki","1","Tallinn is Estonia's capital."],
+["Which layer of the atmosphere contains most weather?","Stratosphere","Troposphere","Mesosphere","Thermosphere","1","Weather occurs mainly in the troposphere."],
+["Which country is crossed by both the Equator and Tropic of Capricorn?","Brazil","Kenya","Indonesia","Australia","0","Brazil is crossed by the Equator and Tropic of Capricorn."],
+["What is the largest species of penguin?","King penguin","Emperor penguin","Gentoo penguin","Adelie penguin","1","The emperor penguin is the largest."],
+["Which mathematician is associated with the incompleteness theorems?","Kurt Gödel","Alan Turing","David Hilbert","Bertrand Russell","0","Gödel proved the incompleteness theorems."],
+["What is the capital of Mongolia?","Ulaanbaatar","Astana","Tashkent","Bishkek","0","Ulaanbaatar is Mongolia's capital."],
+["Which ocean current warms western Europe?","Kuroshio","Gulf Stream","Humboldt Current","Labrador Current","1","The Gulf Stream and its extension help moderate western Europe's climate."]
+]));
+triviaSets.bollywood.q.push(...make([
+["Who directed the film Black Friday?","Anurag Kashyap","Vishal Bhardwaj","Madhur Bhandarkar","Ram Gopal Varma","0","Anurag Kashyap directed Black Friday."],
+["Which actor played Sardar Khan in Gangs of Wasseypur?","Manoj Bajpayee","Nawazuddin Siddiqui","Pankaj Tripathi","Richa Chadha","0","Manoj Bajpayee plays Sardar Khan."],
+["Which film features the character Laila, played by Katrina Kaif, in a road-trip story?","Zindagi Na Milegi Dobara","Jab Tak Hai Jaan","Baar Baar Dekho","Ajab Prem Ki Ghazab Kahani","0","Katrina Kaif plays Laila in ZNMD."],
+["Who composed the soundtrack of Taal?","A.R. Rahman","Ismail Darbar","Anu Malik","Jatin-Lalit","0","A.R. Rahman composed Taal."],
+["Which actor played the title character in Shahid?","Rajkummar Rao","Irrfan Khan","Nawazuddin Siddiqui","Vikrant Massey","0","Rajkummar Rao plays Shahid Azmi."],
+["Which film won the National Film Award for Best Feature Film in 2021?","Soorarai Pottru","The Great Indian Kitchen","Ayyappanum Koshiyum","Tanhaji","0","Soorarai Pottru won Best Feature Film at the 68th National Film Awards."],
+["Who directed the film Udaan (2010)?","Vikramaditya Motwane","Anurag Kashyap","Rajat Kapoor","Hansal Mehta","0","Vikramaditya Motwane directed Udaan."],
+["Which actor played the role of Sultan Qureshi in Gangs of Wasseypur?","Pankaj Tripathi","Tigmanshu Dhulia","Jaideep Ahlawat","Manoj Bajpayee","0","Pankaj Tripathi plays Sultan."],
+["Which film features the song 'Agar Tum Saath Ho'?","Tamasha","Yeh Jawaani Hai Deewani","Rockstar","Ae Dil Hai Mushkil","0","The song is from Tamasha."],
+["Who directed the Malayalam film Drishyam?","Jeethu Joseph","Lijo Jose Pellissery","Dileesh Pothan","Priyadarshan","0","Jeethu Joseph directed Drishyam."],
+["Which actor played the lead in Article 15?","Ayushmann Khurrana","Rajkummar Rao","Vicky Kaushal","Siddhant Chaturvedi","0","Ayushmann Khurrana plays Ayan Ranjan."],
+["Which film is based on the life of mathematician Anand Kumar?","Super 30","Hichki","Nil Battey Sannata","Chhichhore","0","Super 30 depicts Anand Kumar's programme."],
+["Who directed the film Pather Panchali?","Satyajit Ray","Mrinal Sen","Ritwik Ghatak","Bimal Roy","0","Satyajit Ray directed Pather Panchali."],
+["Which actor played the lead in Vicky Donor?","Ayushmann Khurrana","Riteish Deshmukh","Abhishek Bachchan","Arjun Kapoor","0","Ayushmann Khurrana made his Hindi film debut in Vicky Donor."],
+["Which film features the character Safeena Firdausi?","Gully Boy","Rockstar","Highway","Raazi","0","Alia Bhatt plays Safeena in Gully Boy."]
+]));
+triviaSets.movies.q.push(...make([
+["Which film features the fictional town of Twin Peaks?","Blue Velvet","Twin Peaks: Fire Walk with Me","Mulholland Drive","The Straight Story","1","Twin Peaks is set in the Washington town of the same name."],
+["Who directed the film Stalker (1979)?","Andrei Tarkovsky","Sergei Eisenstein","Elem Klimov","Aleksandr Sokurov","0","Andrei Tarkovsky directed Stalker."],
+["Which film follows a pianist named Władysław Szpilman?","The Pianist","Shine","Amadeus","The Lives of Others","0","The Pianist is based on Szpilman's memoir."],
+["What is the name of the fictional African country in Black Panther?","Zamunda","Wakanda","Genovia","Sokovia","1","Wakanda is the fictional nation."],
+["Which director made the film In the Mood for Love?","Wong Kar-wai","Ang Lee","John Woo","Tsai Ming-liang","0","Wong Kar-wai directed the film."],
+["Which film features the character Travis Bickle?","Taxi Driver","Raging Bull","The King of Comedy","Mean Streets","0","Robert De Niro plays Travis Bickle."],
+["Who directed the animated film Your Name?","Mamoru Hosoda","Makoto Shinkai","Hayao Miyazaki","Satoshi Kon","1","Makoto Shinkai directed Your Name."],
+["Which film's central character is named Daniel Plainview?","There Will Be Blood","The Master","Boogie Nights","Phantom Thread","0","Daniel Day-Lewis plays Plainview."],
+["What is the name of the computer in 2001: A Space Odyssey?","HAL 9000","Mother","Skynet","Deep Thought","0","HAL 9000 controls the Discovery One."],
+["Which film features the fictional hotel called the Grand Budapest?","The Grand Budapest Hotel","The Royal Tenenbaums","The French Dispatch","Asteroid City","0","The hotel gives the film its title."],
+["Who directed the film City of God?","Fernando Meirelles and Kátia Lund","Walter Salles","Alfonso Cuarón","Alejandro González Iñárritu","0","They co-directed City of God."],
+["Which actor played the title character in Lawrence of Arabia?","Peter O'Toole","Omar Sharif","Alec Guinness","Anthony Quinn","0","Peter O'Toole played T. E. Lawrence."],
+["Which film features a character named Keyser Söze?","The Usual Suspects","Se7en","Primal Fear","L.A. Confidential","0","Keyser Söze is central to The Usual Suspects."],
+["Who directed the film The Seventh Seal?","Ingmar Bergman","Carl Theodor Dreyer","Lars von Trier","Victor Sjöström","0","Ingmar Bergman directed The Seventh Seal."],
+["Which film features the planet Solaris?","Solaris","Stalker","Moon","Aniara","0","Solaris is adapted from Stanisław Lem's novel."]
+]));
