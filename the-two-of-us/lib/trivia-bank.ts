@@ -159,7 +159,7 @@ bollywood:{name:"Bollywood Showdown",levels:["First Day First Show","Dialogue De
 ["Which film introduced the character Rancho?","Taare Zameen Par","3 Idiots","PK","Munna Bhai M.B.B.S.","1","Aamir Khan plays Rancho."],
 ["Who composed the music for Rockstar?","Pritam","A.R. Rahman","Amit Trivedi","Vishal-Shekhar","1","A.R. Rahman composed Rockstar."],
 ["Which actor played Bajirao in Bajirao Mastani?","Ranbir Kapoor","Ranveer Singh","Shahid Kapoor","Vicky Kaushal","1","Ranveer Singh played Bajirao."],
-["Which film features the fictional town of Fursatganj?","Bareilly Ki Barfi","Dum Laga Ke Haisha","Shubh Mangal Saavdhan","Newton","1","Dum Laga Ke Haisha is set in Haridwar; avoid confusion: this question is excluded from the playable bank."],
+
 ["Who directed Andhadhun?","Sriram Raghavan","Anurag Kashyap","Rajat Kapoor","Vasan Bala","0","Sriram Raghavan directed Andhadhun."],
 ["Which film stars Irrfan Khan as a lunchbox recipient?","Piku","The Lunchbox","Karwaan","Hindi Medium","1","The Lunchbox follows Saajan and Ila."],
 ["Who played the titular role in Queen?","Anushka Sharma","Kangana Ranaut","Alia Bhatt","Parineeti Chopra","1","Kangana Ranaut plays Rani."],
