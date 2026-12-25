@@ -162,8 +162,8 @@ export function useSharedGameState(roomId: string | null, userId: string | null)
             await refresh();
             if (active) setError("");
           } catch (e) {
-            if (active && !state) {
-              setError(e instanceof Error ? e.message : "Could not refresh shared game state.");
+            if (active) {
+              console.warn("Could not refresh shared game state after Realtime connected:", e);
             }
           }
         } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
