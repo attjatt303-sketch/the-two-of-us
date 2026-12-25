@@ -60,7 +60,6 @@ export function useRoomMultiplayer(
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const latestRef = useRef<PlayerPosition | null>(null);
   const lastBroadcastAt = useRef(0);
-  const lastPresenceAt = useRef(0);
 
   useEffect(() => {
     if (!roomId || !userId || slot == null) return;
@@ -177,8 +176,9 @@ export function useRoomMultiplayer(
     const channel = channelRef.current;
     if (!channel || !snapshot.connected || snapshot.roomId !== roomId) return;
 
-    // 15 Hz is sufficient for smooth remote interpolation without flooding Realtime.
-    if (now - lastBroadcastAt.current >= 66) {
+    // Presence is a join/leave signal, not a high-frequency position transport.
+    // Supabase rate-limits presence updates; continuous movement uses Broadcast only.
+    if (now - lastBroadcastAt.current >= 100) {
       lastBroadcastAt.current = now;
       void channel.send({
         type: "broadcast",
@@ -187,13 +187,6 @@ export function useRoomMultiplayer(
       }).then((status) => {
         if (status !== "ok") console.warn("Player position broadcast returned:", status);
       });
-
-      if (now - lastPresenceAt.current >= 1000) {
-        lastPresenceAt.current = now;
-        void channel.track({ player: next }).then((status) => {
-          if (status !== "ok") console.warn("Player presence update returned:", status);
-        });
-      }
     }
   }, [roomId, userId, slot, snapshot.connected, snapshot.roomId]);
 
