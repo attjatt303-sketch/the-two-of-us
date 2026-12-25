@@ -46,28 +46,61 @@ function InvestigatorAvatar({character,moving}:{character:"man"|"woman";moving:R
  const leftLeg=useRef<THREE.Group>(null),rightLeg=useRef<THREE.Group>(null);
  const leftArm=useRef<THREE.Group>(null),rightArm=useRef<THREE.Group>(null);
  const root=useRef<THREE.Group>(null);
- const palette=character==="woman"?{coat:"#583b54",trim:"#d6a2a9",hair:"#1d1823"}:{coat:"#344c57",trim:"#d4aa73",hair:"#252329"};
- useFrame((state)=> {
+ const palette=character==="woman"
+  ?{coat:"#493447",trim:"#c99b83",hair:"#211923",shirt:"#e8d9cb",trouser:"#29252e",skin:"#b98265"}
+  :{coat:"#344653",trim:"#c5a06c",hair:"#211e20",shirt:"#ded8ca",trouser:"#252d35",skin:"#b98265"};
+ useFrame((state)=>{
   const t=state.clock.elapsedTime;
   const isMoving=typeof moving==="boolean"?moving:Boolean(moving.current);
-  const swing=isMoving?Math.sin(t*9)*.48:0;
+  const swing=isMoving?Math.sin(t*8.5)*.42:0;
   if(leftLeg.current)leftLeg.current.rotation.x=swing;
   if(rightLeg.current)rightLeg.current.rotation.x=-swing;
-  if(leftArm.current)leftArm.current.rotation.x=-swing*.65;
-  if(rightArm.current)rightArm.current.rotation.x=swing*.65;
-  if(root.current)root.current.position.y=isMoving?Math.abs(Math.sin(t*9))*.025:0;
+  if(leftArm.current)leftArm.current.rotation.x=-swing*.62;
+  if(rightArm.current)rightArm.current.rotation.x=swing*.62;
+  if(root.current)root.current.position.y=isMoving?Math.abs(Math.sin(t*8.5))*.025:0;
  });
  return <group ref={root}>
-  <mesh position={[0,1.02,0]} castShadow><capsuleGeometry args={[.25,.52,5,10]}/><meshStandardMaterial color={palette.coat} roughness={.8}/></mesh>
-  <mesh position={[0,1.12,.245]}><boxGeometry args={[.12,.58,.025]}/><meshStandardMaterial color={palette.trim} metalness={.35}/></mesh>
-  <mesh position={[0,1.43,0]}><cylinderGeometry args={[.075,.075,.14,10]}/><meshStandardMaterial color="#ba896a"/></mesh>
-  <mesh position={[0,1.63,.015]} castShadow><sphereGeometry args={[.19,16,14]}/><meshStandardMaterial color="#b98768" roughness={.86}/></mesh>
-  <mesh position={[0,1.77,-.035]} castShadow><sphereGeometry args={[.2,.19,.16,14]}/><meshStandardMaterial color={palette.hair} roughness={.9}/></mesh>
-  {character==="woman"&&<mesh position={[0,1.48,-.13]} castShadow><capsuleGeometry args={[.11,.38,4,8]}/><meshStandardMaterial color={palette.hair}/></mesh>}
-  <group ref={leftArm} position={[-.29,1.25,0]}><mesh position={[0,-.2,0]} rotation={[0,0,-.08]}><capsuleGeometry args={[.075,.34,4,8]}/><meshStandardMaterial color={palette.coat}/></mesh><mesh position={[0,-.43,.015]}><sphereGeometry args={[.07,10,8]}/><meshStandardMaterial color="#b98768"/></mesh></group>
-  <group ref={rightArm} position={[.29,1.25,0]}><mesh position={[0,-.2,0]} rotation={[0,0,.08]}><capsuleGeometry args={[.075,.34,4,8]}/><meshStandardMaterial color={palette.coat}/></mesh><mesh position={[0,-.43,.015]}><sphereGeometry args={[.07,10,8]}/><meshStandardMaterial color="#b98768"/></mesh></group>
-  <group ref={leftLeg} position={[-.13,.65,0]}><mesh position={[0,-.27,0]}><capsuleGeometry args={[.095,.42,4,8]}/><meshStandardMaterial color="#222a33"/></mesh><mesh position={[0,-.51,.08]}><boxGeometry args={[.2,.12,.34]}/><meshStandardMaterial color="#11171c"/></mesh></group>
-  <group ref={rightLeg} position={[.13,.65,0]}><mesh position={[0,-.27,0]}><capsuleGeometry args={[.095,.42,4,8]}/><meshStandardMaterial color="#222a33"/></mesh><mesh position={[0,-.51,.08]}><boxGeometry args={[.2,.12,.34]}/><meshStandardMaterial color="#11171c"/></mesh></group>
+  {/* Tailored jacket and shirt */}
+  <mesh position={[0,1.02,0]} castShadow><capsuleGeometry args={[.245,.52,7,14]}/><meshStandardMaterial color={palette.coat} roughness={.82}/></mesh>
+  <mesh position={[0,1.12,.224]}><boxGeometry args={[.19,.47,.035]}/><meshStandardMaterial color={palette.shirt} roughness={.9}/></mesh>
+  <mesh position={[0,1.27,.25]}><coneGeometry args={[.065,.16,3]}/><meshStandardMaterial color={palette.trim} roughness={.72}/></mesh>
+  <mesh position={[-.105,1.18,.218]} rotation={[0,0,-.12]}><boxGeometry args={[.09,.37,.025]}/><meshStandardMaterial color={palette.trim} roughness={.8}/></mesh>
+  <mesh position={[.105,1.18,.218]} rotation={[0,0,.12]}><boxGeometry args={[.09,.37,.025]}/><meshStandardMaterial color={palette.trim} roughness={.8}/></mesh>
+  <mesh position={[.16,.99,.205]}><boxGeometry args={[.095,.13,.035]}/><meshStandardMaterial color={palette.trim} roughness={.85}/></mesh>
+  {/* Neck, head and restrained facial details */}
+  <mesh position={[0,1.43,0]}><cylinderGeometry args={[.075,.08,.16,14]}/><meshStandardMaterial color={palette.skin} roughness={.88}/></mesh>
+  <mesh position={[0,1.64,.012]} castShadow><sphereGeometry args={[.19,24,20]}/><meshStandardMaterial color={palette.skin} roughness={.9}/></mesh>
+  <mesh position={[0,1.785,-.035]} scale={[1.02,.58,1.02]} castShadow><sphereGeometry args={[.19,24,16]}/><meshStandardMaterial color={palette.hair} roughness={.94}/></mesh>
+  {character==="woman"&&<>
+   <mesh position={[-.155,1.57,-.035]} rotation={[0,0,-.08]} castShadow><capsuleGeometry args={[.075,.34,6,10]}/><meshStandardMaterial color={palette.hair} roughness={.94}/></mesh>
+   <mesh position={[.155,1.57,-.035]} rotation={[0,0,.08]} castShadow><capsuleGeometry args={[.075,.34,6,10]}/><meshStandardMaterial color={palette.hair} roughness={.94}/></mesh>
+   <mesh position={[0,1.79,.045]} scale={[1,.45,.8]}><sphereGeometry args={[.19,20,14]}/><meshStandardMaterial color={palette.hair} roughness={.94}/></mesh>
+  </>}
+  {[-1,1].map(side=><group key={side}>
+   <mesh position={[side*.073,1.655,.176]}><sphereGeometry args={[.018,12,10]}/><meshStandardMaterial color="#292322" roughness={.45}/></mesh>
+   <mesh position={[side*.073,1.69,.174]} rotation={[0,0,-side*.12]}><boxGeometry args={[.055,.012,.012]}/><meshStandardMaterial color={palette.hair}/></mesh>
+  </group>)}
+  <mesh position={[0,1.61,.194]}><coneGeometry args={[.025,.065,8]}/><meshStandardMaterial color={palette.skin} roughness={.9}/></mesh>
+  {/* Sleeves, cuffs and hands */}
+  <group ref={leftArm} position={[-.29,1.25,0]}>
+   <mesh position={[0,-.2,0]} rotation={[0,0,-.08]}><capsuleGeometry args={[.078,.35,6,10]}/><meshStandardMaterial color={palette.coat} roughness={.82}/></mesh>
+   <mesh position={[0,-.39,.012]} rotation={[0,0,-.08]}><cylinderGeometry args={[.064,.067,.065,12]}/><meshStandardMaterial color={palette.trim}/></mesh>
+   <mesh position={[0,-.47,.018]}><sphereGeometry args={[.067,14,12]}/><meshStandardMaterial color={palette.skin} roughness={.9}/></mesh>
+  </group>
+  <group ref={rightArm} position={[.29,1.25,0]}>
+   <mesh position={[0,-.2,0]} rotation={[0,0,.08]}><capsuleGeometry args={[.078,.35,6,10]}/><meshStandardMaterial color={palette.coat} roughness={.82}/></mesh>
+   <mesh position={[0,-.39,.012]} rotation={[0,0,.08]}><cylinderGeometry args={[.064,.067,.065,12]}/><meshStandardMaterial color={palette.trim}/></mesh>
+   <mesh position={[0,-.47,.018]}><sphereGeometry args={[.067,14,12]}/><meshStandardMaterial color={palette.skin} roughness={.9}/></mesh>
+  </group>
+  {/* Trousers and polished shoes */}
+  <group ref={leftLeg} position={[-.13,.65,0]}>
+   <mesh position={[0,-.27,0]}><capsuleGeometry args={[.095,.43,6,10]}/><meshStandardMaterial color={palette.trouser} roughness={.9}/></mesh>
+   <mesh position={[0,-.51,.09]} castShadow><boxGeometry args={[.2,.12,.35]}/><meshStandardMaterial color="#15191d" roughness={.48}/></mesh>
+  </group>
+  <group ref={rightLeg} position={[.13,.65,0]}>
+   <mesh position={[0,-.27,0]}><capsuleGeometry args={[.095,.43,6,10]}/><meshStandardMaterial color={palette.trouser} roughness={.9}/></mesh>
+   <mesh position={[0,-.51,.09]} castShadow><boxGeometry args={[.2,.12,.35]}/><meshStandardMaterial color="#15191d" roughness={.48}/></mesh>
+  </group>
  </group>;
 }
 function Station(){
