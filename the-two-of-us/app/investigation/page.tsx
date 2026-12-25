@@ -544,9 +544,12 @@ export default function Home(){
     setRoomId(id);
     setUserId(authData.user.id);
     setPlayerSlot(player.character_slot);
+    const savedAvatar = authData.user.user_metadata?.avatar_profile as { body?: string } | undefined;
     if(player.character_choice === "man" || player.character_choice === "woman"){
      setSelectedCharacter(player.character_choice);
      setSelectionConfirmed(true);
+    } else if(savedAvatar?.body === "man" || savedAvatar?.body === "woman"){
+     setSelectedCharacter(savedAvatar.body);
     }
     setRoomLoading(false);
    } catch (error) {
