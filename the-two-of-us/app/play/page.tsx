@@ -200,7 +200,7 @@ export default function PlayPage() {
       </div>
       <header className="relative z-10 flex items-center justify-between border-b border-white/[.08] px-6 py-5 md:px-12">
         <a href="/play" className="group flex items-center gap-3"><div className="flex h-9 w-9 items-center justify-center border border-amber-100/30 text-amber-100"><span className="font-serif text-xl">Ⅱ</span></div><div><p className="text-[10px] tracking-[.34em] text-amber-100/75">THE TWO OF US</p><p className="mt-1 text-[8px] tracking-[.22em] text-white/35">SHARED WORLDS · SHARED STORIES</p></div></a>
-        <div className="hidden items-center gap-8 text-[9px] tracking-[.2em] text-white/40 md:flex"><span className="text-amber-100/80">01 / STORY</span><span>02 / TRIVIA</span><span>03 / TOGETHER</span></div><div className="border border-white/10 px-3 py-2 text-[8px] tracking-[.2em] text-white/45">PRIVATE CO-OP EXPERIENCE</div>
+        <div className="hidden items-center gap-8 text-[9px] tracking-[.2em] text-white/40 md:flex"><a href="/world" className="text-amber-100/80 transition hover:text-white">00 / WORLD HUB</a><span>01 / STORY</span><span>02 / TRIVIA</span><span>03 / TOGETHER</span></div><div className="border border-white/10 px-3 py-2 text-[8px] tracking-[.2em] text-white/45">PRIVATE CO-OP EXPERIENCE</div>
       </header>
       <div className="relative z-10 mx-auto grid min-h-[calc(100vh-74px)] max-w-[1440px] items-center gap-12 px-6 py-12 md:px-12 lg:grid-cols-[1.08fr_.92fr] lg:gap-20">
         <section className="max-w-3xl">
