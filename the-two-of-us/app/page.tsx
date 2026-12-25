@@ -66,18 +66,37 @@ function InvestigatorAvatar({character,moving}:{character:"man"|"woman";moving:R
   <Clone object={scene} />
  </group>;
 }
+function RemoteStationBuilding(){
+ const {scene}=useGLTF("https://cdn.mint.gg/owned-artifacts/924063171b0e59352e234b3d88d82722ce0cde50aa0cc03e40a760226f5a3b56");
+ const instance=useMemo(()=>scene.clone(true),[scene]);
+ return <primitive object={instance} position={[0,-.05,-18]} scale={7.2}/>;
+}
+
 function Station(){
+ const concreteMaps=useMemo(()=>{
+  const size=256, data=new Uint8Array(size*size*4);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+   const i=(y*size+x)*4;
+   const n=128+Math.floor((Math.random()-.5)*58)+Math.floor(Math.sin(x*.17+y*.11)*8);
+   data[i]=n;data[i+1]=n;data[i+2]=n;data[i+3]=255;
+  }
+  const tex=new THREE.DataTexture(data,size,size,THREE.RGBAFormat);
+  tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(10,8);tex.colorSpace=THREE.SRGBColorSpace;tex.needsUpdate=true;
+  const rough=tex.clone();rough.colorSpace=THREE.NoColorSpace;rough.needsUpdate=true;
+  return {color:tex,rough};
+ },[]);
  return <group>
   {/* Large continuous platform and track bed */}
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.22,0]} receiveShadow>
    <planeGeometry args={[60,50]}/>
-   <meshPhysicalMaterial color="#252b31" roughness={.26} metalness={.18} clearcoat={.72} clearcoatRoughness={.18}/>
+   <meshPhysicalMaterial color="#353a3f" map={concreteMaps.color} roughnessMap={concreteMaps.rough} bumpMap={concreteMaps.rough} bumpScale={.055} roughness={.42} metalness={.12} clearcoat={.58} clearcoatRoughness={.24}/>
   </mesh>
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.205,0]} receiveShadow>
    <planeGeometry args={[60,50]}/>
    <meshBasicMaterial color="#34414d" transparent opacity={.12}/>
   </mesh>
   <ModelAsset file="island-platform.glb" position={[0,-2.9,1]} scale={1.55}/>
+  <RemoteStationBuilding/>
   <ModelAsset file="platform-canopy.glb" position={[0,-.15,1]} scale={1.45}/>
   <ModelAsset file="station-footbridge.glb" position={[0,.05,-7]} scale={.8}/>
   <ModelAsset file="ticket-office.glb" position={[-10,0,-5]} scale={1.15}/>
