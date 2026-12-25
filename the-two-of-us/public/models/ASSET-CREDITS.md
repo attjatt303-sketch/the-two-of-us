@@ -17,3 +17,11 @@ The player characters use the rigged Businessman 01 and Businesswoman 01 GLB mod
 - https://models.codelove.in/models/business-female-01/
 
 License: MIT. The models are loaded from the publisher's public GLB endpoints and include their supplied animation clips (Idle, Walk, Run and others). Keep this attribution and license reference with the project.
+
+
+## Rigged investigator mannequins
+
+"Mannequin Man" and "Mannequin Woman" by Vinish.Dev:
+https://vinish.dev/free-3d-models/character-animations
+
+Both GLB characters include a 65-bone Mixamo-named humanoid rig and 36 animation clips. Loaded from the publisher's public model host. License: Creative Commons Attribution 4.0 International (CC BY 4.0).
