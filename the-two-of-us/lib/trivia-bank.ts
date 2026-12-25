@@ -9,7 +9,6 @@ export const marvelMCU=make([
 ["Which alias does Natasha Romanoff use in her early SHIELD files?","Yelena Belova","Natalia Alianovna Romanoff","Melina Vostokoff","Antonia Dreykov","1","Her full name is Natalia Alianovna Romanoff."],
 ["Who is Peter Parker's best friend in the MCU's early solo films?","Ned Leeds","Flash Thompson","Harry Osborn","Eugene Thompson","0","Ned Leeds is Peter's close friend."],
 ["What is the name of Doctor Strange's sentient cloak?","Cloak of Levitation","Cloak of Hoggoth","Crimson Mantle","Winds of Watoomb","0","The Cloak of Levitation assists Strange."],
-["Which organisation takes over SHIELD's remnants in Agents of SWORD?","Damage Control","SWORD","The Ten Rings","The Nova Corps","1","SWORD is introduced as a space-focused agency."],
 ["What is the name of Scott Lang's daughter?","Cassie","Hope","Maggie","Janet","0","Cassie Lang is Scott's daughter."],
 ["Who is the Red Guardian in Black Widow?","Alexei Shostakov","Ivan Vanko","Dreykov","Anton Vanko","0","Alexei Shostakov is the Red Guardian."],
 ["What is the name of the realm ruled by Hela?","Vanaheim","Asgard","Hel","Muspelheim","1","Hela is the Asgardian goddess of death and heir to Asgard."],
@@ -107,16 +106,13 @@ export const marvelComics=make([
 marvelMCU.push(...make([
 ["What is the name of the artificial intelligence that controls the Iron Spider suit?", "Karen", "FRIDAY", "EDITH", "JARVIS", "0", "Karen is the suit's AI voice interface in Spider-Man: Homecoming."],
 ["Which Avenger is a former Soviet spy?", "Wanda Maximoff", "Natasha Romanoff", "Yelena Belova", "Melina Vostokoff", "1", "Natasha Romanoff trained as a spy in the Red Room."],
-["What is the name of the village where Clint Barton lives with his family?", "Westview", "New Asgard", "His farm has no stated village name", "Sokovia", "2", "The MCU does not establish a canonical village name for the Barton farm."],
 ["Who is the ruler of the Dark Dimension?", "Dormammu", "Mephisto", "Shuma-Gorath", "Kaecilius", "0", "Dormammu rules the Dark Dimension."],
-["Which character is known as the Destroyer of Worlds in the MCU's What If...? context?", "Infinity Ultron", "Ego", "Arishem", "Kang", "0", "Infinity Ultron threatens the multiverse in What If...?" ],
 ["What is the name of the ship used by the Eternals to travel through space?", "Benatar", "Domo", "Milano", "Dark Aster", "1", "The Eternals travel in the Domo."],
 ["Which character is the first to wield the title of Captain America in the MCU timeline?", "Sam Wilson", "Steve Rogers", "Isaiah Bradley", "John Walker", "1", "Steve Rogers is the first Captain America in the MCU's public history."],
 ["What is the name of the organisation that created the Super-Soldier Serum used on Isaiah Bradley?", "HYDRA", "US Army", "SSR", "Ten Rings", "1", "Isaiah Bradley was experimented on by the US military."],
 ["Who is the leader of the Kree in Captain Marvel?", "Yon-Rogg", "Supreme Intelligence", "Ronan", "Minn-Erva", "1", "The Supreme Intelligence governs the Kree."],
 ["Which character is called the God of Stories in Loki season two?", "He Who Remains", "Classic Loki", "Loki Laufeyson", "Mobius", "2", "Loki embraces a new role tied to the timelines."],
 ["What is the name of the device that allows the TVA to prune branches?", "TemPad", "Pruning Baton", "Time Twister", "Quantum Band", "1", "Pruning batons send targets to the Void."],
-["Which character becomes the host of the Venom symbiote in Venom: Let There Be Carnage?", "Eddie Brock", "Cletus Kasady", "Patrick Mulligan", "Anne Weying", "1", "Cletus Kasady bonds with the offspring Carnage."],
 ["Who is the Wakandan scientist and inventor in Black Panther?", "Nakia", "Shuri", "Okoye", "Ayo", "1", "Shuri leads Wakandan scientific innovation."],
 ["Which MCU film first introduces the character America Chavez?", "Doctor Strange in the Multiverse of Madness", "No Way Home", "WandaVision", "Thor: Love and Thunder", "0", "America Chavez debuts in Multiverse of Madness."],
 ["What is the name of the organisation that employs the Punisher in his military backstory?", "US Marine Corps", "SHIELD", "CIA", "SWORD", "0", "Frank Castle is a former US Marine."],
@@ -144,10 +140,21 @@ marvelComics.push(...make([
 ["Which villain is responsible for the famous 'Days of Future Past' dystopian timeline?", "Sentinels", "Apocalypse", "Onslaught", "Bastion alone", "0", "Sentinels dominate the future in Days of Future Past."],
 ["Who is the ruler of the Dark Dimension in Doctor Strange comics?", "Dormammu", "Mephisto", "Nightmare", "Shuma-Gorath", "0", "Dormammu rules the Dark Dimension."],
 ["Which hero is known as the Human Torch in the Fantastic Four?", "Johnny Storm", "Jim Hammond", "Ben Grimm", "Reed Richards", "0", "Johnny Storm is the Fantastic Four's Human Torch."],
-["Which character is the daughter of Magneto and the Scarlet Witch in some earlier comic continuity?", "Polaris", "Wiccan", "Speed", "Luna", "0", "Polaris is Magneto's daughter; Wanda's parentage has changed across eras."],
 ["What is the name of the cosmic entity that grants the Enigma Force?", "Uni-Power", "Phoenix Force", "Enigma Force itself", "Power Cosmic", "2", "The Enigma Force is itself the force associated with Captain Universe."],
 ["Which Marvel hero is the ruler of the underwater kingdom of Atlantis?", "Namor", "Attuma", "Black Bolt", "Triton", "0", "Namor is the Sub-Mariner and king of Atlantis."]
 ],"Marvel Comics Canon"));
+marvelMCU.push(...make([
+["In Thor: Ragnarok, who is the Grandmaster's champion on Sakaar?","Thor","Hulk","Valkyrie","Loki","1","The Grandmaster presents Hulk as his champion."],
+["What is the name of the HYDRA algorithm behind Project Insight?","Zola","Arnim","Leviathan","Red Room","0","Arnim Zola's algorithm drives Project Insight."],
+["Who says 'Avengers, assemble' in Endgame's final battle?","Tony Stark","Thor","Steve Rogers","Sam Wilson","2","Steve Rogers gives the command."],
+["What kind of being is Ego in Guardians of the Galaxy Vol. 2?","Asgardian","Celestial","Eternal","Kree","1","Ego identifies himself as a Celestial."],
+["Which character destroys the Mind Stone in Infinity War?","Thor","Vision","Wanda Maximoff","Thanos","2","Wanda destroys the Stone at Vision's request."],
+["What is the name of the prison planet ruled by the Grandmaster?","Sakaar","Xandar","Knowhere","Morag","0","The Grandmaster rules Sakaar."],
+["Which Avenger besides Thor lifts Mjolnir in Endgame?","Steve Rogers","Vision","Jane Foster","Captain Marvel","0","Steve Rogers proves worthy and lifts Mjolnir."],
+["What is the name of the Wakandan herb that grants the Black Panther enhanced abilities?","Heart-Shaped Herb","Vibranium Root","Panther Lily","Bast Blossom","0","The Heart-Shaped Herb grants the Black Panther abilities."],
+["Who leads the Black Order in Infinity War?","Ebony Maw","Cull Obsidian","Corvus Glaive","Proxima Midnight","2","Corvus Glaive is the Black Order's field leader."],
+["Which character is known as the Goddess of Death?","Hela","Valkyrie","Sif","Frigga","0","Hela is the Asgardian goddess of death."]
+],"MCU Canon"));
 triviaSets.knowledge.q.push(...make([
 ["Which country is home to the ancient city of Petra?","Jordan","Egypt","Lebanon","Syria","0","Petra is in Jordan."],
 ["What is the capital of Slovenia?","Bratislava","Ljubljana","Zagreb","Sarajevo","1","Ljubljana is Slovenia's capital."],
