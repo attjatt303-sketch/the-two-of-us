@@ -3,7 +3,7 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Physics, RigidBody, CapsuleCollider, CuboidCollider } from "@react-three/rapier";
 import type { RapierRigidBody } from "@react-three/rapier";
-import { Text } from "@react-three/drei";
+import { Text, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "../utils/supabase/client";
@@ -36,33 +36,9 @@ function Rain(){
  return <points ref={ref}><bufferGeometry><bufferAttribute attach="attributes-position" args={[positions,3]}/></bufferGeometry><pointsMaterial color="#b9d5ef" size={.035} transparent opacity={.42} sizeAttenuation/></points>
 }
 function ModelAsset({file,position=[0,0,0],rotation=[0,0,0],scale=1}:{file:string;position?:[number,number,number];rotation?:[number,number,number];scale?:number|[number,number,number]}){
- const stone="#4b555b", dark="#202a32", brass="#b98e58", glass="#d5a96e";
- const box=(p:[number,number,number],s:[number,number,number],color:string)=> <mesh key={`${file}-${p.join("-")}-${s.join("-")}`} position={p} castShadow receiveShadow><boxGeometry args={s}/><meshStandardMaterial color={color} roughness={.82}/></mesh>;
- let detail;
- if(file==="ticket-office.glb"){
-  detail=<>{box([0,1.25,0],[5.6,2.5,4.1],"#51443a")}{box([0,2.55,0],[6,.25,4.5],dark)}{box([0,2.95,-.05],[5.8,.6,4.4],"#343b3e")}{box([0,1.45,2.08],[1.2,1.7,.08],dark)}{[-1.8,1.8].map(x=>box([x,1.7,2.09],[1.1,.8,.09,] as [number,number,number],glass))}</>;
- }else if(file==="waiting-shelter.glb"||file==="platform-canopy.glb"){
-  detail=<>{box([0,3,0],[8,.25,3.2],dark)}{[-3.5,-1.2,1.2,3.5].map(x=>box([x,1.5,0],[.16,3,.16],stone))}{box([0,2.75,0],[8.2,.12,3.5],brass)}</>;
- }else if(file==="station-footbridge.glb"){
-  detail=<>{box([0,4,-1],[12,.35,1.2],dark)}{[-5,5].map(x=>box([x,2,0],[.3,4,.3],stone))}{Array.from({length:9},(_,i)=>box([-5.5+i*1.35,2.15,0],[.08,2.1,.08],brass))}{[-1,1].map(side=>box([side*4,1,side*1],[2.5,.18,3],stone))}</>;
- }else if(file==="departure-board.glb"){
-  detail=<>{box([0,1.2,0],[.22,2.4,.22],stone)}{box([0,2.65,0],[2.5,1.2,.22],dark)}{box([0,2.65,.13],[2.3,.82,.04],glass)}{Array.from({length:5},(_,i)=>box([0,2.9-i*.13,.17],[1.9,.025,.02],dark))}</>;
- }else if(file==="ticket-machine.glb"){
-  detail=<>{box([0,1,0],[1.1,2,.8],dark)}{box([0,1.25,.42],[.78,.62,.04],glass)}{box([0,.55,.42],[.72,.12,.04],brass)}{box([0,2.05,0],[1.2,.12,.9],stone)}</>;
- }else if(file==="ticket-barrier.glb"){
-  detail=<>{[-.7,.7].map(x=>box([x,.7,0],[.18,1.4,.18],brass))}{box([0,1.15,0],[1.9,.1,.12],glass)}{box([0,1.15,0],[.1,.16,.18],dark)}</>;
- }else if(file==="station-bench.glb"){
-  detail=<>{box([0,.7,0],[2.2,.16,.7],brass)}{box([0,1.05,-.25],[2.2,.65,.12],stone)}{[-.8,.8].map(x=>box([x,.34,0],[.12,.7,.12],dark))}</>;
- }else if(file==="platform-lamp.glb"){
-  detail=<>{box([0,2.2,0],[.12,4.4,.12],dark)}{box([0,4.35,0],[.6,.45,.6],glass)}{box([0,4.65,0],[.9,.12,.9],dark)}<pointLight position={[0,4.3,0]} color="#d89c5b" intensity={1.2} distance={9}/></>;
- }else if(file==="railway-water-tower.glb"){
-  detail=<>{<mesh position={[0,3.6,0]} castShadow><cylinderGeometry args={[1.9,1.9,3.3,12]}/><meshStandardMaterial color={stone} metalness={.3}/></mesh>}{box([0,5.35,0],[4.3,.18,4.3],dark)}{box([0,1.8,0],[.45,3.6,.45],dark)}</>;
- }else if(file==="vintage-passenger-railcar.glb"){
-  detail=<>{box([0,1.8,0],[3.8,2.9,15],"#39464e")}{box([0,3.25,0],[4,.15,15.2],dark)}{Array.from({length:7},(_,i)=>box([-1.94,2.25,-5.8+i*1.9],[.05,.9,1.2],glass))}{Array.from({length:7},(_,i)=>box([1.94,2.25,-5.8+i*1.9],[.05,.9,1.2],glass))}{[-5,5].map(z=>box([0,.45,z],[4.5,.25,.55],dark))}{[-1.3,1.3].flatMap(x=>[-5,-1.7,1.7,5].map(z=><mesh key={`${x}-${z}`} position={[x,.35,z]}><cylinderGeometry args={[.34,.34,.15,16]}/><meshStandardMaterial color="#171d22" metalness={.6}/></mesh>))}</>;
- }else{
-  detail=<>{box([0,.55,0],[3.5,1.1,2.5],stone)}{box([0,1.18,0],[3.7,.18,2.7],dark)}</>;
- }
- return <group position={position} rotation={rotation} scale={scale}>{detail}</group>;
+ const {scene}=useGLTF(`/models/${file}`);
+ const instance=useMemo(()=>scene.clone(true),[scene]);
+ return <primitive object={instance} position={position} rotation={rotation} scale={scale}/>;
 }
 
 function InvestigatorAvatar({character,moving}:{character:"man"|"woman";moving:React.RefObject<boolean> | boolean}){
