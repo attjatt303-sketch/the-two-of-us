@@ -50,17 +50,16 @@ function InvestigatorAvatar({character,moving}:{character:"man"|"woman";moving:R
  const {scene,animations}=useGLTF(modelUrl);
  const {actions}=useAnimations(animations,root);
  const isMoving=typeof moving==="boolean"?moving:Boolean(moving.current);
+ const walkName=Object.keys(actions).find(n=>/walk/i.test(n))||Object.keys(actions).find(n=>/idle/i.test(n))||Object.keys(actions)[0];
+ const walkAction=walkName?actions[walkName]:undefined;
  useEffect(()=>{
-  const clips=Object.keys(actions);
-  const walk=clips.find(n=>/walk/i.test(n))||clips.find(n=>/idle/i.test(n))||clips[0];
-  const action=walk?actions[walk]:undefined;
-  if(action){action.reset().fadeIn(.18).play();if(!isMoving)action.paused=true;else action.paused=false;}
-  return ()=>{action?.fadeOut(.12);};
- },[actions,isMoving]);
+  if(walkAction){walkAction.reset().fadeIn(.18).play();}
+  return ()=>{walkAction?.fadeOut(.12);};
+ },[walkAction]);
  useFrame((state,dt)=>{
+  if(walkAction){walkAction.paused=!isMoving;walkAction.timeScale=isMoving?1:0;}
   if(!root.current)return;
-  const target=isMoving?1:0;
-  root.current.position.y=THREE.MathUtils.damp(root.current.position.y,target*.035,7,dt);
+  root.current.position.y=THREE.MathUtils.damp(root.current.position.y,isMoving?.035:0,7,dt);
  });
  return <group ref={root} scale={.95} position={[0,-.02,0]}>
   <Clone object={scene} />
@@ -319,8 +318,8 @@ function World({chapter,onInspect,inspected,roomId,userId,slot,selectedCharacter
   <hemisphereLight args={["#a9c4df","#17120f",1.05]}/>
   <ambientLight intensity={.28}/>
   <directionalLight position={[-12,18,8]} intensity={2.15} castShadow shadow-mapSize-width={4096} shadow-mapSize-height={4096} shadow-camera-left={-28} shadow-camera-right={28} shadow-camera-top={28} shadow-camera-bottom={-28} shadow-bias={-0.00018}/>
-  <spotLight position={[-8,8,1]} target-position={[-8,0,1]} angle={.72} penumbra={.8} intensity={145} distance={34} color="#f2b978" castShadow/>
-  <spotLight position={[2,10,-8]} target-position={[0,0,-4]} angle={.9} penumbra={.85} intensity={190} distance={42} color="#9ebfe7"/>
+  <spotLight position={[-8,8,1]} angle={.72} penumbra={.8} intensity={145} distance={34} color="#f2b978" castShadow/>
+  <spotLight position={[2,10,-8]} angle={.9} penumbra={.85} intensity={190} distance={42} color="#9ebfe7"/>
   <pointLight position={[-8,3,1]} color="#ffad62" intensity={18} distance={16}/>
   <pointLight position={[2,4,-5]} color="#8dbbe8" intensity={16} distance={18}/>
   <Physics gravity={[0,-9.81,0]} timeStep="vary" interpolate>
