@@ -202,7 +202,7 @@ export function useSharedGameState(roomId: string | null, userId: string | null)
   const currentState = state?.room_id === roomId ? state : null;
   return {
     state: currentState,
-    loading: Boolean(roomId && (!currentState || loading)),
+    loading: Boolean(roomId && loading),
     error: roomId ? error : "",
     dispatch,
     refresh,
