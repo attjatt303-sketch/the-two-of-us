@@ -118,40 +118,58 @@ export function useSharedGameState(roomId: string | null, userId: string | null)
     if (!roomId || !userId) return;
 
     let active = true;
+    setLoading(true);
+    setError("");
+
+    // Load the authoritative room state over REST immediately. Gameplay must not
+    // depend on the private Realtime channel successfully subscribing first.
+    void refresh()
+      .then(() => {
+        if (active) {
+          setLoading(false);
+          setError("");
+        }
+      })
+      .catch((e) => {
+        if (active) {
+          setError(e instanceof Error ? e.message : "Could not load shared game state.");
+          setLoading(false);
+        }
+      });
+
     const channel = supabase.channel(`game-state:${roomId}`, {
       config: { private: true, broadcast: { self: false, ack: true } },
     });
 
-    channel
-      .on("broadcast", { event: "game_state_updated" }, ({ payload }) => {
-        if (active) applySnapshot(payload);
-      });
+    channel.on("broadcast", { event: "game_state_updated" }, ({ payload }) => {
+      if (active) applySnapshot(payload);
+    });
 
     void (async () => {
       try {
         await supabase.realtime.setAuth();
       } catch (authError) {
-        console.error("Could not refresh shared-state Realtime auth:", authError);
+        console.warn("Could not refresh shared-state Realtime auth; REST state loading remains available:", authError);
       }
       if (!active) return;
+
       channel.subscribe(async (status, err) => {
         if (!active) return;
         if (status === "SUBSCRIBED") {
+          // Reconcile once more after subscribing so changes made during startup
+          // are not missed.
           try {
             await refresh();
-            if (active) {
-              setLoading(false);
-              setError("");
-            }
+            if (active) setError("");
           } catch (e) {
-            if (active) {
-              setError(e instanceof Error ? e.message : "Could not load shared game state.");
-              setLoading(false);
+            if (active && !state) {
+              setError(e instanceof Error ? e.message : "Could not refresh shared game state.");
             }
           }
         } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-          setError(err?.message || `Shared state channel ${status.toLowerCase()}.`);
-          setLoading(false);
+          // Live sync may be temporarily unavailable, but it must not block
+          // entry into a room whose initial REST snapshot loaded successfully.
+          console.warn(err?.message || `Shared state channel ${status.toLowerCase()}.`);
         }
       });
     })();
