@@ -6,7 +6,8 @@ import type { RapierRigidBody } from "@react-three/rapier";
 import { Text, useGLTF, useAnimations, ContactShadows, Sparkles, MeshReflectorMaterial } from "@react-three/drei";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import * as THREE from "three";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Component, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { createClient } from "../utils/supabase/client";
 import { useRoomMultiplayer } from "../hooks/useRoomMultiplayer";
 import { useSharedGameState } from "../hooks/useSharedGameState";
@@ -41,6 +42,34 @@ function ModelAsset({file,position=[0,0,0],rotation=[0,0,0],scale=1,collider=fal
  const instance=useMemo(()=>scene.clone(true),[scene]);
  const model=<primitive object={instance} position={position} rotation={rotation} scale={scale}/>;
  return collider?<RigidBody type="fixed" colliders="trimesh">{model}</RigidBody>:model;
+}
+
+class AvatarErrorBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
+ state = { failed: false };
+ static getDerivedStateFromError() { return { failed: true }; }
+ componentDidCatch(error: Error) { console.error("[Midnight Files] Character model failed; using the built-in fallback.", error); }
+ render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
+
+function ProceduralInvestigator({ character, moving }: { character: "man" | "woman"; moving: React.RefObject<boolean> | boolean }) {
+ const root = useRef<THREE.Group>(null);
+ useFrame((state) => {
+  if (!root.current) return;
+  const isMoving = typeof moving === "boolean" ? moving : Boolean(moving.current);
+  root.current.position.y = isMoving ? Math.abs(Math.sin(state.clock.elapsedTime * 9)) * .045 : Math.sin(state.clock.elapsedTime * 1.6) * .012;
+ });
+ const coat = character === "woman" ? "#806b78" : "#455b69";
+ const accent = character === "woman" ? "#d2b58e" : "#b68d5e";
+ return <group ref={root}>
+  <mesh position={[0,1.05,0]} castShadow><capsuleGeometry args={[.29,.72,6,12]}/><meshStandardMaterial color={coat} roughness={.78}/></mesh>
+  <mesh position={[0,1.76,0]} castShadow><sphereGeometry args={[.235,18,16]}/><meshStandardMaterial color="#b98568" roughness={.82}/></mesh>
+  <mesh position={[0,1.96,-.015} castShadow><sphereGeometry args={[.24,.24,.24,16,10]}/><meshStandardMaterial color={character==="woman"?"#29212a":"#282321"} roughness={.9}/></mesh>
+  <mesh position={[-.37,1.04,0]} rotation={[0,0,-.12]} castShadow><capsuleGeometry args={[.09,.55,4,8]}/><meshStandardMaterial color={coat}/></mesh>
+  <mesh position={[.37,1.04,0]} rotation={[0,0,.12]} castShadow><capsuleGeometry args={[.09,.55,4,8]}/><meshStandardMaterial color={coat}/></mesh>
+  <mesh position={[-.14,.38,0]} castShadow><capsuleGeometry args={[.115,.48,4,8]}/><meshStandardMaterial color="#20272d"/></mesh>
+  <mesh position={[.14,.38,0]} castShadow><capsuleGeometry args={[.115,.48,4,8]}/><meshStandardMaterial color="#20272d"/></mesh>
+  <mesh position={[0,1.25,.294]}><boxGeometry args={[.13,.18,.018]}/><meshStandardMaterial color={accent} metalness={.35}/></mesh>
+ </group>;
 }
 
 function InvestigatorAvatar({character,moving}:{character:"man"|"woman";moving:React.RefObject<boolean> | boolean}){
@@ -321,11 +350,11 @@ function CoupleCharacters({
   <RigidBody ref={body} position={[position[0]+startingX,.82,position[2]]} colliders={false} enabledRotations={[false,false,false]} linearDamping={2.2} angularDamping={8} friction={1} restitution={0} ccd>
    <CapsuleCollider args={[.48,.3]} friction={1} restitution={0}/>
    <group ref={visual} position={[0,-.55,0]}>
-    <InvestigatorAvatar character={selectedCharacter} moving={localMoving}/>
+    <AvatarErrorBoundary fallback={<ProceduralInvestigator character={selectedCharacter} moving={localMoving}/>}><InvestigatorAvatar character={selectedCharacter} moving={localMoving}/></AvatarErrorBoundary>
    </group>
   </RigidBody>
   {remotePlayer&&<group ref={remoteRoot} position={[remotePlayer.position[0],remotePlayer.position[1],remotePlayer.position[2]]}>
-   <InvestigatorAvatar character={remotePlayer.character} moving={remotePlayer.moving}/>
+   <AvatarErrorBoundary fallback={<ProceduralInvestigator character={remotePlayer.character} moving={remotePlayer.moving}/>}><InvestigatorAvatar character={remotePlayer.character} moving={remotePlayer.moving}/></AvatarErrorBoundary>
   </group>}
  </>;
 }
