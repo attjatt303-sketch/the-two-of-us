@@ -3,7 +3,7 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Physics, RigidBody, CapsuleCollider, CuboidCollider } from "@react-three/rapier";
 import type { RapierRigidBody } from "@react-three/rapier";
-import { Text, useGLTF, Clone, useAnimations } from "@react-three/drei";
+import { Text, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "../utils/supabase/client";
@@ -43,34 +43,33 @@ function ModelAsset({file,position=[0,0,0],rotation=[0,0,0],scale=1,collider=fal
 }
 
 function InvestigatorAvatar({character,moving}:{character:"man"|"woman";moving:React.RefObject<boolean> | boolean}){
+ const leftLeg=useRef<THREE.Group>(null),rightLeg=useRef<THREE.Group>(null);
+ const leftArm=useRef<THREE.Group>(null),rightArm=useRef<THREE.Group>(null);
  const root=useRef<THREE.Group>(null);
- const modelUrl=character==="woman"
-  ? "https://mint.gg/api/moving-packs/free/realistic-female-character"
-  : "https://mint.gg/api/moving-packs/free/realistic-male-character";
- const {scene,animations}=useGLTF(modelUrl);
- const {actions}=useAnimations(animations,root);
- const isMoving=typeof moving==="boolean"?moving:Boolean(moving.current);
- const walkName=Object.keys(actions).find(n=>/walk/i.test(n))||Object.keys(actions).find(n=>/idle/i.test(n))||Object.keys(actions)[0];
- const walkAction=walkName?actions[walkName]:undefined;
- useEffect(()=>{
-  if(walkAction){walkAction.reset().fadeIn(.18).play();}
-  return ()=>{walkAction?.fadeOut(.12);};
- },[walkAction]);
- useFrame((state,dt)=>{
-  if(walkAction){walkAction.paused=!isMoving;walkAction.timeScale=isMoving?1:0;}
-  if(!root.current)return;
-  root.current.position.y=THREE.MathUtils.damp(root.current.position.y,isMoving?.035:0,7,dt);
+ const palette=character==="woman"?{coat:"#583b54",trim:"#d6a2a9",hair:"#1d1823"}:{coat:"#344c57",trim:"#d4aa73",hair:"#252329"};
+ useFrame((state)=> {
+  const t=state.clock.elapsedTime;
+  const isMoving=typeof moving==="boolean"?moving:Boolean(moving.current);
+  const swing=isMoving?Math.sin(t*9)*.48:0;
+  if(leftLeg.current)leftLeg.current.rotation.x=swing;
+  if(rightLeg.current)rightLeg.current.rotation.x=-swing;
+  if(leftArm.current)leftArm.current.rotation.x=-swing*.65;
+  if(rightArm.current)rightArm.current.rotation.x=swing*.65;
+  if(root.current)root.current.position.y=isMoving?Math.abs(Math.sin(t*9))*.025:0;
  });
- return <group ref={root} scale={.95} position={[0,-.02,0]}>
-  <Clone object={scene} />
+ return <group ref={root}>
+  <mesh position={[0,1.02,0]} castShadow><capsuleGeometry args={[.25,.52,5,10]}/><meshStandardMaterial color={palette.coat} roughness={.8}/></mesh>
+  <mesh position={[0,1.12,.245]}><boxGeometry args={[.12,.58,.025]}/><meshStandardMaterial color={palette.trim} metalness={.35}/></mesh>
+  <mesh position={[0,1.43,0]}><cylinderGeometry args={[.075,.075,.14,10]}/><meshStandardMaterial color="#ba896a"/></mesh>
+  <mesh position={[0,1.63,.015]} castShadow><sphereGeometry args={[.19,16,14]}/><meshStandardMaterial color="#b98768" roughness={.86}/></mesh>
+  <mesh position={[0,1.77,-.035]} castShadow><sphereGeometry args={[.2,.19,.16,14]}/><meshStandardMaterial color={palette.hair} roughness={.9}/></mesh>
+  {character==="woman"&&<mesh position={[0,1.48,-.13]} castShadow><capsuleGeometry args={[.11,.38,4,8]}/><meshStandardMaterial color={palette.hair}/></mesh>}
+  <group ref={leftArm} position={[-.29,1.25,0]}><mesh position={[0,-.2,0]} rotation={[0,0,-.08]}><capsuleGeometry args={[.075,.34,4,8]}/><meshStandardMaterial color={palette.coat}/></mesh><mesh position={[0,-.43,.015]}><sphereGeometry args={[.07,10,8]}/><meshStandardMaterial color="#b98768"/></mesh></group>
+  <group ref={rightArm} position={[.29,1.25,0]}><mesh position={[0,-.2,0]} rotation={[0,0,.08]}><capsuleGeometry args={[.075,.34,4,8]}/><meshStandardMaterial color={palette.coat}/></mesh><mesh position={[0,-.43,.015]}><sphereGeometry args={[.07,10,8]}/><meshStandardMaterial color="#b98768"/></mesh></group>
+  <group ref={leftLeg} position={[-.13,.65,0]}><mesh position={[0,-.27,0]}><capsuleGeometry args={[.095,.42,4,8]}/><meshStandardMaterial color="#222a33"/></mesh><mesh position={[0,-.51,.08]}><boxGeometry args={[.2,.12,.34]}/><meshStandardMaterial color="#11171c"/></mesh></group>
+  <group ref={rightLeg} position={[.13,.65,0]}><mesh position={[0,-.27,0]}><capsuleGeometry args={[.095,.42,4,8]}/><meshStandardMaterial color="#222a33"/></mesh><mesh position={[0,-.51,.08]}><boxGeometry args={[.2,.12,.34]}/><meshStandardMaterial color="#11171c"/></mesh></group>
  </group>;
 }
-function RemoteStationBuilding(){
- const {scene}=useGLTF("https://cdn.mint.gg/owned-artifacts/924063171b0e59352e234b3d88d82722ce0cde50aa0cc03e40a760226f5a3b56");
- const instance=useMemo(()=>scene.clone(true),[scene]);
- return <primitive object={instance} position={[0,-.05,-18]} scale={7.2}/>;
-}
-
 function Station(){
  const concreteMaps=useMemo(()=>{
   const size=256, data=new Uint8Array(size*size*4);
@@ -95,7 +94,7 @@ function Station(){
    <meshBasicMaterial color="#34414d" transparent opacity={.12}/>
   </mesh>
   <ModelAsset file="island-platform.glb" position={[0,-2.9,1]} scale={1.55}/>
-  <RemoteStationBuilding/>
+
   <ModelAsset file="platform-canopy.glb" position={[0,-.15,1]} scale={1.45}/>
   <ModelAsset file="station-footbridge.glb" position={[0,.05,-7]} scale={.8}/>
   <ModelAsset file="ticket-office.glb" position={[-10,0,-5]} scale={1.15}/>
