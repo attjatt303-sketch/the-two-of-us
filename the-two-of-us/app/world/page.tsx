@@ -30,10 +30,10 @@ const shelves = [
 ];
 
 function Portal({zone,active,onPick}:{zone:Zone;active:boolean;onPick:(id:string)=>void}) {
- const ref=useRef<THREE.Group>(null);
- useFrame((s,d)=>{if(ref.current){ref.current.rotation.y+=d*(active?.55:.18);ref.current.position.y=1.1+Math.sin(s.clock.elapsedTime+zone.x)*.12;}});
+ const ref=useRef<THREE.Group | null>(null);
+ useFrame((s,d)=>{if(ref.current){ref.current.rotation.y+=d*(active ? 0.55 : 0.18);ref.current.position.y=1.1+Math.sin(s.clock.elapsedTime+zone.x)*.12;}});
  return <group ref={ref} position={[zone.x,1.1,zone.z]} onClick={e=>{e.stopPropagation();onPick(zone.id);}} onPointerOver={()=>{document.body.style.cursor="pointer";}} onPointerOut={()=>{document.body.style.cursor="auto";}}>
-  <mesh rotation={[Math.PI/2,0,0]}><torusGeometry args={[.78,active?.11:.065,12,56]}/><meshStandardMaterial color={zone.color} emissive={zone.color} emissiveIntensity={active?2.6:1} metalness={.5} roughness={.25}/></mesh>
+  <mesh rotation={[Math.PI/2,0,0]}><torusGeometry args={[.78,active ? 0.11 : 0.065,12,56]}/><meshStandardMaterial color={zone.color} emissive={zone.color} emissiveIntensity={active?2.6:1} metalness={.5} roughness={.25}/></mesh>
   <mesh position={[0,-.16,0]}><cylinderGeometry args={[.5,.65,.25,28]}/><meshStandardMaterial color="#1a2935" metalness={.65} roughness={.3}/></mesh>
   <mesh position={[0,.08,0]}><sphereGeometry args={[.25,20,20]}/><meshStandardMaterial color={zone.color} emissive={zone.color} emissiveIntensity={1.8}/></mesh>
   <Text position={[0,1.25,0]} fontSize={.19} color="#fff4e8" anchorX="center" outlineWidth={.02} outlineColor="#0b1420">{zone.name}</Text>
@@ -41,7 +41,7 @@ function Portal({zone,active,onPick}:{zone:Zone;active:boolean;onPick:(id:string
  </group>;
 }
 function WorldScene({selected,onSelect}:{selected:string;onSelect:(id:string)=>void}) {
- const island=useRef<THREE.Group>(null);
+ const island=useRef<THREE.Group | null>(null);
  useFrame((s,d)=>{if(island.current)island.current.rotation.y+=d*.016;});
  return <group>
   <color attach="background" args={["#081321"]}/><fog attach="fog" args={["#081321",18,40]}/>
