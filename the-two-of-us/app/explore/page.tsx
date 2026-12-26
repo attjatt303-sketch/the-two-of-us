@@ -90,6 +90,7 @@ function RoadNetwork(){
  return <group>
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.485,0]}><ringGeometry args={[12.2,15.3,128]}/><meshStandardMaterial color="#26333a" roughness={.92}/></mesh>
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.478,0]}><ringGeometry args={[12.05,12.25,128]}/><meshStandardMaterial color="#e3d2ad"/></mesh>
+  {Array.from({length:48},(_,i)=>{const a=i/48*Math.PI*2;return <mesh key={i} position={[Math.cos(a)*13.75,-.455,Math.sin(a)*13.75]} rotation={[-Math.PI/2,0,-a]}><planeGeometry args={[.12,1.05]}/><meshStandardMaterial color="#d8c9a9"/></mesh>;})
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.477,0]}><ringGeometry args={[15.25,15.45,128]}/><meshStandardMaterial color="#e3d2ad"/></mesh>
   {spokes.map((road,i)=><group key={i} position={[road.x,-.49,road.z]} rotation={[0,road.angle,0]}>
     <mesh><boxGeometry args={[5.8,.035,road.length]}/><meshStandardMaterial color="#303b43" roughness={.95}/></mesh>
@@ -107,7 +108,7 @@ function TrafficCar({index}:{index:number}){
  const radius=index%2===0?13.7:14.65,speed=(index%2===0?0.17:-0.13)*(index%3===0?1.25:1);
  useFrame(({clock})=>{if(!root.current)return;const a=clock.elapsedTime*speed+index*Math.PI/3;root.current.position.set(Math.cos(a)*radius,.02,Math.sin(a)*radius);root.current.rotation.y=-a+Math.PI/2;wheels.current.forEach(w=>{if(w)w.rotation.x=clock.elapsedTime*3;});});
  return <group ref={root}>
-  <mesh position={[0,.55,0]} castShadow><boxGeometry args={[1.25,.62,2.35]}/><meshStandardMaterial color={colors[index%colors.length]} metalness:.18 roughness={.48}/></mesh>
+  <mesh position={[0,.55,0]} castShadow><boxGeometry args={[1.25,.62,2.35]}/><meshStandardMaterial color={colors[index%colors.length]} metalness={.18} roughness={.48}/></mesh>
   <mesh position={[0,1.02,-.12]} castShadow><boxGeometry args={[1.08,.55,1.15]}/><meshStandardMaterial color="#8fb0b5" metalness={.55} roughness={.2}/></mesh>
   <mesh position={[0,.35,1.13]}><boxGeometry args={[.95,.16,.04]}/><meshStandardMaterial color="#f6d9a0" emissive="#e9b96f" emissiveIntensity={1.2}/></mesh>
   <mesh position={[0,.35,-1.13]}><boxGeometry args={[.95,.16,.04]}/><meshStandardMaterial color="#a83f3f" emissive="#7a2020" emissiveIntensity={.8}/></mesh>
@@ -119,7 +120,7 @@ function Traffic(){return <group>{Array.from({length:6},(_,i)=><TrafficCar key={
 function Pedestrian({index}:{index:number}){
  const root=useRef<THREE.Group>(null),leftLeg=useRef<THREE.Group>(null),rightLeg=useRef<THREE.Group>(null),leftArm=useRef<THREE.Group>(null),rightArm=useRef<THREE.Group>(null);
  const palette=["#b86e5d","#547c91","#c29b57","#758c70","#9677a4","#d08b9d"];
- const radius=19+(index%4)*2.4,phase=index*2.17,speed=.12+(index%3)*.025;
+ const radius=10.75+(index%4)*.28,phase=index*2.17,speed=.12+(index%3)*.025;
  useFrame(({clock})=>{const t=clock.elapsedTime*speed+phase,a=t; if(root.current){root.current.position.set(Math.cos(a)*radius,.0,Math.sin(a)*radius);root.current.rotation.y=-a+Math.PI/2;}const swing=Math.sin(clock.elapsedTime*4+phase)*.48;if(leftLeg.current)leftLeg.current.rotation.x=swing;if(rightLeg.current)rightLeg.current.rotation.x=-swing;if(leftArm.current)leftArm.current.rotation.x=-swing*.65;if(rightArm.current)rightArm.current.rotation.x=swing*.65;});
  return <group ref={root}>
   <mesh position={[0,1.42,0]} castShadow><capsuleGeometry args={[.27,.65,4,8]}/><meshStandardMaterial color={palette[index%palette.length]} roughness={.85}/></mesh>
