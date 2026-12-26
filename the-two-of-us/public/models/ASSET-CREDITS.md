@@ -25,3 +25,12 @@ License: MIT. The models are loaded from the publisher's public GLB endpoints an
 https://vinish.dev/free-3d-models/character-animations
 
 Both GLB characters include a 65-bone Mixamo-named humanoid rig and 36 animation clips. Loaded from the publisher's public model host. License: Creative Commons Attribution 4.0 International (CC BY 4.0).
+
+
+## District player characters
+
+The district player avatars now load the following rigged GLB characters from CodeLove Models:
+- Male Adult 01: https://models.codelove.in/models/male-adult-01/ (7,440 triangles; 80-bone biped rig; 909 KB)
+- Female Adult 01: https://models.codelove.in/models/female-adult-01/ (8,732 triangles; 80-bone biped rig; 1,004 KB)
+
+License: MIT, embedded in each GLB. The publisher documents commercial use and ten compatible animation clips. The game loads the GLBs from the publisher's public endpoints; retain this credit and verify host availability/CORS and animation clip names in browser testing before release.
