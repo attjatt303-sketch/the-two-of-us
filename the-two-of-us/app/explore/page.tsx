@@ -90,7 +90,7 @@ function RoadNetwork(){
  return <group>
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.485,0]}><ringGeometry args={[12.2,15.3,128]}/><meshStandardMaterial color="#26333a" roughness={.92}/></mesh>
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.478,0]}><ringGeometry args={[12.05,12.25,128]}/><meshStandardMaterial color="#e3d2ad"/></mesh>
-  {Array.from({length:48},(_,i)=>{const a=i/48*Math.PI*2;return <mesh key={i} position={[Math.cos(a)*13.75,-.455,Math.sin(a)*13.75]} rotation={[-Math.PI/2,0,-a]}><planeGeometry args={[.12,1.05]}/><meshStandardMaterial color="#d8c9a9"/></mesh>;})
+  {Array.from({length:48},(_,i)=>{const a=i/48*Math.PI*2;return <mesh key={i} position={[Math.cos(a)*13.75,-.455,Math.sin(a)*13.75]} rotation={[-Math.PI/2,0,-a]}><planeGeometry args={[.12,1.05]}/><meshStandardMaterial color="#d8c9a9"/></mesh>;})}
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.477,0]}><ringGeometry args={[15.25,15.45,128]}/><meshStandardMaterial color="#e3d2ad"/></mesh>
   {spokes.map((road,i)=><group key={i} position={[road.x,-.49,road.z]} rotation={[0,road.angle,0]}>
     <mesh><boxGeometry args={[5.8,.035,road.length]}/><meshStandardMaterial color="#303b43" roughness={.95}/></mesh>
