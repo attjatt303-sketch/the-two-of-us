@@ -54,7 +54,7 @@ function RoadWorld(){
 function Landmarks({curve}:{curve:THREE.CatmullRomCurve3}){
  const lake=curve.getPointAt(.04),bridge=curve.getPointAt(.56),coast=curve.getPointAt(.91);
  return <group>
-  <mesh position={[lake.x-100,-1.5,lake.z+20]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[180,250]}/><meshStandardMaterial color="#4e8290" roughness:.22/></mesh>
+  <mesh position={[lake.x-100,-1.5,lake.z+20]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[180,250]}/><meshStandardMaterial color="#4e8290" roughness={0.22}/></mesh>
   <group position={[bridge.x+35,bridge.y+8,bridge.z]}><mesh><boxGeometry args={[58,2.5,7]}/><meshStandardMaterial color="#b8b7ad"/></mesh>{[-25,25].map(x=><mesh key={x} position={[x,-5,0]}><boxGeometry args={[2,12,2]}/><meshStandardMaterial color="#888e8b"/></mesh>)}</group>
   <group position={[coast.x+72,coast.y,coast.z]}><mesh position={[0,12,0]}><cylinderGeometry args={[2.4,3.4,24,10]}/><meshStandardMaterial color="#e6dfd0"/></mesh><mesh position={[0,25,0]}><coneGeometry args={[3.6,4,10]}/><meshStandardMaterial color="#a84f48"/></mesh><mesh position={[0,18,0]}><cylinderGeometry args={[2.55,2.55,1.2,10]}/><meshStandardMaterial color="#34434a" emissive="#f4c88e" emissiveIntensity={1.2}/></mesh></group>
  </group>;
