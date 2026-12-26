@@ -32,7 +32,7 @@ function Avatar({body,moving=false,running=false,rotation=0}:{body:Body;moving?:
  const {scene}=useGLTF(models[body]);
  const idle=useGLTF(animationUrls[body].idle), walk=useGLTF(animationUrls[body].walk), run=useGLTF(animationUrls[body].run);
  const rig=useMemo(()=>cloneSkinned(scene),[scene]);
- const clips=useMemo(()=>[idle.animations[0],walk.animations[0],run.animations[0]].filter(Boolean).map((clip,i)=>{const copy=clip.clone();copy.name=["idle","walk","run"][i];return copy;}),[idle.animations,walk.animations,run.animations]);
+ const clips=useMemo(()=>{const source=[idle.animations[0],walk.animations[0],run.animations[0]];return source.flatMap((clip,index)=>clip?[{clip,index}]:[]).map(({clip,index})=>{const copy=clip.clone();copy.name=["idle","walk","run"][index];return copy;});},[idle.animations,walk.animations,run.animations]);
  const {actions}=useAnimations(clips,rig);
  const active=running?"run":moving?"walk":"idle";
  useEffect(()=>{
