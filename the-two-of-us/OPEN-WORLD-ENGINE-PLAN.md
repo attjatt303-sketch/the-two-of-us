@@ -78,6 +78,31 @@ Port in layers:
 
 The target is comparable driving feel and visual richness, not a claim of pixel-identical reproduction on every device. Reusing MIT-licensed source is permitted with notices preserved; audit each binary/model/texture/audio/font and bundled dependency individually before copying. Prefer source modules and original project assets with clear provenance. Do not copy Strada's hosted service credentials, private-drive launcher/pass, production endpoints or user data. Keep our own game identity, UI, world narrative and multiplayer/session implementation.
 
+## Primary driving implementation decision — Strada runtime first
+
+The user explicitly requires the driving experience to match Strada in physics and graphics. The current `/drive-test` spline controller is not an acceptable foundation.
+
+### Phase A — preserve the complete reference experience as a browser-native route
+
+- Vendor the Strada source into a clearly isolated source workspace; do not transplant its Vite entry point, global CSS, localStorage keys, private-drive server, credentials, or service endpoints into the main application.
+- Build the upstream project with its documented Node 22-compatible workflow (`npm ci`, `npm run build`, `npm test`, `npm run verify:route`).
+- Publish the generated static runtime under our own same-origin public path (for example `public/drive/strada/`) and expose it as a normal navigable route. Do not iframe it.
+- Preserve `LICENSE`, `THREE-LICENSE.txt`, and all other applicable third-party notices. Audit binary assets and fonts before copying.
+- The static runtime must be tested for relative asset URLs, browser history/back navigation, responsive layout and WebGL context lifecycle.
+- This phase deliberately prioritises an authentic, working Strada-quality driving experience over prematurely rewriting its renderer or simulation.
+
+### Phase B — platform integration
+
+- Define an explicit adapter boundary for player identity, room invitation, destination launch, progression and return-to-Plaza navigation.
+- Keep Strada's single-player physics loop isolated and deterministic. Do not let Supabase/network updates drive the simulation tick.
+- Add a separate multiplayer transport adapter only after auditing the upstream private-drive protocol and replacing its server, storage, access controls and secrets with our own room-scoped implementation. Never reuse upstream production endpoints or credentials.
+- Synchronise snapshots/interpolated presentation state, not every simulation substep. Preserve host/guest authority and reconnect handling.
+- Integrate progression, shared achievements and Plaza transitions through our own Next.js/Supabase services.
+
+### Validation gates
+
+Do not declare parity based on code being present. Require upstream tests and route verification, local Next.js build, same-origin route smoke test, keyboard/gamepad/touch input, collision/tyre damage checks, WebGL context recovery and FPS/frame-time measurements on the user's laptop. Compare screenshots and driving behaviour against the original Strada at matched quality settings.
+
 ## Target architecture
 
 ```
