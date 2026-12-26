@@ -1,11 +1,1 @@
-[
-  // Add one object per MP4. Example:
-  // {
-  //   "id": "lounge-video-01",
-  //   "title": "Private collection 01",
-  //   "file": "lounge-video-01.mp4",
-  //   "category": "FEATURED",
-  //   "description": "Optional short description",
-  //   "duration": "12:34"
-  // }
-]
+[]
