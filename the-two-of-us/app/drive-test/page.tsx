@@ -281,7 +281,6 @@ function DrivingScene({ onUpdate, resetSignal }: {
     const steerInput = (keys.current.a || keys.current.arrowleft ? 1 : 0) -
       (keys.current.d || keys.current.arrowright ? 1 : 0);
 
-    const target = throttle ? 58 : 0;
     if (throttle) speed.current = Math.min(210, speed.current + 34 * dt);
     else speed.current = Math.max(0, speed.current - (brake ? 88 : 8) * dt);
     if (brake && speed.current < 2) speed.current = Math.max(-35, speed.current - 30 * dt);
@@ -306,7 +305,6 @@ function DrivingScene({ onUpdate, resetSignal }: {
     const side = new THREE.Vector3(tangent.z, 0, -tangent.x).normalize();
     point.addScaledVector(side, lateral.current);
     const offRoad = Math.abs(lateral.current) > 5.6;
-    const grip = offRoad ? 0.38 : 1;
     if (offRoad && speed.current > 72) speed.current = THREE.MathUtils.damp(speed.current, 72, 1.8, dt);
 
     const heading = Math.atan2(tangent.x, tangent.z) + steering.current * 0.075 * steeringAuthority;
@@ -387,25 +385,9 @@ export default function DriveTestPage() {
   const [state, setState] = useState<DriveState>(INITIAL);
   const [resetSignal, setResetSignal] = useState(0);
   const [showHelp, setShowHelp] = useState(true);
-  const [mobileKeys, setMobileKeys] = useState<string[]>([]);
-
   function setKey(key: string, pressed: boolean) {
-    setMobileKeys((current) => pressed
-      ? current.includes(key) ? current : [...current, key]
-      : current.filter((item) => item !== key));
+    window.dispatchEvent(new KeyboardEvent(pressed ? "keydown" : "keyup", { key, bubbles: true }));
   }
-
-  useEffect(() => {
-    const onDown = (event: KeyboardEvent) => {
-      if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(event.key.toLowerCase())) {
-        setMobileKeys((current) => current.includes(event.key.toLowerCase()) ? current : [...current, event.key.toLowerCase()]);
-      }
-    };
-    const onUp = (event: KeyboardEvent) => setMobileKeys((current) => current.filter((k) => k !== event.key.toLowerCase()));
-    window.addEventListener("keydown", onDown);
-    window.addEventListener("keyup", onUp);
-    return () => { window.removeEventListener("keydown", onDown); window.removeEventListener("keyup", onUp); };
-  }, []);
 
   return (
     <main className="fixed inset-0 overflow-hidden bg-[#09131d] text-white">
