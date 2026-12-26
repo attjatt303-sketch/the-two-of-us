@@ -118,19 +118,11 @@ function TrafficCar({index}:{index:number}){
 }
 function Traffic(){return <group>{Array.from({length:6},(_,i)=><TrafficCar key={i} index={i}/> )}</group>;}
 function Pedestrian({index}:{index:number}){
- const root=useRef<THREE.Group>(null),leftLeg=useRef<THREE.Group>(null),rightLeg=useRef<THREE.Group>(null),leftArm=useRef<THREE.Group>(null),rightArm=useRef<THREE.Group>(null);
- const palette=["#b86e5d","#547c91","#c29b57","#758c70","#9677a4","#d08b9d"];
+ const root=useRef<THREE.Group>(null);
  const radius=10.75+(index%4)*.28,phase=index*2.17,speed=.12+(index%3)*.025;
- useFrame(({clock})=>{const t=clock.elapsedTime*speed+phase,a=t; if(root.current){root.current.position.set(Math.cos(a)*radius,.0,Math.sin(a)*radius);root.current.rotation.y=-a+Math.PI/2;}const swing=Math.sin(clock.elapsedTime*4+phase)*.48;if(leftLeg.current)leftLeg.current.rotation.x=swing;if(rightLeg.current)rightLeg.current.rotation.x=-swing;if(leftArm.current)leftArm.current.rotation.x=-swing*.65;if(rightArm.current)rightArm.current.rotation.x=swing*.65;});
- return <group ref={root}>
-  <mesh position={[0,1.42,0]} castShadow><capsuleGeometry args={[.27,.65,4,8]}/><meshStandardMaterial color={palette[index%palette.length]} roughness={.85}/></mesh>
-  <mesh position={[0,2.02,0]} castShadow><sphereGeometry args={[.23,12,10]}/><meshStandardMaterial color="#b98366" roughness={.9}/></mesh>
-  <mesh position={[0,2.18,-.025]}><sphereGeometry args={[.235,12,8,0,Math.PI*2,0,Math.PI*.48]}/><meshStandardMaterial color={["#28242a","#3b2923","#4b332b"][index%3]}/></mesh>
-  <group ref={leftArm} position={[-.34,1.72,0]}><mesh position={[0,-.28,0]}><capsuleGeometry args={[.09,.42,3,7]}/><meshStandardMaterial color={palette[index%palette.length]}/></mesh></group>
-  <group ref={rightArm} position={[.34,1.72,0]}><mesh position={[0,-.28,0]}><capsuleGeometry args={[.09,.42,3,7]}/><meshStandardMaterial color={palette[index%palette.length]}/></mesh></group>
-  <group ref={leftLeg} position={[-.15,1.05,0]}><mesh position={[0,-.34,0]}><capsuleGeometry args={[.11,.52,3,7]}/><meshStandardMaterial color="#35404a"/></mesh></group>
-  <group ref={rightLeg} position={[.15,1.05,0]}><mesh position={[0,-.34,0]}><capsuleGeometry args={[.11,.52,3,7]}/><meshStandardMaterial color="#35404a"/></mesh></group>
- </group>;
+ const body:Body=index%2===0?"man":"woman";
+ useFrame(({clock})=>{const t=clock.elapsedTime*speed+phase;if(root.current){root.current.position.set(Math.cos(t)*radius,0,Math.sin(t)*radius);root.current.rotation.y=-t+Math.PI/2;}});
+ return <group ref={root}><Avatar body={body} moving/></group>;
 }
 function AmbientLife(){return <group><Traffic/>{Array.from({length:12},(_,i)=><Pedestrian key={i} index={i}/>)}</group>;}
 function PlazaScene({room,userId,slot,body,onEnter,onNear}:{room:string;userId:string;slot:number;body:Body;onEnter:(id:string)=>void;onNear:(id:string|null)=>void}) {
