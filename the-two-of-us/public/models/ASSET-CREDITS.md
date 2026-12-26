@@ -34,3 +34,11 @@ The district player avatars now load the following rigged GLB characters from Co
 - Female Adult 01: https://models.codelove.in/models/female-adult-01/ (8,732 triangles; 80-bone biped rig; 1,004 KB)
 
 License: MIT, embedded in each GLB. The publisher documents commercial use and ten compatible animation clips. The game loads the GLBs from the publisher's public endpoints; retain this credit and verify host availability/CORS and animation clip names in browser testing before release.
+
+
+## City and vehicle environment models
+
+- **Low Poly City Kit (207 GLB models)** by Kayque Rotondo / kayquer — CC0 1.0. The walkable city currently references selected GLB assets from the upstream public repository at runtime: corner shop, high-rise residential building, hospital, park, street lamp and traffic signal. Road-trip vehicle choices reference the kit's car, electric car and taxi models.
+- Source repository: https://github.com/kayquer/kit-cidade-lowpoly
+- Licence and pack details: https://kkyqr.itch.io/low-poly-city-kit
+- Upstream model files are loaded from the repository's raw-content host; keep attribution optional under CC0. These are stylized low-poly assets, not photorealistic AAA models.
