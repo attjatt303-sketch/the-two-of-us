@@ -86,26 +86,25 @@ function DistrictBuilding({p}:{p:typeof places[number]}) {
  </group>;
 }
 function RoadNetwork(){
- const spokes=places.map((p)=>{const length=Math.hypot(p.x,p.z)-7.5,angle=Math.atan2(p.x,p.z);return {length,angle,x:p.x*.5,z:p.z*.5};});
+ const roads=useMemo(()=>places.map((p)=>{const radius=Math.hypot(p.x,p.z),angle=Math.atan2(p.x,p.z),start=15.7,end=Math.max(start+2,radius-5.1),length=end-start,mid=(start+end)/2;return {id:p.id,angle,length,x:Math.sin(angle)*mid,z:Math.cos(angle)*mid};}),[]);
  return <group>
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.485,0]}><ringGeometry args={[12.2,15.3,128]}/><meshStandardMaterial color="#26333a" roughness={.92}/></mesh>
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.478,0]}><ringGeometry args={[12.05,12.25,128]}/><meshStandardMaterial color="#e3d2ad"/></mesh>
-  {Array.from({length:48},(_,i)=>{const a=i/48*Math.PI*2;return <mesh key={i} position={[Math.cos(a)*13.75,-.455,Math.sin(a)*13.75]} rotation={[-Math.PI/2,0,-a]}><planeGeometry args={[.12,1.05]}/><meshStandardMaterial color="#d8c9a9"/></mesh>;})}
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.477,0]}><ringGeometry args={[15.25,15.45,128]}/><meshStandardMaterial color="#e3d2ad"/></mesh>
-  {spokes.map((road,i)=><group key={i} position={[road.x,-.49,road.z]} rotation={[0,road.angle,0]}>
-    <mesh><boxGeometry args={[5.8,.035,road.length]}/><meshStandardMaterial color="#303b43" roughness={.95}/></mesh>
-    <mesh position={[-2.65,.025,0]}><boxGeometry args={[.12,.025,road.length]}/><meshStandardMaterial color="#d8c9a9"/></mesh>
-    <mesh position={[2.65,.025,0]}><boxGeometry args={[.12,.025,road.length]}/><meshStandardMaterial color="#d8c9a9"/></mesh>
-    {Array.from({length:Math.max(2,Math.floor(road.length/3))},(_,j)=><mesh key={j} position={[0,.03,-road.length/2+j*3+1]}><boxGeometry args={[.12,.025,1.25]}/><meshStandardMaterial color="#d6c7a7"/></mesh>)}
-    <mesh position={[-3.45,.02,0]}><boxGeometry args={[1,.06,road.length]}/><meshStandardMaterial color="#b9ad91"/></mesh>
-    <mesh position={[3.45,.02,0]}><boxGeometry args={[1,.06,road.length]}/><meshStandardMaterial color="#b9ad91"/></mesh>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.485,0]}><ringGeometry args={[12.1,15.7,128]}/><meshStandardMaterial color="#26333a" roughness={.94}/></mesh>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.478,0]}><ringGeometry args={[11.95,12.12,128]}/><meshStandardMaterial color="#d2c4a8" roughness={.9}/></mesh>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.478,0]}><ringGeometry args={[15.65,15.82,128]}/><meshStandardMaterial color="#d2c4a8" roughness={.9}/></mesh>
+  {Array.from({length:64},(_,i)=>{const a=i/64*Math.PI*2;return <mesh key={i} position={[Math.sin(a)*13.9,-.455,Math.cos(a)*13.9]} rotation={[-Math.PI/2,0,-a]}><planeGeometry args={[.1,.72]}/><meshStandardMaterial color="#d8c9a9" roughness={.9}/></mesh>;})}
+  {roads.map((road,i)=><group key={road.id} position={[road.x,-.49,road.z]} rotation={[0,road.angle,0]}>
+   <mesh receiveShadow><boxGeometry args={[3.7,.045,road.length]}/><meshStandardMaterial color="#343e49" roughness={.92}/></mesh>
+   <mesh position={[-1.78,.027,0]}><boxGeometry args={[.07,.018,road.length]}/><meshStandardMaterial color="#d8c9a9" roughness={.9}/></mesh>
+   <mesh position={[1.78,.027,0]}><boxGeometry args={[.07,.018,road.length]}/><meshStandardMaterial color="#d8c9a9" roughness={.9}/></mesh>
+   {Array.from({length:Math.max(1,Math.floor(road.length/5))},(_,j)=><mesh key={j} position={[0,.03,-road.length/2+j*5+2.5]}><boxGeometry args={[.11,.02,1.8]}/><meshStandardMaterial color="#e2d5b9" roughness={.9}/></mesh>)}
+   {[-2.25,2.25].map(x=><mesh key={x} position={[x,.015,0]} receiveShadow><boxGeometry args={[.8,.12,road.length]}/><meshStandardMaterial color="#b8a98e" roughness={.95}/></mesh>)}
   </group>)}
  </group>;
 }
 function TrafficCar({index}:{index:number}){
  const root=useRef<THREE.Group>(null),wheels=useRef<THREE.Group[]>([]);
  const colors=["#b64f4f","#d4a94f","#4e8492","#d8d4c8","#5c687e","#4f8065"];
- const radius=index%2===0?13.7:14.65,speed=(index%2===0?0.17:-0.13)*(index%3===0?1.25:1);
+ const radius=index%2===0?13.0:14.85,speed=(index%2===0?0.17:-0.13)*(index%3===0?1.25:1);
  useFrame(({clock})=>{if(!root.current)return;const a=clock.elapsedTime*speed+index*Math.PI/3;root.current.position.set(Math.cos(a)*radius,.02,Math.sin(a)*radius);root.current.rotation.y=speed>0?-a:-a+Math.PI;wheels.current.forEach(w=>{if(w)w.rotation.x=clock.elapsedTime*3;});});
  return <group ref={root}>
   <mesh position={[0,.55,0]} castShadow><boxGeometry args={[1.25,.62,2.35]}/><meshStandardMaterial color={colors[index%colors.length]} metalness={.18} roughness={.48}/></mesh>
@@ -131,7 +130,7 @@ function PlazaScene({room,userId,slot,body,onEnter,onNear}:{room:string;userId:s
  const [moving,setMoving]=useState(false),[running,setRunning]=useState(false);
  useEffect(()=>{const down=(e:KeyboardEvent)=>{keys.current[e.key.toLowerCase()]=true;if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(e.key.toLowerCase()))e.preventDefault();};const up=(e:KeyboardEvent)=>keys.current[e.key.toLowerCase()]=false;const blur=()=>keys.current={};window.addEventListener("keydown",down);window.addEventListener("keyup",up);window.addEventListener("blur",blur);return()=>{window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);window.removeEventListener("blur",blur);};},[]);
  useEffect(()=>{let x=0;const el=gl.domElement;const down=(e:PointerEvent)=>x=e.clientX;const move=(e:PointerEvent)=>{if(e.buttons===1||e.buttons===2){yaw.current-=(e.clientX-x)*.005;x=e.clientX;}};const menu=(e:MouseEvent)=>e.preventDefault();el.addEventListener("pointerdown",down);el.addEventListener("pointermove",move);el.addEventListener("contextmenu",menu);return()=>{el.removeEventListener("pointerdown",down);el.removeEventListener("pointermove",move);el.removeEventListener("contextmenu",menu);};},[gl]);
- useFrame((_,dt)=>{if(!rb.current)return;const d=Math.min(dt,.04);let x=0,z=0;if(keys.current.a||keys.current.arrowleft)x--;if(keys.current.d||keys.current.arrowright)x++;if(keys.current.w||keys.current.arrowup)z++;if(keys.current.s||keys.current.arrowdown)z--;if(keys.current.q)yaw.current+=d;if(keys.current.r)yaw.current-=d;const f=new THREE.Vector3(Math.sin(yaw.current),0,Math.cos(yaw.current)),r=new THREE.Vector3(f.z,0,-f.x),v=f.multiplyScalar(z).add(r.multiplyScalar(x));if(v.lengthSq()>1)v.normalize();const walk=v.lengthSq()>.01,run=walk&&!!keys.current.shift;setMoving(m=>m===walk?m:walk);setRunning(m=>m===run?m:run);const vel=rb.current.linvel(),speed=run?6:3.8;rb.current.setLinvel({x:THREE.MathUtils.damp(vel.x,v.x*speed,11,d),y:vel.y,z:THREE.MathUtils.damp(vel.z,v.z*speed,11,d)},true);const p=rb.current.translation();const found=places.find(g=>Math.hypot(p.x-g.x,p.z-g.z)<7.8)?.id??null;if(found!==near.current){near.current=found;onNear(found);}if(keys.current.e){keys.current.e=false;if(found)onEnter(found);}if(avatar.current&&walk)avatar.current.rotation.y=Math.atan2(v.x,v.z);sendPosition([p.x,p.y,p.z],avatar.current?.rotation.y??0,walk,body);camera.position.lerp(new THREE.Vector3(p.x-Math.sin(yaw.current)*8,p.y+5,p.z-Math.cos(yaw.current)*8),1-Math.exp(-d*3.2));camera.lookAt(p.x,p.y+1.1,p.z);if(remote.current&&remotePlayer){remote.current.position.lerp(new THREE.Vector3(...remotePlayer.position),1-Math.exp(-d*9));remote.current.rotation.y=remotePlayer.rotation;}});
+ useFrame((_,dt)=>{if(!rb.current)return;const d=Math.min(dt,.04);let x=0,z=0;if(keys.current.a||keys.current.arrowleft)x++;if(keys.current.d||keys.current.arrowright)x--;if(keys.current.w||keys.current.arrowup)z++;if(keys.current.s||keys.current.arrowdown)z--;if(keys.current.q)yaw.current+=d;if(keys.current.r)yaw.current-=d;const f=new THREE.Vector3(Math.sin(yaw.current),0,Math.cos(yaw.current)),r=new THREE.Vector3(f.z,0,-f.x),v=f.multiplyScalar(z).add(r.multiplyScalar(x));if(v.lengthSq()>1)v.normalize();const walk=v.lengthSq()>.01,run=walk&&!!keys.current.shift;setMoving(m=>m===walk?m:walk);setRunning(m=>m===run?m:run);const vel=rb.current.linvel(),speed=run?6:3.8;rb.current.setLinvel({x:THREE.MathUtils.damp(vel.x,v.x*speed,11,d),y:vel.y,z:THREE.MathUtils.damp(vel.z,v.z*speed,11,d)},true);const p=rb.current.translation();const found=places.find(g=>Math.hypot(p.x-g.x,p.z-g.z)<7.8)?.id??null;if(found!==near.current){near.current=found;onNear(found);}if(keys.current.e){keys.current.e=false;if(found)onEnter(found);}if(avatar.current&&walk)avatar.current.rotation.y=Math.atan2(v.x,v.z);sendPosition([p.x,p.y,p.z],avatar.current?.rotation.y??0,walk,body);camera.position.lerp(new THREE.Vector3(p.x-Math.sin(yaw.current)*8,p.y+5,p.z-Math.cos(yaw.current)*8),1-Math.exp(-d*3.2));camera.lookAt(p.x,p.y+1.1,p.z);if(remote.current&&remotePlayer){remote.current.position.lerp(new THREE.Vector3(...remotePlayer.position),1-Math.exp(-d*9));remote.current.rotation.y=remotePlayer.rotation;}});
  const trees=useMemo(()=>Array.from({length:36},(_,i)=>{const a=i*2.399,r=29+(i%5)*2.4;return {p:[Math.cos(a)*r,0,Math.sin(a)*r] as [number,number,number],s:.8+(i%4)*.12,v:i%4};}),[]);
  return <>
   <color attach="background" args={["#a3c0b5"]}/><fog attach="fog" args={["#a3c0b5",58,118]}/>
