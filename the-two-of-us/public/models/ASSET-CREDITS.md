@@ -29,11 +29,13 @@ Both GLB characters include a 65-bone Mixamo-named humanoid rig and 36 animation
 
 ## District player characters
 
-The district player avatars now load the following rigged GLB characters from CodeLove Models:
+The district player avatars use the following CodeLove Models rigged characters and separately loaded skeleton animation clips:
 - Male Adult 01: https://models.codelove.in/models/male-adult-01/ (7,440 triangles; 80-bone biped rig; 909 KB)
 - Female Adult 01: https://models.codelove.in/models/female-adult-01/ (8,732 triangles; 80-bone biped rig; 1,004 KB)
+- Male locomotion: https://models.codelove.in/animations/m_idle_neutral_01.glb, https://models.codelove.in/animations/m_walk_neutral_01.glb, https://models.codelove.in/animations/m_run_neutral_01.glb
+- Female locomotion: https://models.codelove.in/animations/f_idle_neutral_01.glb, https://models.codelove.in/animations/f_walk_neutral_01.glb, https://models.codelove.in/animations/f_run_neutral_01.glb
 
-License: MIT, embedded in each GLB. The publisher documents commercial use and ten compatible animation clips. The game loads the GLBs from the publisher's public endpoints; retain this credit and verify host availability/CORS and animation clip names in browser testing before release.
+License: MIT for the rigged adult characters and animation clips. The animation files are separate skeleton-only GLBs; their Biped bone names match the adult characters. The runtime loads the matching idle, walk and run clip for each selected body. Retain the MIT notices and verify host availability/CORS and actual in-browser playback before release.
 
 
 ## City and vehicle environment models
