@@ -32,34 +32,25 @@ const cityAssets=[
 function CityAsset({url,position,scale,rotation}:{url:string;position:[number,number,number];scale:number;rotation:number}){const {scene}=useGLTF(url);const model=useMemo(()=>cloneSkinned(scene),[scene]);return <primitive object={model} position={position} scale={scale} rotation={[0,rotation,0]}/>;}
 
 function Avatar({body,moving,running=false}:{body:"man"|"woman";moving:boolean;running?:boolean}){
- const {scene,animations}=useGLTF(body==="woman"?female:male);
+ const isFemale=body==="woman";
+ const {scene}=useGLTF(isFemale?female:male);
+ const idleAsset=useGLTF(isFemale?"https://models.codelove.in/animations/f_idle_neutral_01.glb":"https://models.codelove.in/animations/m_idle_neutral_01.glb");
+ const walkAsset=useGLTF(isFemale?"https://models.codelove.in/animations/f_walk_neutral_01.glb":"https://models.codelove.in/animations/m_walk_neutral_01.glb");
+ const runAsset=useGLTF(isFemale?"https://models.codelove.in/animations/f_run_neutral_01.glb":"https://models.codelove.in/animations/m_run_neutral_01.glb");
  const rig=useMemo(()=>cloneSkinned(scene),[scene]);
- const {actions,mixer}=useAnimations(animations,rig);
- const findClip=(pattern:RegExp)=>animations.find(clip=>pattern.test(clip.name));
- const idleClip=findClip(/idle|standing|stand/i)??animations.find(clip=>!/walk|run|dance|wave|cheer|clap|talk/i.test(clip.name));
- const walkClip=findClip(/walk|walking/i);
- const runClip=findClip(/run|running|jog/i);
- const selectedClip=running?(runClip??walkClip):(moving?(walkClip??runClip):idleClip);
- const selectedAction=selectedClip?actions[selectedClip.name]:undefined;
+ const clips=useMemo(()=>[...idleAsset.animations,...walkAsset.animations,...runAsset.animations],[idleAsset.animations,walkAsset.animations,runAsset.animations]);
+ const {actions}=useAnimations(clips,rig);
+ const idle=clips[0],walk=clips[1],run=clips[2];
+ const chosen=running?(run??walk):(moving?(walk??run):idle);
+ const action=chosen?actions[chosen.name]:undefined;
  const previous=useRef<THREE.AnimationAction|null>(null);
  useEffect(()=>{
   const old=previous.current;
-  if(old&&old!==selectedAction)old.fadeOut(.22);
-  if(selectedAction){
-   selectedAction.enabled=true;
-   selectedAction.reset();
-   selectedAction.setEffectiveWeight(1);
-   selectedAction.setEffectiveTimeScale(running?1.0:1.0);
-   selectedAction.setLoop(THREE.LoopRepeat,Infinity);
-   selectedAction.clampWhenFinished=false;
-   selectedAction.fadeIn(.22).play();
-   previous.current=selectedAction;
-  }else{
-   previous.current=null;
-  }
-  return ()=>{if(selectedAction)selectedAction.fadeOut(.12);};
- },[selectedAction,running]);
- useEffect(()=>()=>{mixer.stopAllAction();},[mixer]);
+  if(old&&old!==action)old.fadeOut(.2);
+  if(action){action.reset();action.enabled=true;action.setEffectiveWeight(1);action.setEffectiveTimeScale(1);action.setLoop(THREE.LoopRepeat,Infinity);action.clampWhenFinished=false;action.fadeIn(.2).play();previous.current=action;}
+  else previous.current=null;
+  return()=>{if(action)action.fadeOut(.12);};
+ },[action]);
  return <primitive object={rig} scale={1.15}/>;
 }
 function CityWorld({room,userId,slot,body,onNear,onEnter}:{room:string|null;userId:string|null;slot:number|null;body:"man"|"woman";onNear:(p:string|null)=>void;onEnter:(id:string)=>void}){
