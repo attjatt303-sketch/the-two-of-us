@@ -13,8 +13,8 @@ A persistent, browser-based multiplayer world for two players. The visual target
 - [x] Home Builder and Couple Lab have dedicated routes.
 - [x] Correct left/right movement mapping in the shared exploration scene.
 - [ ] Rework the exploration island into a composed environment with authored architecture, varied foliage, landmarks, paths, lighting layers, atmospheric effects, and readable destination signage.
-- [ ] Replace primitive in-world player stand-ins with licensed, rigged, clothed humanoid models.
-- [ ] Add idle, walk, run, turn, and interaction animation states.
+- [x] Replace district primitive player stand-ins with externally hosted, rigged MIT-licensed male/female GLB characters (initial integration; browser validation and shared-world integration remain).
+- [ ] Validate idle/walk animation playback against the downloaded GLB clips; add run, turn, and interaction animation states.
 - [ ] Add touch/mobile movement and accessible interaction controls.
 - [ ] Add scene loading states, asset fallbacks, and quality settings for low/mid/high-end devices.
 
@@ -78,7 +78,7 @@ A persistent, browser-based multiplayer world for two players. The visual target
 
 - Existing stack: Next.js 16.5.3, React 19, Three.js, React Three Fiber, Rapier, Supabase.
 - Existing foundations include room presence/broadcast, shared investigation state, the Midnight Files investigation, a trivia bank, character profile preview, Home Builder route, Couple Lab route, and a procedural 3D exploration scene.
-- Current in-world avatar stand-ins are still procedural geometry; the profile preview uses external base-body GLB models. These are not yet the final shared animated character system.
+- District player avatars now use CodeLove Models Male Adult 01 and Female Adult 01 rigged GLBs from public MIT-licensed endpoints. The current implementation selects idle/walk clips when available. The model files are externally hosted rather than bundled locally, and still require browser validation for CORS, scale/orientation, clip names, loading fallback, and remote-player animation. The profile preview remains a separate model system; a unified persistent character pipeline is still outstanding.
 - The current Couple Lab question flow is a local single-client experience and still needs room-synchronised two-player turns/answers.
 - The current Home Builder is a concept configurator; shared persistence and a walkable furnished 3D home are still outstanding.
 - Railway GLB props already exist in `public/models`; their attribution is in `public/models/ASSET-CREDITS.md`. Do not assume those props are suitable for every district.
