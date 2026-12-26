@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Float, OrbitControls, Sparkles, Stars, Text, useGLTF } from "@react-three/drei";
+import { Float, OrbitControls, Sparkles, Stars, Text, useGLTF, useAnimations } from "@react-three/drei";
 import * as THREE from "three";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -66,9 +66,11 @@ function WorldScene({selected,onSelect}:{selected:string;onSelect:(id:string)=>v
 }
 
 function ProfileModel({body}:{body:"man"|"woman"}) {
- const url=body==="woman"?"https://characters.vinish.dev/h1-base-bodies/woman-average.glb":"https://characters.vinish.dev/h1-base-bodies/man-average.glb";
- const {scene}=useGLTF(url);
+ const url=body==="woman"?"https://models.codelove.in/models/female-adult-01.glb":"https://models.codelove.in/models/male-adult-01.glb";
+ const {scene,animations}=useGLTF(url);
  const rig=useMemo(()=>cloneSkinned(scene),[scene]);
+ const {actions}=useAnimations(animations,rig);
+ useEffect(()=>{const idle=Object.keys(actions).find(n=>/idle/i.test(n))??Object.keys(actions)[0];if(idle)actions[idle]?.reset().fadeIn(.2).play();return()=>{Object.values(actions).forEach(a=>a?.stop());};},[actions]);
  return <group position={[0,-.9,0]}><primitive object={rig}/></group>;
 }
 
