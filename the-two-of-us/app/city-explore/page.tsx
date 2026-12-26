@@ -39,7 +39,8 @@ function Avatar({body,moving}:{body:"man"|"woman";moving:boolean}){
  const walkClip=useMemo(()=>animations.find(a=>/walk|walking|run|running/i.test(a.name)),[animations]);
  const idleClip=useMemo(()=>animations.find(a=>/idle|standing|stand/i.test(a.name))??animations.find(a=>!/walk|run|dance|wave|cheer|clap/i.test(a.name)),[animations]);
  const activeClip=moving?(walkClip??idleClip):idleClip;
- const activeAction=activeClip?actions[activeClip.name]:undefined;\n const hasWalkAction=Boolean(walkClip&&actions[walkClip.name]);
+ const activeAction=activeClip?actions[activeClip.name]:undefined;
+ const hasWalkAction=Boolean(walkClip&&actions[walkClip.name]);
  const previous=useRef<THREE.AnimationAction|null>(null);
  useEffect(()=>{if(previous.current&&previous.current!==activeAction)previous.current.fadeOut(.18);if(activeAction){activeAction.enabled=true;activeAction.reset();activeAction.setLoop(THREE.LoopRepeat,Infinity);activeAction.clampWhenFinished=false;activeAction.timeScale=moving?1.15:1;activeAction.fadeIn(.18).play();previous.current=activeAction;}else{previous.current=null;}return()=>{if(activeAction)activeAction.fadeOut(.12);};},[activeAction,moving]);
  useFrame((state)=>{const t=state.clock.elapsedTime,amount=moving?1:0;if(!hasWalkAction&&amount){const swing=Math.sin(t*10)*.58; if(bones.leftLeg)bones.leftLeg.rotation.x=swing;if(bones.rightLeg)bones.rightLeg.rotation.x=-swing;if(bones.leftArm)bones.leftArm.rotation.x=-swing*.72;if(bones.rightArm)bones.rightArm.rotation.x=swing*.72;}else if(!hasWalkAction){for(const b of Object.values(bones))b.rotation.x=THREE.MathUtils.damp(b.rotation.x,0,8,1/60);}});
