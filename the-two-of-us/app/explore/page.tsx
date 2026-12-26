@@ -106,7 +106,7 @@ function TrafficCar({index}:{index:number}){
  const root=useRef<THREE.Group>(null),wheels=useRef<THREE.Group[]>([]);
  const colors=["#b64f4f","#d4a94f","#4e8492","#d8d4c8","#5c687e","#4f8065"];
  const radius=index%2===0?13.7:14.65,speed=(index%2===0?0.17:-0.13)*(index%3===0?1.25:1);
- useFrame(({clock})=>{if(!root.current)return;const a=clock.elapsedTime*speed+index*Math.PI/3;root.current.position.set(Math.cos(a)*radius,.02,Math.sin(a)*radius);root.current.rotation.y=-a+Math.PI/2;wheels.current.forEach(w=>{if(w)w.rotation.x=clock.elapsedTime*3;});});
+ useFrame(({clock})=>{if(!root.current)return;const a=clock.elapsedTime*speed+index*Math.PI/3;root.current.position.set(Math.cos(a)*radius,.02,Math.sin(a)*radius);root.current.rotation.y=speed>0?-a:-a+Math.PI;wheels.current.forEach(w=>{if(w)w.rotation.x=clock.elapsedTime*3;});});
  return <group ref={root}>
   <mesh position={[0,.55,0]} castShadow><boxGeometry args={[1.25,.62,2.35]}/><meshStandardMaterial color={colors[index%colors.length]} metalness={.18} roughness={.48}/></mesh>
   <mesh position={[0,1.02,-.12]} castShadow><boxGeometry args={[1.08,.55,1.15]}/><meshStandardMaterial color="#8fb0b5" metalness={.55} roughness={.2}/></mesh>
@@ -121,7 +121,7 @@ function Pedestrian({index}:{index:number}){
  const root=useRef<THREE.Group>(null);
  const radius=10.75+(index%4)*.28,phase=index*2.17,speed=.12+(index%3)*.025;
  const body:Body=index%2===0?"man":"woman";
- useFrame(({clock})=>{const t=clock.elapsedTime*speed+phase;if(root.current){root.current.position.set(Math.cos(t)*radius,0,Math.sin(t)*radius);root.current.rotation.y=-t+Math.PI/2;}});
+ useFrame(({clock})=>{const t=clock.elapsedTime*speed+phase;if(root.current){root.current.position.set(Math.cos(t)*radius,0,Math.sin(t)*radius);root.current.rotation.y=-t;}});
  return <group ref={root}><Avatar body={body} moving/></group>;
 }
 function AmbientLife(){return <group><Traffic/>{Array.from({length:12},(_,i)=><Pedestrian key={i} index={i}/>)}</group>;}
