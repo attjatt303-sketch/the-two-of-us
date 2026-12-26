@@ -41,6 +41,43 @@ The repository is a substantial independent Vite/Bun application, uses Three.js 
 
 The supplied Virelith URL is a visual/gameplay reference. Its specific running game could not be reliably inspected in this source audit. Capture its useful design language from user-provided screenshots/video before implementing any distinctive mechanics.
 
+## Strada reference audit (primary driving benchmark)
+
+Repository: https://github.com/Leonxlnx/Strada
+Default branch: `main`; README commit inspected: `23f42b593bc03426e28ee4287d21fa6e6c494a67`.
+Licence: MIT for the game code, original assets, procedural generators and Blender scenes; retain the upstream copyright/licence notice when reusing substantial portions. Third-party libraries and separately licensed media retain their own terms.
+
+Strada is a complete standalone Three.js/Vite driving game, not a small vehicle demo. Its README and source modules were inspected. The source tree includes a custom vehicle solver, route/terrain generation, streamed landscape, detailed rendering, procedural environment, damage, audio, traffic, cockpit and multiplayer/private-drive systems.
+
+### Verified technical findings
+
+- `src/drive.js`: fixed simulation tick `TICK = 1/120` seconds; subdivides steps near potential contacts; coordinates chassis, traffic, barriers, collisions, damage, race timing and recovery.
+- `src/chassis.js`: custom vehicle dynamics rather than a generic rigid-body vehicle wrapper. It models powertrain/gear ratios, engine response, braking, aerodynamic and rolling resistance, per-wheel tyre forces, combined-slip/friction limits, load distribution and suspension.
+- `src/route.js`: 24,000 m route, six 4 km stages, 80 m landscape chunk size, road width constants, deterministic route heading/elevation profiles, curvature, banking, road coordinates, terrain height and procedural noise.
+- `src/contact.js` and `src/damage-core.js`: vehicle/barrier contact response and localised body deformation/damage.
+- `src/contact-trails.js`: dynamic pooled tyre marks, tyre mist, smoke and spray using custom shader passes.
+- `src/renderer.js`, `src/fidelity.js`, `src/landscape.js`, `src/nature.js`, `src/surface.js`: rendering, quality profiles, landscape streaming, vegetation and surface systems.
+- `src/traffic.js`, `src/motor.js`, `src/ride.js`, `src/thermals.js`: traffic, vehicle definitions, vehicle state and thermal/braking systems.
+- README documents a 24 km point-to-point alpine-to-coast route, six regions, multiple cars and camera views, free drive/time trial/race, adaptive graphics, and a private two-player drive. It also describes extensive Blender source scenes and procedural asset tooling.
+
+### Integration decision
+
+Use Strada as the primary source benchmark for driving physics and environmental fidelity. Do not replace it with the current spline-position controller or assume Rapier alone will reproduce its handling. The Two of Us should adopt a deterministic vehicle simulation interface and adapt the custom chassis/tyre concepts to our runtime. Rapier remains appropriate for character/world interactions and can be evaluated for non-player rigid bodies; avoid running two competing solvers on the player car.
+
+Port in layers:
+1. Route coordinate/elevation/banking and terrain sampling, with tests for continuity and road frame correctness.
+2. Fixed-step 120 Hz simulation with frame-time accumulator and deterministic input sampling.
+3. Vehicle powertrain, wheel contact, tyre combined-slip model, load transfer, suspension, steering and braking.
+4. Barrier/vehicle contact, damage, recovery and wheel-level tyre condition.
+5. Road/terrain/landscape streaming in bounded chunks; vegetation and props instanced by biome.
+6. Strada-quality renderer features: physically based surfaces, tuned tone mapping, directional/hemisphere lighting, shadow cascades or bounded shadow regions, atmospheric fog, reflections where affordable, water, particles, skid trails and weather.
+7. Audio, cockpit, camera suite, quality tiers and profiling.
+8. Only after the solo driving slice is stable: adapt state snapshots for the existing Supabase/WebRTC room architecture.
+
+### Fidelity and licensing boundary
+
+The target is comparable driving feel and visual richness, not a claim of pixel-identical reproduction on every device. Reusing MIT-licensed source is permitted with notices preserved; audit each binary/model/texture/audio/font and bundled dependency individually before copying. Prefer source modules and original project assets with clear provenance. Do not copy Strada's hosted service credentials, private-drive launcher/pass, production endpoints or user data. Keep our own game identity, UI, world narrative and multiplayer/session implementation.
+
 ## Target architecture
 
 ```
@@ -92,7 +129,7 @@ Replace the current radial ring of identical buildings and the circular strip-ro
 3. **World rendering foundation:** implement shared lighting, tone mapping, shadows, fog, terrain and quality controls; create a non-radial Plaza blockout with real road layout.
 4. **Environment pass:** add self-hosted, licensed building/vegetation/prop assets and LODs; give all ten destination buildings distinct designs.
 5. **Traffic + pedestrian simulation:** add road-graph traffic and sidewalk NPC navigation, pooled and distance-tiered.
-6. **Driving district:** create a dedicated driveable district/route with vehicle enter/exit, cameras, collision and audio. Use slow.voyage as the driving reference and selected source/asset donor, not as a whole-app embed.
+6. **Driving district:** create a dedicated driveable district/route with vehicle enter/exit, cameras, collision and audio. Use Strada as the primary driving reference and selectively adapt verified source/assets, not as a whole-app embed.
 7. **Multiplayer + polish:** synchronise player/vehicle state, interactions and shared activities; profile on the user's laptop before raising default quality.
 
 ## Non-negotiable constraints
