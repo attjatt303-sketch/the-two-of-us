@@ -24,29 +24,53 @@ const places = [
  {id:"home",name:"Our Dream Home",tag:"YOUR PLACE",line:"Build a life, one room at a time",color:"#d9bd91",x:-20,z:-17,mark:"⌂"},
  {id:"couplequiz",name:"Couple Lab",tag:"GET TO KNOW US",line:"Little discoveries, big smiles",color:"#edb0c8",x:20,z:18,mark:"∞"}
 ] as const;
+const animationUrls = {
+ man: { idle:"https://models.codelove.in/animations/m_idle_neutral_01.glb", walk:"https://models.codelove.in/animations/m_walk_neutral_01.glb", run:"https://models.codelove.in/animations/m_run_neutral_01.glb" },
+ woman: { idle:"https://models.codelove.in/animations/f_idle_neutral_01.glb", walk:"https://models.codelove.in/animations/f_walk_neutral_01.glb", run:"https://models.codelove.in/animations/f_run_neutral_01.glb" }
+};
 function Avatar({body,moving=false,running=false,rotation=0}:{body:Body;moving?:boolean;running?:boolean;rotation?:number}) {
- const {scene,animations}=useGLTF(models[body]); const rig=useMemo(()=>cloneSkinned(scene),[scene]); const {actions,names}=useAnimations(animations,rig);
- useEffect(()=>{const clip=names.find(n=>running&&/run/i.test(n))??names.find(n=>moving&&/walk/i.test(n))??names.find(n=>/idle/i.test(n))??names[0];Object.values(actions).forEach(a=>a?.fadeOut(.15));if(clip)actions[clip]?.reset().fadeIn(.2).play();return()=>Object.values(actions).forEach(a=>a?.stop());},[actions,names,moving,running]);
+ const {scene}=useGLTF(models[body]);
+ const idle=useGLTF(animationUrls[body].idle), walk=useGLTF(animationUrls[body].walk), run=useGLTF(animationUrls[body].run);
+ const rig=useMemo(()=>cloneSkinned(scene),[scene]);
+ const clips=useMemo(()=>[idle.animations[0],walk.animations[0],run.animations[0]].filter(Boolean).map((clip,i)=>{const copy=clip.clone();copy.name=["idle","walk","run"][i];return copy;}),[idle.animations,walk.animations,run.animations]);
+ const {actions}=useAnimations(clips,rig);
+ const active=running?"run":moving?"walk":"idle";
+ useEffect(()=>{
+   const action=actions[active];
+   if(!action)return;
+   Object.values(actions).forEach((candidate)=>{if(candidate&&candidate!==action)candidate.fadeOut(.12);});
+   action.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).fadeIn(.14).play();
+   return()=>{action.fadeOut(.1);};
+ },[actions,active]);
  return <group rotation={[0,rotation,0]}><primitive object={rig} position={[0,-.92,0]} scale={.58}/></group>;
 }
 useGLTF.preload(models.man);useGLTF.preload(models.woman);
+
 function Tree({p,s=1,v=0}:{p:[number,number,number];s?:number;v?:number}) {
  const colors=["#28594b","#356b58","#477b62","#244d45"];
  return <group position={p} scale={s}><mesh position={[0,1.4,0]} castShadow><cylinderGeometry args={[.15,.23,2.8,10]}/><meshStandardMaterial color="#695044"/></mesh>{[[0,2.9,0,1.2],[.68,2.65,.1,.7],[-.65,2.72,-.12,.73],[.08,3.65,0,.67]].map((a,i)=><mesh key={i} position={[a[0],a[1],a[2]]} scale={a[3]} castShadow><icosahedronGeometry args={[1,1]}/><meshStandardMaterial color={colors[(v+i)%4]} roughness={.95}/></mesh>)}</group>;
 }
-function Portal({p}:{p:typeof places[number]}) {
- const ring=useRef<THREE.Group>(null);
- useFrame(({clock})=>{if(ring.current)ring.current.rotation.y=Math.sin(clock.elapsedTime*.3+p.x)*.035;});
- return <group position={[p.x,0,p.z]}>
-  <mesh position={[0,.15,0]} receiveShadow><cylinderGeometry args={[3.35,3.6,.3,48]}/><meshStandardMaterial color="#253c42" roughness={.55} metalness={.25}/></mesh>
-  <mesh position={[0,.32,0]}><cylinderGeometry args={[3,3.1,.06,48]}/><meshStandardMaterial color="#c9b99f"/></mesh>
-  <group ref={ring} position={[0,2.65,-.25]}><mesh><torusGeometry args={[1.48,.13,16,64]}/><meshStandardMaterial color={p.color} emissive={p.color} emissiveIntensity={1.8} roughness={.25}/></mesh><mesh><circleGeometry args={[1.36,64]}/><meshBasicMaterial color={p.color} transparent opacity={.12} side={THREE.DoubleSide}/></mesh><pointLight color={p.color} intensity={2.8} distance={8}/><Sparkles count={12} scale={[3,3,.5]} color={p.color} size={2}/></group>
-  <mesh position={[0,.85,1.4]}><boxGeometry args={[4.9,1.25,.18]}/><meshStandardMaterial color="#13252d" metalness={.4} roughness={.4}/></mesh>
-  <mesh position={[0,1.5,1.4]}><boxGeometry args={[4.95,.05,.2]}/><meshStandardMaterial color={p.color} emissive={p.color} emissiveIntensity={.8}/></mesh>
-  <Text position={[0,1.02,1.29]} fontSize={.25} maxWidth={4.5} textAlign="center" color="#f6eee6" anchorX="center" anchorY="middle" outlineWidth={.012} outlineColor="#08151c">{p.name.toUpperCase()}</Text>
-  <Text position={[0,.56,1.29]} fontSize={.1} letterSpacing={.12} color={p.color} anchorX="center">{p.tag}</Text>
-  <mesh position={[0,.24,2.3]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[1.7,2.1,64]}/><meshBasicMaterial color={p.color} transparent opacity={.32}/></mesh>
-  <pointLight position={[0,2.2,1.5]} color={p.color} intensity={2} distance={10}/>
+function DistrictBuilding({p}:{p:typeof places[number]}) {
+ const yaw=Math.atan2(-p.x,-p.z);
+ const styles=[0,1,2,3,4];
+ const style=places.findIndex(v=>v.id===p.id)%styles.length;
+ const wall=["#e7d8c0","#d7c7b0","#b8c9c4","#d8b7a9","#c8c5d8"][style];
+ const roof=["#344f53","#7c493d","#425e70","#8c6746","#4b485e"][style];
+ return <group position={[p.x,0,p.z]} rotation={[0,yaw,0]}>
+  <mesh position={[0,.18,0]} receiveShadow><boxGeometry args={[8.8,.36,7.6]}/><meshStandardMaterial color="#a99882" roughness={.85}/></mesh>
+  <mesh position={[0,.38,0]}><boxGeometry args={[8.25,.12,7.05]}/><meshStandardMaterial color="#d7c7a9" roughness={.8}/></mesh>
+  <mesh position={[0,2.25,0]} castShadow receiveShadow><boxGeometry args={[7.5,3.8,6.3]}/><meshStandardMaterial color={wall} roughness={.82}/></mesh>
+  {style===0?<mesh position={[0,4.5,0]} castShadow><coneGeometry args={[5.2,2.2,4]}/><meshStandardMaterial color={roof} roughness={.72}/></mesh>:style===1?<mesh position={[0,4.55,0]} castShadow><coneGeometry args={[5.1,2.35,4]}/><meshStandardMaterial color={roof} roughness={.7}/></mesh>:style===2?<mesh position={[0,4.35,0]} castShadow><boxGeometry args={[8.1,.5,6.9]}/><meshStandardMaterial color={roof} roughness={.65}/></mesh>:style===3?<mesh position={[0,4.45,0]} castShadow><coneGeometry args={[5.3,2.1,6]}/><meshStandardMaterial color={roof} roughness={.7}/></mesh>:<mesh position={[0,4.25,0]} castShadow><boxGeometry args={[8,.4,6.8]}/><meshStandardMaterial color={roof} roughness={.65}/></mesh>}
+  <mesh position={[0,1.45,3.17]}><boxGeometry args={[1.55,2.5,.18]}/><meshStandardMaterial color="#34444a" roughness={.5}/></mesh>
+  <mesh position={[0,1.45,3.28]}><boxGeometry args={[1.2,2.15,.08]}/><meshStandardMaterial color="#9c8065" roughness={.7}/></mesh>
+  {[-2.35,2.35].map((x,i)=><group key={i} position={[x,2.45,3.22]}><mesh><boxGeometry args={[1.35,1.55,.14]}/><meshStandardMaterial color="#344f58" metalness={.35} roughness={.25}/></mesh><mesh position={[0,0,.09]}><boxGeometry args={[1.1,1.3,.025]}/><meshStandardMaterial color="#8bb5b5" emissive="#315d62" emissiveIntensity={.22}/></mesh><mesh position={[0,0,0]}><boxGeometry args={[.08,1.7,.2]}/><meshStandardMaterial color="#e4d4b8"/></mesh><mesh position={[0,0,0]}><boxGeometry args={[1.5,.08,.2]}/><meshStandardMaterial color="#e4d4b8"/></mesh></group>)}
+  {[-3.2,3.2].map(x=><group key={x} position={[x,1.8,3.5]}><mesh><cylinderGeometry args={[.13,.16,3.4,12]}/><meshStandardMaterial color="#e4d4b8" roughness={.55}/></mesh><mesh position={[0,1.8,0]}><cylinderGeometry args={[.3,.3,.18,12]}/><meshStandardMaterial color="#d5bd94"/></mesh></group>)}
+  <mesh position={[0,4.0,3.26]}><boxGeometry args={[6.7,.92,.28]}/><meshStandardMaterial color="#172c35" metalness={.25} roughness={.4}/></mesh>
+  <mesh position={[0,4.48,3.42]}><boxGeometry args={[6.75,.055,.3]}/><meshStandardMaterial color={p.color} emissive={p.color} emissiveIntensity={.8}/></mesh>
+  <Text position={[0,4.08,3.42]} fontSize={.32} maxWidth={6.2} textAlign="center" color="#f7eee1" anchorX="center" anchorY="middle" outlineWidth={.012} outlineColor="#14252d">{p.name.toUpperCase()}</Text>
+  <Text position={[0,3.72,3.42]} fontSize={.11} letterSpacing={.16} color={p.color} anchorX="center">{p.tag}</Text>
+  <pointLight position={[0,3.4,4.2]} color={p.color} intensity={1.5} distance={12}/>
+  <mesh position={[0,.4,4.4]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[1.1,32]}/><meshBasicMaterial color={p.color} transparent opacity={.2}/></mesh>
  </group>;
 }
 function PlazaScene({room,userId,slot,body,onEnter,onNear}:{room:string;userId:string;slot:number;body:Body;onEnter:(id:string)=>void;onNear:(id:string|null)=>void}) {
@@ -55,7 +79,7 @@ function PlazaScene({room,userId,slot,body,onEnter,onNear}:{room:string;userId:s
  const [moving,setMoving]=useState(false),[running,setRunning]=useState(false);
  useEffect(()=>{const down=(e:KeyboardEvent)=>{keys.current[e.key.toLowerCase()]=true;if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(e.key.toLowerCase()))e.preventDefault();};const up=(e:KeyboardEvent)=>keys.current[e.key.toLowerCase()]=false;const blur=()=>keys.current={};window.addEventListener("keydown",down);window.addEventListener("keyup",up);window.addEventListener("blur",blur);return()=>{window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);window.removeEventListener("blur",blur);};},[]);
  useEffect(()=>{let x=0;const el=gl.domElement;const down=(e:PointerEvent)=>x=e.clientX;const move=(e:PointerEvent)=>{if(e.buttons===1||e.buttons===2){yaw.current-=(e.clientX-x)*.005;x=e.clientX;}};const menu=(e:MouseEvent)=>e.preventDefault();el.addEventListener("pointerdown",down);el.addEventListener("pointermove",move);el.addEventListener("contextmenu",menu);return()=>{el.removeEventListener("pointerdown",down);el.removeEventListener("pointermove",move);el.removeEventListener("contextmenu",menu);};},[gl]);
- useFrame((_,dt)=>{if(!rb.current)return;const d=Math.min(dt,.04);let x=0,z=0;if(keys.current.a||keys.current.arrowleft)x--;if(keys.current.d||keys.current.arrowright)x++;if(keys.current.w||keys.current.arrowup)z++;if(keys.current.s||keys.current.arrowdown)z--;if(keys.current.q)yaw.current+=d;if(keys.current.r)yaw.current-=d;const f=new THREE.Vector3(Math.sin(yaw.current),0,Math.cos(yaw.current)),r=new THREE.Vector3(f.z,0,-f.x),v=f.multiplyScalar(z).add(r.multiplyScalar(x));if(v.lengthSq()>1)v.normalize();const walk=v.lengthSq()>.01,run=walk&&!!keys.current.shift;setMoving(m=>m===walk?m:walk);setRunning(m=>m===run?m:run);const vel=rb.current.linvel(),speed=run?6:3.8;rb.current.setLinvel({x:THREE.MathUtils.damp(vel.x,v.x*speed,11,d),y:vel.y,z:THREE.MathUtils.damp(vel.z,v.z*speed,11,d)},true);const p=rb.current.translation();const found=places.find(g=>Math.hypot(p.x-g.x,p.z-g.z)<4.7)?.id??null;if(found!==near.current){near.current=found;onNear(found);}if(keys.current.e){keys.current.e=false;if(found)onEnter(found);}if(avatar.current&&walk)avatar.current.rotation.y=Math.atan2(v.x,v.z);sendPosition([p.x,p.y,p.z],avatar.current?.rotation.y??0,walk,body);camera.position.lerp(new THREE.Vector3(p.x-Math.sin(yaw.current)*8,p.y+5,p.z-Math.cos(yaw.current)*8),1-Math.exp(-d*3.2));camera.lookAt(p.x,p.y+1.1,p.z);if(remote.current&&remotePlayer){remote.current.position.lerp(new THREE.Vector3(...remotePlayer.position),1-Math.exp(-d*9));remote.current.rotation.y=remotePlayer.rotation;}});
+ useFrame((_,dt)=>{if(!rb.current)return;const d=Math.min(dt,.04);let x=0,z=0;if(keys.current.a||keys.current.arrowleft)x--;if(keys.current.d||keys.current.arrowright)x++;if(keys.current.w||keys.current.arrowup)z++;if(keys.current.s||keys.current.arrowdown)z--;if(keys.current.q)yaw.current+=d;if(keys.current.r)yaw.current-=d;const f=new THREE.Vector3(Math.sin(yaw.current),0,Math.cos(yaw.current)),r=new THREE.Vector3(f.z,0,-f.x),v=f.multiplyScalar(z).add(r.multiplyScalar(x));if(v.lengthSq()>1)v.normalize();const walk=v.lengthSq()>.01,run=walk&&!!keys.current.shift;setMoving(m=>m===walk?m:walk);setRunning(m=>m===run?m:run);const vel=rb.current.linvel(),speed=run?6:3.8;rb.current.setLinvel({x:THREE.MathUtils.damp(vel.x,v.x*speed,11,d),y:vel.y,z:THREE.MathUtils.damp(vel.z,v.z*speed,11,d)},true);const p=rb.current.translation();const found=places.find(g=>Math.hypot(p.x-g.x,p.z-g.z)<7.8)?.id??null;if(found!==near.current){near.current=found;onNear(found);}if(keys.current.e){keys.current.e=false;if(found)onEnter(found);}if(avatar.current&&walk)avatar.current.rotation.y=Math.atan2(v.x,v.z);sendPosition([p.x,p.y,p.z],avatar.current?.rotation.y??0,walk,body);camera.position.lerp(new THREE.Vector3(p.x-Math.sin(yaw.current)*8,p.y+5,p.z-Math.cos(yaw.current)*8),1-Math.exp(-d*3.2));camera.lookAt(p.x,p.y+1.1,p.z);if(remote.current&&remotePlayer){remote.current.position.lerp(new THREE.Vector3(...remotePlayer.position),1-Math.exp(-d*9));remote.current.rotation.y=remotePlayer.rotation;}});
  const trees=useMemo(()=>Array.from({length:36},(_,i)=>{const a=i*2.399,r=29+(i%5)*2.4;return {p:[Math.cos(a)*r,0,Math.sin(a)*r] as [number,number,number],s:.8+(i%4)*.12,v:i%4};}),[]);
  return <>
   <color attach="background" args={["#a3c0b5"]}/><fog attach="fog" args={["#a3c0b5",58,118]}/>
@@ -70,7 +94,7 @@ function PlazaScene({room,userId,slot,body,onEnter,onNear}:{room:string;userId:s
   {trees.map((t,i)=><Tree key={i} {...t}/>)}
   {Array.from({length:8},(_,i)=><group key={i} position={[Math.cos(i*Math.PI/4)*25.5,0,Math.sin(i*Math.PI/4)*25.5]}><mesh position={[0,.14,0]}><cylinderGeometry args={[2.2,2.35,.28,32]}/><meshStandardMaterial color="#294b40"/></mesh>{Array.from({length:5},(_,j)=><mesh key={j} position={[Math.cos(j*1.25)*1.3,.5,Math.sin(j*1.25)*1.3]}><sphereGeometry args={[.16,10,8]}/><meshStandardMaterial color={["#e6a9bb","#e8c98f","#b9a8e8"][j%3]} emissive="#604052" emissiveIntensity={.2}/></mesh>)}</group>)}
   {Array.from({length:12},(_,i)=>{const a=i/12*Math.PI*2;return <group key={i} position={[Math.cos(a)*13.5,0,Math.sin(a)*13.5]}><mesh position={[0,2.2,0]}><cylinderGeometry args={[.06,.09,4.4,10]}/><meshStandardMaterial color="#293a3b" metalness={.7}/></mesh><mesh position={[0,4.45,0]}><sphereGeometry args={[.23,16,12]}/><meshStandardMaterial color="#ffe3b5" emissive="#ffcb88" emissiveIntensity={2}/></mesh><pointLight position={[0,4.2,0]} color="#ffd7a0" intensity={1} distance={7}/></group>;})}
-  {places.map(p=><Portal key={p.id} p={p}/>)}
+  {places.map(p=><DistrictBuilding key={p.id} p={p}/>)}
   <Physics gravity={[0,-9.81,0]}><RigidBody type="fixed" colliders={false}><CuboidCollider args={[90,.25,90]} position={[0,-.82,0]}/></RigidBody><RigidBody ref={rb} position={[slot===1?-1.2:1.2,.9,5]} colliders={false} enabledRotations={[false,false,false]} linearDamping={2.3}><CapsuleCollider args={[.62,.28]}/><group ref={avatar}><Avatar body={body} moving={moving} running={running}/></group></RigidBody></Physics>
   {remotePlayer&&<group ref={remote} position={remotePlayer.position}><Avatar body={remotePlayer.character} moving={remotePlayer.moving} rotation={remotePlayer.rotation}/></group>}
   <ContactShadows position={[0,-.52,0]} opacity={.3} scale={42} blur={2.6}/><Sparkles count={75} scale={[52,8,52]} position={[0,2,0]} size={1.5} speed={.15} color="#fff0d5"/>
