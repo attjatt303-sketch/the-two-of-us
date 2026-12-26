@@ -42,3 +42,13 @@ License: MIT, embedded in each GLB. The publisher documents commercial use and t
 - Source repository: https://github.com/kayquer/kit-cidade-lowpoly
 - Licence and pack details: https://kkyqr.itch.io/low-poly-city-kit
 - Upstream model files are loaded from the repository's raw-content host; keep attribution optional under CC0. These are stylized low-poly assets, not photorealistic AAA models.
+
+## Road-trip environment panoramas and road material
+
+The road-trip routes use selected 2K equirectangular environment panoramas and a scanned asphalt material from Poly Haven:
+- Golden Bay HDRI (city waterfront evening): https://polyhaven.com/a/golden_bay
+- Camdeboo Road HDRI (mountain road at sunset): https://polyhaven.com/a/cannon
+- Red Hill Cloudy HDRI (coastal road and town): https://polyhaven.com/a/red_hill_cloudy
+- Asphalt 02 PBR texture: https://polyhaven.com/a/asphalt_02
+
+License: CC0 1.0. The panoramas are used as route-specific distant environment backgrounds; the road surface uses the asphalt diffuse map. These are real photographic environment assets, not complete photogrammetric driveable locations. The foreground road and roadside geometry are assembled in Three.js.
