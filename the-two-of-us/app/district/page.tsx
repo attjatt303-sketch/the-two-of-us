@@ -31,7 +31,7 @@ const modes: { id: GameMode; label: string; detail: string; count: string }[] = 
 
 function DistrictSetup() {
   const params = useSearchParams();
-  const room = params.get("room");
+  const room = params.get("room") || params.toString().match(/(?:^|&)room\?room=([^&]+)/)?.[1] || null;
   const id = params.get("district") || "romance";
   const theme = themes[id] || themes.romance;
   const difficultyOptions = id === "spicy" ? [{id:"casual" as Difficulty,label:"Gentle",detail:"Warm, playful prompts"},{id:"standard" as Difficulty,label:"Flirty",detail:"A little more personal"},{id:"expert" as Difficulty,label:"Bold",detail:"More intimate, always optional"}] : difficulties;
