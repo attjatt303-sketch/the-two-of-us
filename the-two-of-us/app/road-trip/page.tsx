@@ -3,6 +3,7 @@ import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { useGLTF, useAnimations, PerspectiveCamera } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import { getSurfaceMaps } from "../../lib/world/surface-materials";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "../../utils/supabase/client";
@@ -28,7 +29,7 @@ function RoadSurface({curve}:{curve:THREE.CatmullRomCurve3}){
  const geometry=useMemo(()=>{const segments=900,half=7.2,positions:number[]=[],uvs:number[]=[],indices:number[]=[];for(let i=0;i<=segments;i++){const t=i/segments,p=curve.getPointAt(t),tan=curve.getTangentAt(t).normalize(),side=new THREE.Vector3(tan.z,0,-tan.x).normalize();for(const sign of [-1,1]){const v=p.clone().addScaledVector(side,half*sign);positions.push(v.x,.04,v.z);uvs.push(sign===-1?0:1,t*70);}}for(let i=0;i<segments;i++){const a=i*2,b=a+1,c=a+2,d=a+3;indices.push(a,c,b,b,c,d);}const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));g.setIndex(indices);g.computeVertexNormals();return g;},[curve]);return <mesh geometry={geometry} receiveShadow><meshStandardMaterial map={asphalt} color="#bcbcb8" roughness={.94}/></mesh>;
 }
 function ScenicWorld({routeId,vehicleId,speed,progress,onDrive,driver,driverBody,passengerBody}:{routeId:RouteId;vehicleId:VehicleId;speed:number;progress:number;onDrive:(p:number,s:number)=>void;driver:boolean;driverBody:"man"|"woman";passengerBody?:"man"|"woman"}){
- const car=useRef<THREE.Group>(null),camera=useRef<THREE.PerspectiveCamera>(null),keys=useRef<Record<string,boolean>>({}),steer=useRef(0),laneOffset=useRef(0),speedRef=useRef(speed),progressRef=useRef(progress),uiTick=useRef(0),driveRef=useRef(onDrive);
+ const terrainMaps=useMemo(()=>getSurfaceMaps(routeId==="mountain"?"stone":"concrete"),[routeId]);const car=useRef<THREE.Group>(null),camera=useRef<THREE.PerspectiveCamera>(null),keys=useRef<Record<string,boolean>>({}),steer=useRef(0),laneOffset=useRef(0),speedRef=useRef(speed),progressRef=useRef(progress),uiTick=useRef(0),driveRef=useRef(onDrive);
  const curve=useMemo(()=>new THREE.CatmullRomCurve3(ROUTES[routeId].points.map(p=>new THREE.Vector3(...p as [number,number,number])),true,"catmullrom",.42),[routeId]);
  useEffect(()=>{speedRef.current=speed;progressRef.current=progress;},[speed,progress]);useEffect(()=>{driveRef.current=onDrive;},[onDrive]);
  useEffect(()=>{const down=(e:KeyboardEvent)=>{if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(e.key.toLowerCase()))e.preventDefault();keys.current[e.key.toLowerCase()]=true;},up=(e:KeyboardEvent)=>keys.current[e.key.toLowerCase()]=false;window.addEventListener("keydown",down);window.addEventListener("keyup",up);return()=>{window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);};},[]);
@@ -41,7 +42,7 @@ function ScenicWorld({routeId,vehicleId,speed,progress,onDrive,driver,driverBody
  const city=routeId==="city";
  return <><color attach="background" args={[city?"#182536":routeId==="mountain"?"#a9c6d8":"#b9d2dc"]}/><fog attach="fog" args={[city?"#34414b":routeId==="mountain"?"#b8cbd1":"#b8cdd0",150,780]}/>
  <hemisphereLight args={["#d9e9f5","#485247",city?1:1.65]}/><ambientLight intensity={city ? 0.42 : 0.38}/><directionalLight position={[-120,180,80]} intensity={city?1.25:3.1} castShadow shadow-mapSize={[2048,2048]} shadow-camera-far={420}/>
- <mesh geometry={terrain} position={[0,-1.4,0]} receiveShadow><meshStandardMaterial color={routeId==="coast"?"#7d876f":routeId==="mountain"?"#667263":"#536a4f"} roughness={1}/></mesh>
+ <mesh geometry={terrain} position={[0,-1.4,0]} receiveShadow><meshStandardMaterial color={routeId==="coast"?"#7d876f":routeId==="mountain"?"#667263":"#536a4f"} map={terrainMaps.color} roughnessMap={terrainMaps.roughness} bumpMap={terrainMaps.bump} bumpScale={routeId==="mountain"?.18:.1} roughness={1}/></mesh>
  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-5.8,routeId==="coast"?-190:-700]}><planeGeometry args={[1800,1500]}/><meshStandardMaterial color="#356d83" roughness={.28} metalness={.16}/></mesh>
  {routeId==="mountain"&&Array.from({length:38},(_,i)=><group key={"peak"+i} position={[(i-19)*53,-5,-260-(i%5)*82]}><mesh position={[0,55,0]} castShadow><coneGeometry args={[48,145,9,5]}/><meshStandardMaterial color={i%3===0?"#667c82":"#718176"} roughness={1}/></mesh><mesh position={[0,106,0]}><coneGeometry args={[27,66,8,3]}/><meshStandardMaterial color="#d5e0e1" roughness={.95}/></mesh></group>)}
  <RoadSurface curve={curve}/>
