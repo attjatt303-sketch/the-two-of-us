@@ -14,7 +14,7 @@ npm install
 npm run dev
 ```
 
-Keep the existing `.env.local` file in place. Open the local URL printed by Next.js (normally `http://localhost:3000`).
+Keep the existing `.env.local` file in place. Run the lint and production build checks before starting the dev server. If the build reports missing Supabase environment variables, confirm the existing local environment file is in the app folder. Open the local URL printed by Next.js (normally `http://localhost:3000`).
 
 ## Visual test route checklist
 
