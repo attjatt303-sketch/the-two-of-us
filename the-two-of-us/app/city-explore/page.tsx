@@ -147,9 +147,22 @@ function CityDistrict({p}:{p:(typeof places)[number]}){
 }
 function CityTraffic({index,playerPosition,trafficPositions}:{index:number;playerPosition:MutableRefObject<THREE.Vector3>;trafficPositions:MutableRefObject<[number,number][]>}){
  const ref=useRef<THREE.Group>(null),direction=index%2===0?1:-1,lane=index%2===0?-2.1:2.1,z=(Math.floor(index/2)-2)*18+lane;
- // The refs bridge the imperative R3F vehicle loop with the character collision test.
+ const speed=useRef(0),position=useRef(-100+index*48),initialized=useRef(false);
  /* eslint-disable react-hooks/immutability */
- useFrame(({clock})=>{if(ref.current){const phase=(clock.elapsedTime*.035*direction+index*.137)%1,t=(phase+1)%1,nextX=-112+t*224,current=ref.current.position.x;const safe=Math.hypot(nextX-playerPosition.current.x,z-playerPosition.current.z)>2.4;const x=safe?nextX:current;ref.current.position.set(x,0,z);trafficPositions.current[index]=[x,z];ref.current.rotation.y=direction>0?Math.PI/2:-Math.PI/2;}});
+ useFrame((_,dt)=>{
+  if(!ref.current)return;
+  const d=Math.min(dt,.04),player=playerPosition.current,dx=(player.x-position.current)*direction,lateral=Math.abs(player.z-z);
+  const sameLane=dx>0&&dx<13&&lateral<3.6;
+  const targetSpeed=sameLane?(dx<4.2?0:dx<8?1.1:2.8):5.8;
+  speed.current=THREE.MathUtils.damp(speed.current,targetSpeed,sameLane?3.8:1.25,d);
+  if(!initialized.current){ref.current.position.set(position.current,0,z);initialized.current=true;}
+  position.current+=direction*speed.current*d;
+  if(position.current>116)position.current=-116;
+  if(position.current< -116)position.current=116;
+  ref.current.position.set(position.current,0,z);
+  ref.current.rotation.y=direction>0?Math.PI/2:-Math.PI/2;
+  trafficPositions.current[index]=[position.current,z];
+ });
  /* eslint-enable react-hooks/immutability */
  return <group ref={ref}>
   <mesh position={[0,.62,0]} castShadow><boxGeometry args={[1.15,.82,2.4]}/><meshStandardMaterial color={["#bd755e","#668a9a","#d2b16e","#687d6c"][index%4]} metalness={.25} roughness={.38}/></mesh>
@@ -158,22 +171,42 @@ function CityTraffic({index,playerPosition,trafficPositions}:{index:number;playe
   {[-.58,.58].map(x=>[-.78,.78].map(z0=><mesh key={x+":"+z0} position={[x,.27,z0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.23,.23,.13,12]}/><meshStandardMaterial color="#17212b"/></mesh>))}
  </group>;
 }
+const NPC_PALETTES=["#a64f3f","#315f78","#b18a37","#65518d","#4f7558","#a45e83"];
 function CityNPC({index,origin,scale=1}:{index:number;origin:[number,number,number];scale?:number}) {
- const root=useRef<THREE.Group>(null),phase=useRef(index*1.7);
+ const root=useRef<THREE.Group>(null),phase=useRef(index*1.7),color=NPC_PALETTES[index%NPC_PALETTES.length];
  useFrame(({clock},dt)=>{if(!root.current)return;const t=clock.elapsedTime*.22+phase.current,r=2.1+(index%4)*.55;root.current.position.x=THREE.MathUtils.damp(root.current.position.x,origin[0]+Math.sin(t*.65)*r,1.7,dt);root.current.position.z=THREE.MathUtils.damp(root.current.position.z,origin[2]+Math.cos(t*.65)*r,1.7,dt);root.current.rotation.y=Math.atan2(Math.cos(t*.65),-Math.sin(t*.65));});
- return <group ref={root} position={origin} scale={scale}><Avatar body={index%2===0?"man":"woman"} moving/></group>;
+ return <group ref={root} position={origin} scale={[scale*(index%2?.91:1.02),scale*(index%3===0?1.08:.94),scale*(index%2?.94:1.03)]}>
+  <Avatar body={index%2===0?"man":"woman"} moving/>
+  <mesh position={[0,1.22,-.27]} castShadow><boxGeometry args={[.78,.95,.3]}/><meshStandardMaterial color={color} roughness={.88}/></mesh>
+  <mesh position={[0,2.04,0]} castShadow><cylinderGeometry args={[.27,.34,.13,12]}/><meshStandardMaterial color={["#d8b66c","#273a4a","#8c4d3d"][index%3]} roughness={.72}/></mesh>
+  <mesh position={[0,1.68,-.34]}><boxGeometry args={[.54,.65,.28]}/><meshStandardMaterial color={["#283f50","#744d37","#415c49"][index%3]} roughness={.9}/></mesh>
+ </group>;
 }
 function AmbientCrowd() {
  const people=useMemo(()=>Array.from({length:6},(_,i)=>{const a=i*2.399,r=17+(i%3)*6;return {p:[Math.cos(a)*r,0,Math.sin(a)*r] as [number,number,number],scale:.92+(i%3)*.05};}),[]);
  return <>{people.map((p,i)=><CityNPC key={i} index={i} origin={p.p} scale={p.scale}/>)}</>;
 }
 function CityVegetation(){
- const trunks=useRef<THREE.InstancedMesh>(null),crowns=useRef<THREE.InstancedMesh>(null);
+ const trunks=useRef<THREE.InstancedMesh>(null),crowns=useRef<THREE.InstancedMesh>(null),grass=useRef<THREE.InstancedMesh>(null),shrubs=useRef<THREE.InstancedMesh>(null);
  const trees=useMemo(()=>{const out:{x:number;z:number;scale:number}[]=[];for(let i=0;i<18;i++){const v=-96+i*11;out.push({x:v,z:-96,scale:.85+(i%4)*.1},{x:v,z:96,scale:.9+(i%3)*.12});const q=-84+i*10;out.push({x:-96,z:q,scale:.9+(i%4)*.08},{x:96,z:q,scale:.85+(i%3)*.1});}for(let i=0;i<10;i++){const a=i*Math.PI/5;out.push({x:-42+Math.cos(a)*13,z:-42+Math.sin(a)*13,scale:1.05},{x:-42+Math.cos(a)*13,z:48+Math.sin(a)*13,scale:.92});}return out;},[]);
- useEffect(()=>{if(!trunks.current||!crowns.current)return;const dummy=new THREE.Object3D();trees.forEach((tree,i)=>{dummy.position.set(tree.x,1.1*tree.scale,tree.z);dummy.scale.setScalar(tree.scale);dummy.rotation.set(0,(i%7)*.3,0);dummy.updateMatrix();trunks.current!.setMatrixAt(i,dummy.matrix);dummy.position.y=2.65*tree.scale;dummy.scale.set(tree.scale*1.18,tree.scale*1.32,tree.scale*1.18);dummy.updateMatrix();crowns.current!.setMatrixAt(i,dummy.matrix);});trunks.current.instanceMatrix.needsUpdate=true;crowns.current.instanceMatrix.needsUpdate=true;},[trees]);
- return <group><instancedMesh ref={trunks} args={[new THREE.CylinderGeometry(.14,.25,2.2,7),new THREE.MeshStandardMaterial({color:"#624832",roughness:1}),trees.length]} castShadow/><instancedMesh ref={crowns} args={[new THREE.IcosahedronGeometry(1,1),new THREE.MeshStandardMaterial({color:"#477b5a",roughness:1}),trees.length]} castShadow/></group>;
+ const grassPatches=useMemo(()=>Array.from({length:96},(_,i)=>({x:-88+(i%12)*16+(i%3)*1.3,z:-80+Math.floor(i/12)*22+(i%4)*1.1,scale:.7+(i%5)*.12})),[]);
+ useEffect(()=>{
+  if(!trunks.current||!crowns.current||!grass.current||!shrubs.current)return;
+  const dummy=new THREE.Object3D();
+  trees.forEach((tree,i)=>{
+   dummy.position.set(tree.x,1.05*tree.scale,tree.z);dummy.scale.set(tree.scale,tree.scale,tree.scale);dummy.rotation.set(0,(i%7)*.3,0);dummy.updateMatrix();trunks.current!.setMatrixAt(i,dummy.matrix);
+   dummy.position.set(tree.x,2.75*tree.scale,tree.z);dummy.scale.set(tree.scale*1.2,tree.scale*1.42,tree.scale*1.2);dummy.updateMatrix();crowns.current!.setMatrixAt(i,dummy.matrix);
+  });
+  grassPatches.forEach((patch,i)=>{dummy.position.set(patch.x,.2,patch.z);dummy.scale.set(patch.scale,patch.scale,patch.scale);dummy.rotation.set(0,i*.71,0);dummy.updateMatrix();grass.current!.setMatrixAt(i,dummy.matrix);dummy.position.set(patch.x+1.1,.35,patch.z+.7);dummy.scale.setScalar(patch.scale*.8);dummy.updateMatrix();shrubs.current!.setMatrixAt(i,dummy.matrix);});
+  trunks.current.instanceMatrix.needsUpdate=true;crowns.current.instanceMatrix.needsUpdate=true;grass.current.instanceMatrix.needsUpdate=true;shrubs.current.instanceMatrix.needsUpdate=true;
+ },[trees,grassPatches]);
+ return <group>
+  <instancedMesh ref={trunks} args={[new THREE.CylinderGeometry(.17,.28,2.1,8),new THREE.MeshStandardMaterial({color:"#70513a",roughness:1}),trees.length]} castShadow/>
+  <instancedMesh ref={crowns} args={[new THREE.SphereGeometry(1,10,8),new THREE.MeshStandardMaterial({color:"#477b4b",roughness:1}),trees.length]} castShadow/>
+  <instancedMesh ref={grass} args={[new THREE.ConeGeometry(.12,.7,5),new THREE.MeshStandardMaterial({color:"#68934f",roughness:1}),grassPatches.length]} castShadow/>
+  <instancedMesh ref={shrubs} args={[new THREE.DodecahedronGeometry(.65,0),new THREE.MeshStandardMaterial({color:"#527c48",roughness:1}),grassPatches.length]} castShadow/>
+ </group>;
 }
-
 function StreetGrid(){
  const geometry=useMemo(()=>{
   const shape=new THREE.Shape();
