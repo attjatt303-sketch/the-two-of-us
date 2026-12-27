@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { createClient } from "../../utils/supabase/client";
 
 type MediaItem = { name: string; size: number; updatedAt: string | null };
@@ -34,8 +33,8 @@ function formatTime(seconds: number) {
 }
 
 export default function VelvetLoungePage() {
-  const params = useSearchParams();
-  const roomId = params.get("room");
+  const [roomId, setRoomId] = useState<string | null>(null);
+  useEffect(() => { setRoomId(new URLSearchParams(window.location.search).get("room")); }, []);
   const supabase = useMemo(() => createClient(), []);
   const videoRef = useRef<HTMLVideoElement>(null);
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
@@ -193,6 +192,7 @@ export default function VelvetLoungePage() {
   useEffect(() => {
     let live = true;
     if (!selectedName || !member) { setVideoUrl(""); return; }
+    setVideoUrl("");
     setUrlLoading(true);
     void supabase.storage.from(BUCKET).createSignedUrl(selectedName, MAX_SIGNED_URL_SECONDS)
       .then(({ data, error: signedError }) => {
