@@ -190,14 +190,15 @@ function CityVegetation(){
 }
 
 function StreetGrid(){
+ const asphaltMaps=useMemo(()=>getSurfaceMaps("asphalt"),[]),pavementMaps=useMemo(()=>getSurfaceMaps("concrete"),[]);
  const dashRef=useRef<THREE.InstancedMesh>(null),crossRef=useRef<THREE.InstancedMesh>(null);
  const dashes=useMemo(()=>{const a:THREE.Matrix4[]=[];const dummy=new THREE.Object3D();for(let i=0;i<13;i++){const c=-108+i*18;for(let t=-102;t<=102;t+=12){dummy.position.set(c,.012,t);dummy.rotation.set(0,0,0);dummy.updateMatrix();a.push(dummy.matrix.clone());dummy.position.set(t,.012,c);dummy.rotation.set(0,Math.PI/2,0);dummy.updateMatrix();a.push(dummy.matrix.clone());}}return a;},[]);
  const crossings=useMemo(()=>{const a:THREE.Matrix4[]=[];const dummy=new THREE.Object3D();for(let ix=1;ix<12;ix+=2)for(let iz=1;iz<12;iz+=2){const x=-108+ix*18,z=-108+iz*18;for(let n=0;n<6;n++){const offset=-2.4+n*.9;dummy.position.set(x+offset,.035,z-5.2);dummy.rotation.set(0,0,0);dummy.updateMatrix();a.push(dummy.matrix.clone());dummy.position.set(x+offset,.035,z+5.2);dummy.updateMatrix();a.push(dummy.matrix.clone());dummy.position.set(x-5.2,.035,z+offset);dummy.rotation.set(0,Math.PI/2,0);dummy.updateMatrix();a.push(dummy.matrix.clone());dummy.position.set(x+5.2,.035,z+offset);dummy.updateMatrix();a.push(dummy.matrix.clone());}}return a;},[]);
  useEffect(()=>{if(dashRef.current){dashes.forEach((m,i)=>dashRef.current!.setMatrixAt(i,m));dashRef.current.instanceMatrix.needsUpdate=true;}if(crossRef.current){crossings.forEach((m,i)=>crossRef.current!.setMatrixAt(i,m));crossRef.current.instanceMatrix.needsUpdate=true;}},[dashes,crossings]);
  return <group>
   {Array.from({length:13},(_,i)=>{const c=-108+i*18;return <group key={i}>
-   <mesh position={[c,.015,0]}><boxGeometry args={[8.1,.08,230]}/><meshStandardMaterial color="#30363b" roughness={.94}/></mesh>
-   {[-5.35,5.35].map(side=><group key={side}><mesh position={[c+side,.035,0]}><boxGeometry args={[2.45,.12,230]}/><meshStandardMaterial color="#8e918d" roughness={.92}/></mesh><mesh position={[c+side*1.25,.12,0]}><boxGeometry args={[.22,.22,230]}/><meshStandardMaterial color="#c2b8a2" roughness={.85}/></mesh></group>)}
+   <mesh position={[c,.015,0]}><boxGeometry args={[8.1,.08,230]}/><meshStandardMaterial color="#727a7d" map={asphaltMaps.color} roughnessMap={asphaltMaps.roughness} roughness={.96}/></mesh>
+   {[-5.35,5.35].map(side=><group key={side}><mesh position={[c+side,.035,0]}><boxGeometry args={[2.45,.12,230]}/><meshStandardMaterial color="#b7b2a6" map={pavementMaps.color} roughnessMap={pavementMaps.roughness} roughness={.94}/></mesh><mesh position={[c+side*1.25,.12,0]}><boxGeometry args={[.22,.22,230]}/><meshStandardMaterial color="#c2b8a2" roughness={.85}/></mesh></group>)}
   </group>;})}
   {Array.from({length:13},(_,i)=>{const c=-108+i*18;return <group key={"cross"+i}>
    <mesh position={[0,.015,c]}><boxGeometry args={[230,.08,8.1]}/><meshStandardMaterial color="#30363b" roughness={.94}/></mesh>
