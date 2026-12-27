@@ -227,6 +227,28 @@ function StreetGrid(){
  </group>;
 }
 function Skyline(){const towers=useMemo(()=>Array.from({length:44},(_,i)=>{const a=i*Math.PI*2/44,r=138+(i%4)*5;return {x:Math.cos(a)*r,z:Math.sin(a)*r,h:18+(i*17)%36,w:7+(i%3)*3};}),[]);return <group>{towers.map((b,i)=><group key={i} position={[b.x,b.h/2-1,b.z]}><mesh><boxGeometry args={[b.w,b.h,b.w]}/><meshStandardMaterial color={["#56616a","#6b777a","#495967"][i%3]} roughness={.95}/></mesh><mesh position={[0,b.h/2+.2,0]}><boxGeometry args={[b.w*.7,.4,b.w*.7]}/><meshStandardMaterial color="#374650"/></mesh></group>)}</group>;}
+function DistrictBeacon({p,active}:{p:(typeof places)[number];active:boolean}){
+ return <group position={[p.x,0,p.z]}>
+  <mesh position={[0,.045,0]} rotation={[-Math.PI/2,0,0]}>
+   <ringGeometry args={[2.5,3.1,40]}/>
+   <meshBasicMaterial color={p.c} transparent opacity={active ? .95 : .58} toneMapped={false}/>
+  </mesh>
+  <mesh position={[0,5.5,0]}>
+   <cylinderGeometry args={[.045,.22,10.5,8,1,true]}/>
+   <meshBasicMaterial color={p.c} transparent opacity={active ? .22 : .12} depthWrite={false} toneMapped={false}/>
+  </mesh>
+  <mesh position={[0,10.9,0]}>
+   <octahedronGeometry args={[.72,0]}/>
+   <meshBasicMaterial color={p.c} toneMapped={false}/>
+  </mesh>
+  <Text position={[0,12.2,0]} fontSize={1.05} color="#fff8ee" outlineWidth={.075} outlineColor="#101820" anchorX="center" maxWidth={14}>
+   {p.id==="velvet"?"VELVET LOUNGE · SPICY":p.name.toUpperCase()}
+  </Text>
+  <Text position={[0,11.05,0]} fontSize={.55} color={p.c} outlineWidth={.035} outlineColor="#101820" anchorX="center">
+   {active ? "WAYPOINT" : "DESTINATION"}
+  </Text>
+ </group>;
+}
 function CityWorld({room,userId,slot,body,onNear,onEnter,onTelemetry,navigationTarget}:{room:string|null;userId:string|null;slot:number|null;body:"man"|"woman";onNear:(p:string|null)=>void;onEnter:(id:string)=>void;onTelemetry:(position:[number,number,number],yaw:number)=>void;navigationTarget:string|null}){
  const groundMaps=useMemo(()=>getSurfaceMaps("concrete"),[]);const keys=useRef<Record<string,boolean>>({}),pos=useRef(new THREE.Vector3(slot===1?-2:slot===2?2:0,0,0)),yaw=useRef(0),avatar=useRef<THREE.Group>(null),remote=useRef<THREE.Group>(null),movingRef=useRef(false),runningRef=useRef(false);const [moving,setMoving]=useState(false),[running,setRunning]=useState(false);const nearRef=useRef<string|null>(null);const {camera}=useThree();const telemetryAt=useRef(0);const {remotePlayer,connected,sendPosition}=useRoomMultiplayer(room,userId,slot);
  const blocks=useMemo(()=>{const a:{x:number;z:number;w:number;h:number;d:number;color:string}[]=[];for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++){const px=x*18+9,pz=z*18+9;if(Math.abs(px)<9||Math.abs(pz)<9)continue;if(places.some(p=>Math.hypot(px-p.x,pz-p.z)<14))continue;const h=7+Math.abs((x*19+z*31)*7)%24;a.push({x:px,z:pz,w:7+(Math.abs(x+z)%3)*2,h,d:7+(Math.abs(x-z)%3)*2,color:["#263a4b","#35404b","#3d3b49","#304746"][Math.abs(x*7+z*3)%4]});}return a;},[]);
