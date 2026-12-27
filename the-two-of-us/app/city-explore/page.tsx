@@ -64,6 +64,8 @@ function Avatar({body,moving,running=false}:{body:"man"|"woman";moving:boolean;r
  const chosen=running?(run??walk):(moving?(walk??run):idle);
  const action=chosen?actions[chosen.name]:undefined;
  const previous=useRef<THREE.AnimationAction|null>(null);
+ // AnimationAction is an imperative Three.js runtime object; mutating it here is required to cross-fade clips.
+ /* eslint-disable react-hooks/immutability */
  useEffect(()=>{
   const old=previous.current;
   if(old&&old!==action)old.fadeOut(.2);
@@ -71,6 +73,7 @@ function Avatar({body,moving,running=false}:{body:"man"|"woman";moving:boolean;r
   else previous.current=null;
   return()=>{if(action)action.fadeOut(.12);};
  },[action]);
+ /* eslint-enable react-hooks/immutability */
  return <primitive object={rig} scale={1.15}/>;
 }
 
