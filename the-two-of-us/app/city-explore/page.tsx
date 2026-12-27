@@ -125,7 +125,7 @@ function CityBuilding({b,i}:{b:{x:number;z:number;w:number;h:number;d:number;col
   <mesh position={[0,1.35,b.d/2+.16]} material={trim}><boxGeometry args={[Math.min(3.2,b.w*.56),2.2,.18]}/></mesh>
   <mesh position={[0,1.4,b.d/2+.27]} material={glass}><boxGeometry args={[Math.min(2.7,b.w*.46),1.55,.045]}/></mesh>
   {b.name&&<group position={[0,b.h+1.15,b.d/2+.12]}>
-   <mesh><boxGeometry args={[Math.min(7,b.w+1.2),.95,.2]}/><meshStandardMaterial color="#111c25" metalness:.28 roughness:.34/></mesh>
+   <mesh><boxGeometry args={[Math.min(7,b.w+1.2),.95,.2]}/><meshStandardMaterial color="#111c25" metalness={.28} roughness={.34}/></mesh>
    <Text position={[0,-.04,.12]} fontSize={Math.min(.48,Math.max(.25,b.w*.055))} maxWidth={b.w+.4} textAlign="center" color="#f7e5bf" outlineWidth={.025} outlineColor="#101820" anchorX="center">{b.name}</Text>
   </group>}
  </group>;
@@ -223,13 +223,13 @@ function Skyline(){const towers=useMemo(()=>Array.from({length:44},(_,i)=>{const
 function StreetWayfinding(){
  const boards=[{y:3.55,text:"LOVE ISLAND  ←",x:-1.45,c:"#ef9bb8"},{y:2.78,text:"KNOWLEDGE QUARTER  ↑",x:0,c:"#83d5ac"},{y:2.01,text:"VELVET LOUNGE  →",x:1.45,c:"#e88fbe"}];
  return <group position={[0,0,8]} rotation={[0,Math.PI,0]}>
-  <mesh position={[0,1.85,0]}><cylinderGeometry args={[.11,.16,3.7,10]}/><meshStandardMaterial color="#35434a" metalness:.55 roughness:.42/></mesh>
+  <mesh position={[0,1.85,0]}><cylinderGeometry args={[.11,.16,3.7,10]}/><meshStandardMaterial color="#35434a" metalness={.55} roughness={.42}/></mesh>
   {boards.map((b,i)=><group key={b.text} position={[b.x,b.y,.12]}>
-   <mesh><boxGeometry args={[i===1?4.9:3.75,.56,.16]}/><meshStandardMaterial color="#13222b" metalness:.24 roughness:.38/></mesh>
+   <mesh><boxGeometry args={[i===1?4.9:3.75,.56,.16]}/><meshStandardMaterial color="#13222b" metalness={.24} roughness={.38}/></mesh>
    <mesh position={[0,0,.095]}><boxGeometry args={[i===1?4.7:3.55,.43,.025]}/><meshStandardMaterial color={b.c} emissive={b.c} emissiveIntensity={.1}/></mesh>
    <Text position={[0,-.045,.12]} fontSize={.23} maxWidth={i===1?4.6:3.45} color="#101a21" anchorX="center">{b.text}</Text>
   </group>)}
-  <mesh position={[0,.16,0]}><cylinderGeometry args={[.48,.58,.28,12]}/><meshStandardMaterial color="#776d5d" roughness:.8/></mesh>
+  <mesh position={[0,.16,0]}><cylinderGeometry args={[.48,.58,.28,12]}/><meshStandardMaterial color="#776d5d" roughness={.8}/></mesh>
  </group>;
 }
 function VelvetLoungeModel(){
