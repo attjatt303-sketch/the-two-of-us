@@ -66,6 +66,8 @@ function VelvetInner() {
   const params = useSearchParams();
   const difficulty = params.get("difficulty") || "standard";
   const mode = params.get("mode") || "classic";
+  const room = params.get("room");
+  const videoLibraryHref = room ? `/velvet-lounge?room=${encodeURIComponent(room)}` : "/velvet-lounge";
   const maxRounds = difficulty === "casual" ? 2 : difficulty === "expert" ? 4 : 3;
   const sessionRounds = mode === "quick" ? Math.min(1, maxRounds) : mode === "classic" ? Math.min(3, maxRounds) : maxRounds;
   const availableRounds = rounds.slice(0, sessionRounds);
@@ -96,7 +98,7 @@ function VelvetInner() {
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-fuchsia-100/10 px-6 py-5">
           <a href="/world" className="font-serif text-xl">Ⅱ The Two of Us</a>
           <div className="flex flex-wrap items-center gap-4">
-            <a href={"/velvet-lounge" + (typeof window !== "undefined" ? window.location.search : "")} className="rounded-full border border-fuchsia-200/25 px-4 py-2 text-[9px] tracking-[.16em] text-fuchsia-100/80 hover:bg-fuchsia-100/10">OPEN VIDEO LIBRARY ↗</a>
+            <a href={videoLibraryHref} className="rounded-full border border-fuchsia-200/25 px-4 py-2 text-[9px] tracking-[.16em] text-fuchsia-100/80 hover:bg-fuchsia-100/10">OPEN VIDEO LIBRARY ↗</a>
             <span className="text-[10px] tracking-widest text-fuchsia-200/60">PRIVATE DATE NIGHT · {difficulty.toUpperCase()} · {mode.toUpperCase()}</span>
           </div>
         </header>
