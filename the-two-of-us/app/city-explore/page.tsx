@@ -25,6 +25,7 @@ const places=[
 ];
 const male="https://models.codelove.in/models/male-adult-01.glb",female="https://models.codelove.in/models/female-adult-01.glb";
 const cityAssets=[
+  {id:"love",url:"/models/city-pbr/park.glb",position:[-42,0,-42] as [number,number,number],scale:4.5,rotation:0},
  {id:"bollywood",url:"/models/city-pbr/shopping-mall.glb",position:[0,0,-58] as [number,number,number],scale:4.5,rotation:0},
  {id:"heroes",url:"/models/city-pbr/office-tower.glb",position:[48,0,-42] as [number,number,number],scale:4.5,rotation:0},
  {id:"knowledge",url:"/models/city-pbr/library.glb",position:[58,0,0] as [number,number,number],scale:4.5,rotation:0},
@@ -32,6 +33,14 @@ const cityAssets=[
  {id:"velvet",url:"/models/city-pbr/hotel.glb",position:[0,0,60] as [number,number,number],scale:4.5,rotation:0},
  {id:"home",url:"/models/city-pbr/dream-home.glb",position:[-42,0,48] as [number,number,number],scale:4.5,rotation:0},
  {id:"mystery",url:"/models/city-pbr/hospital.glb",position:[-60,0,0] as [number,number,number],scale:4.5,rotation:0}
+];
+const cityProps=[
+ ...Array.from({length:10},(_,i)=>({id:"lamp-"+i,url:"/models/city-pbr/street-lamp.glb",position:[-90+i*20,0,i%2?9:-9] as [number,number,number],scale:2.35,rotation:0})),
+ ...Array.from({length:8},(_,i)=>({id:"tree-"+i,url:"/models/city-pbr/golden-ipe-tree.glb",position:[-92+(i%4)*60,0,i<4?-88:88] as [number,number,number],scale:2.1,rotation:(i%4)*Math.PI/2})),
+ ...Array.from({length:4},(_,i)=>({id:"plaza-bench-"+i,url:"/models/city-pbr/bench.glb",position:[Math.cos(i*Math.PI/2)*8.3,0,Math.sin(i*Math.PI/2)*8.3] as [number,number,number],scale:1.85,rotation:-i*Math.PI/2})),
+ {id:"bus-stop-west",url:"/models/city-pbr/bus-stop.glb",position:[-72,0,7.8] as [number,number,number],scale:2.2,rotation:Math.PI/2},
+ {id:"bus-stop-east",url:"/models/city-pbr/bus-stop.glb",position:[72,0,-7.8] as [number,number,number],scale:2.2,rotation:-Math.PI/2},
+ ...Array.from({length:6},(_,i)=>({id:"parked-car-"+i,url:"/models/city-pbr/parked-car.glb",position:[-88+i*35,0,i%2?8.1:-8.1] as [number,number,number],scale:1.3,rotation:i%2?Math.PI:0}))
 ];
 function CityAsset({url,position,scale,rotation}:{url:string;position:[number,number,number];scale:number;rotation:number}){const {scene}=useGLTF(url);const model=useMemo(()=>cloneSkinned(scene),[scene]);return <primitive object={model} position={position} scale={scale} rotation={[0,rotation,0]}/>;}
 
@@ -86,10 +95,6 @@ function CivicPlaza(){
   <mesh position={[0,.62,0]}><cylinderGeometry args={[2.45,2.7,.12,32]}/><meshStandardMaterial color="#9ac4c4" transparent opacity={.82} roughness={.18}/></mesh>
   <mesh position={[0,1.12,0]}><cylinderGeometry args={[.2,.32,.9,12]}/><meshStandardMaterial color="#d9c49b" metalness={.4}/></mesh>
   <mesh position={[0,1.62,0]}><sphereGeometry args={[.32,16,12]}/><meshStandardMaterial color="#b7e8e4" emissive="#5aa9ad" emissiveIntensity={.65}/></mesh>
-  {Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return <group key={i} position={[Math.cos(a)*8.3,0,Math.sin(a)*8.3]} rotation={[0,-a,0]}>
-   <mesh position={[0,.38,0]}><boxGeometry args={[2.2,.14,.55]}/><meshStandardMaterial color="#514b45"/></mesh>
-   <mesh position={[0,.68,-.2]}><boxGeometry args={[2.2,.55,.12]}/><meshStandardMaterial color="#66594d"/></mesh>
-  </group>;})}
   {Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return <group key={"planter"+i} position={[Math.cos(a)*12.2,0,Math.sin(a)*12.2]}><mesh position={[0,.22,0]}><cylinderGeometry args={[.7,.82,.44,8]}/><meshStandardMaterial color="#6d6256"/></mesh><mesh position={[0,1.15,0]}><icosahedronGeometry args={[.9,1]}/><meshStandardMaterial color="#47785a" roughness={1}/></mesh></group>;})}
  </group>;
 }
@@ -173,7 +178,7 @@ function CityWorld({room,userId,slot,body,onNear,onEnter}:{room:string|null;user
  <StreetGrid/>
   {blocks.map((b,i)=><CityBuilding key={i} b={b} i={i}/>)}
  {Array.from({length:10},(_,i)=><CityTraffic key={"traffic"+i} index={i}/>)}
- {Array.from({length:12},(_,i)=><StreetLamp key={"lamp"+i} x={-90+i*16.3} z={i%2?9:-9}/>)}{Array.from({length:18},(_,i)=><CityTree key={"tree"+i} x={-92+(i%6)*36} z={i<6?-92:i<12?0:92}/>)}{places.filter(p=>!cityAssets.some(a=>a.id===p.id)).map(p=><CityDistrict key={p.id} p={p}/>)}{cityAssets.map((asset,i)=><Suspense key={asset.id} fallback={null}><CityAsset url={asset.url} position={asset.position} scale={asset.scale} rotation={asset.rotation}/></Suspense>)}
+ {places.filter(p=>!cityAssets.some(a=>a.id===p.id)).map(p=><CityDistrict key={p.id} p={p}/>)}{cityAssets.map((asset,i)=><Suspense key={asset.id} fallback={null}><CityAsset url={asset.url} position={asset.position} scale={asset.scale} rotation={asset.rotation}/></Suspense>)}{cityProps.map(asset=><Suspense key={asset.id} fallback={null}><CityAsset url={asset.url} position={asset.position} scale={asset.scale} rotation={asset.rotation}/></Suspense>)}
  <Skyline/><AmbientCrowd/><group ref={avatar}><Avatar body={body} moving={moving} running={running}/><mesh position={[0,.04,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.72,.94,40]}/><meshBasicMaterial color="#62e6f1" toneMapped={false}/></mesh><Text position={[0,3.35,0]} fontSize={.34} color="#c8fbff" outlineWidth={.04} outlineColor="#08212a">YOU</Text></group>{remotePlayer&&<group ref={remote}><Avatar body={remotePlayer.character} moving={remotePlayer.moving}/><mesh position={[0,.04,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.72,.94,40]}/><meshBasicMaterial color="#f3c56e"/></mesh><Text position={[0,3.35,0]} fontSize={.32} color="#ffe2a2" outlineWidth={.04} outlineColor="#2a1d0b">PARTNER</Text></group>}<ContactShadows position={[0,-.48,0]} scale={180} blur={3} opacity={.28}/>
  </>;
 }
