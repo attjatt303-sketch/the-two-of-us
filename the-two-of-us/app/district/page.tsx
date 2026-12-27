@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "../../utils/supabase/client";
 
@@ -107,5 +107,5 @@ function DistrictSetup() {
 }
 
 export default function DistrictPage() {
-  return <DistrictSetup />;
+  return <Suspense fallback={<main className="grid min-h-screen place-items-center bg-[#090d17] text-white"><p className="text-xs tracking-[.2em] text-white/45">PREPARING YOUR GAME…</p></main>}><DistrictSetup /></Suspense>;
 }
