@@ -2,7 +2,7 @@
 
 import "../../lib/polyfills/progress-event";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows, Sky, Sparkles, Stars, Text, useAnimations, useGLTF } from "@react-three/drei";
+import { ContactShadows, Detailed, Sky, Sparkles, Stars, Text, useAnimations, useGLTF } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
@@ -44,6 +44,12 @@ const cityProps=[
  ...Array.from({length:6},(_,i)=>({id:"parked-car-"+i,url:"/models/city-pbr/parked-car.glb",position:[-88+i*35,0,i%2?8.1:-8.1] as [number,number,number],scale:1.3,rotation:i%2?Math.PI:0}))
 ];
 function CityAsset({url,position,scale,rotation}:{url:string;position:[number,number,number];scale:number;rotation:number}){const {scene}=useGLTF(url);const model=useMemo(()=>cloneSkinned(scene),[scene]);return <primitive object={model} position={position} scale={scale} rotation={[0,rotation,0]}/>;}
+function StreamedCityAsset(props:{url:string;position:[number,number,number];scale:number;rotation:number}){
+ const {camera}=useThree(),[visible,setVisible]=useState(false),active=useRef(false);
+ const anchor=useMemo(()=>new THREE.Vector3(...props.position),[props.position]);
+ useFrame(()=>{const distance=camera.position.distanceTo(anchor);if(!active.current&&distance<78){active.current=true;setVisible(true);}else if(active.current&&distance>112){active.current=false;setVisible(false);}});
+ return visible?<Suspense fallback={null}><CityAsset {...props}/></Suspense>:null;
+}
 
 function Avatar({body,moving,running=false}:{body:"man"|"woman";moving:boolean;running?:boolean}){
  const isFemale=body==="woman";
@@ -52,6 +58,7 @@ function Avatar({body,moving,running=false}:{body:"man"|"woman";moving:boolean;r
  const walkAsset=useGLTF(isFemale?"https://models.codelove.in/animations/f_walk_neutral_01.glb":"https://models.codelove.in/animations/m_walk_neutral_01.glb");
  const runAsset=useGLTF(isFemale?"https://models.codelove.in/animations/f_run_neutral_01.glb":"https://models.codelove.in/animations/m_run_neutral_01.glb");
  const rig=useMemo(()=>cloneSkinned(scene),[scene]);
+ useEffect(()=>{rig.traverse((node)=>{const mesh=node as THREE.Mesh;if(!mesh.isMesh)return;mesh.castShadow=true;mesh.receiveShadow=true;const tune=(m:THREE.Material)=>{const copy=m.clone() as THREE.MeshStandardMaterial;if("roughness" in copy){copy.roughness=Math.max(.56,copy.roughness??.8);copy.metalness=Math.min(.1,copy.metalness??0);copy.needsUpdate=true;}return copy;};mesh.material=Array.isArray(mesh.material)?mesh.material.map(tune):tune(mesh.material);});},[rig]);
  const clips=useMemo(()=>{const idle=idleAsset.animations[0]?.clone(),walk=walkAsset.animations[0]?.clone(),run=runAsset.animations[0]?.clone();if(idle)idle.name="Idle";if(walk)walk.name="Walk";if(run)run.name="Run";return [idle,walk,run].filter((clip):clip is THREE.AnimationClip=>Boolean(clip));},[idleAsset.animations,walkAsset.animations,runAsset.animations]);
  const {actions}=useAnimations(clips,rig);
  const idle=clips.find(clip=>clip.name==="Idle"),walk=clips.find(clip=>clip.name==="Walk"),run=clips.find(clip=>clip.name==="Run");
@@ -131,6 +138,11 @@ function CityNPC({index,origin,shirt,skin,hair,scale=1}:{index:number;origin:[nu
   <mesh position={[0,1.72,0]} castShadow><sphereGeometry args={[.235,16,12]}/><meshStandardMaterial color={skin} roughness={.8}/></mesh>
   <mesh position={[0,1.84,-.035]}><sphereGeometry args={[.24,14,10,0,Math.PI*2,0,Math.PI*.5]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
   <mesh position={[0,1.73,.213]}><boxGeometry args={[.16,.055,.025]}/><meshStandardMaterial color="#282321"/></mesh>
+  <mesh position={[0,1.02,.285]}><boxGeometry args={[.055,.56,.025]}/><meshStandardMaterial color={index%3===0?"#d7bd91":"#28323a"} roughness={.7}/></mesh>
+  <mesh position={[-.18,1.04,.23]}><boxGeometry args={[.19,.2,.035]}/><meshStandardMaterial color={shirt} roughness={.78}/></mesh>
+  <mesh position={[0,1.27,.18]} rotation={[0,0,Math.PI]}><coneGeometry args={[.13,.2,4]}/><meshStandardMaterial color={index%2?"#d5c4a8":"#273744"} roughness={.82}/></mesh>
+  {[-.245,.245].map(x=><mesh key={"ear"+x} position={[x,1.72,0]}><sphereGeometry args={[.065,8,7]}/><meshStandardMaterial color={skin} roughness={.86}/></mesh>)}
+  {[-.075,.075].map(x=><mesh key={"brow"+x} position={[x,1.795,.218]} rotation={[0,0,x<0?-.12:.12]}><boxGeometry args={[.065,.018,.018]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>)}
   {[-.075,.075].map(x=><mesh key={x} position={[x,1.75,.218]}><sphereGeometry args={[.018,8,6]}/><meshStandardMaterial color="#17191b"/></mesh>)}
   <mesh position={[0,1.68,.245]}><sphereGeometry args={[.025,8,6]}/><meshStandardMaterial color={skin}/></mesh>
   <group ref={la} position={[-.31,1.15,0]}><mesh position={[0,-.25,0]} castShadow><capsuleGeometry args={[.09,.43,4,8]}/><meshStandardMaterial color={shirt}/></mesh><mesh position={[0,-.51,.01]}><sphereGeometry args={[.085,8,6]}/><meshStandardMaterial color={skin}/></mesh></group>
@@ -142,7 +154,7 @@ function CityNPC({index,origin,shirt,skin,hair,scale=1}:{index:number;origin:[nu
 }
 function AmbientCrowd() {
  const people=useMemo(()=>{const shirts=["#c76f55","#497c91","#d0a34e","#7d6ca6","#4f886e","#c47d9c","#6d7783","#b7a78e"],skins=["#e7b995","#c9906e","#a96e4e","#71452f","#d9a27e"],hair=["#241c1a","#4c3328","#b98b55","#252a32"];return Array.from({length:24},(_,i)=>{const a=i*2.399,r=13+(i%5)*5;let x=Math.cos(a)*r,z=Math.sin(a)*r;if(i%4===0){x=Math.round(x/18)*18+(x>0?-5:5);z=Math.round(z/18)*18+(z>0?-5:5);}return {p:[x,0,z] as [number,number,number],shirt:shirts[i%shirts.length],skin:skins[i%skins.length],hair:hair[i%hair.length],scale:.86+(i%4)*.07};});},[]);
- return <>{people.map((p,i)=><CityNPC key={i} index={i} origin={p.p} shirt={p.shirt} skin={p.skin} hair={p.hair} scale={p.scale}/>)}</>;
+ return <>{people.slice(0,16).map((p,i)=><CityNPC key={i} index={i} origin={p.p} shirt={p.shirt} skin={p.skin} hair={p.hair} scale={p.scale}/>)}</>;
 }
 
 function StreetLamp({x,z}:{x:number;z:number}){return <group position={[x,0,z]}><mesh position={[0,2.45,0]}><cylinderGeometry args={[.07,.11,4.9,7]}/><meshStandardMaterial color="#26313b" metalness={.5}/></mesh><mesh position={[.42,4.85,0]} rotation={[0,0,-.3]}><boxGeometry args={[1,.08,.08]}/><meshStandardMaterial color="#26313b"/></mesh><mesh position={[.82,4.7,0]}><sphereGeometry args={[.17,10,10]}/><meshStandardMaterial color="#ffe0a2" emissive="#ffc56f" emissiveIntensity={2}/></mesh><pointLight position={[.82,4.6,0]} color="#ffd49a" intensity={.35} distance={7}/></group>;}
@@ -177,9 +189,9 @@ function CityWorld({room,userId,slot,body,onNear,onEnter}:{room:string|null;user
  useFrame((_,dt)=>{const d=Math.min(dt,.04),v=new THREE.Vector3();if(keys.current.a||keys.current.arrowleft)yaw.current+=d*2.2;if(keys.current.d||keys.current.arrowright)yaw.current-=d*2.2;const forward=new THREE.Vector3(Math.sin(yaw.current),0,Math.cos(yaw.current));if(keys.current.w||keys.current.arrowup)v.add(forward);if(keys.current.s||keys.current.arrowdown)v.sub(forward);if(v.lengthSq()>1)v.normalize();const speed=keys.current.shift?4.5:2.2;pos.current.addScaledVector(v,speed*d);pos.current.x=THREE.MathUtils.clamp(pos.current.x,-108,108);pos.current.z=THREE.MathUtils.clamp(pos.current.z,-108,108);const movingNow=v.lengthSq()>.01;if(movingNow!==movingRef.current){movingRef.current=movingNow;setMoving(movingNow);}const runningNow=movingNow&&Boolean(keys.current.shift);if(runningNow!==runningRef.current){runningRef.current=runningNow;setRunning(runningNow);}if(avatar.current){avatar.current.position.copy(pos.current);avatar.current.rotation.y=yaw.current;}const near=places.find(p=>Math.hypot(pos.current.x-p.x,pos.current.z-p.z)<9)?.id??null;if(near!==nearRef.current){nearRef.current=near;onNear(near);}sendPosition([pos.current.x,0,pos.current.z],yaw.current,movingNow,body);camera.position.lerp(new THREE.Vector3(pos.current.x-Math.sin(yaw.current)*9,6,pos.current.z-Math.cos(yaw.current)*9),1-Math.exp(-d*3));camera.lookAt(pos.current.x,1.5,pos.current.z);if(remote.current&&remotePlayer){remote.current.position.lerp(new THREE.Vector3(...remotePlayer.position),1-Math.exp(-d*8));remote.current.rotation.y=remotePlayer.rotation;}});
  return <><color attach="background" args={["#a9c2cb"]}/><fog attach="fog" args={["#a9c2cb",118,245]}/><Sky distance={450000} sunPosition={[95,28,80]} inclination={.49} azimuth={.22} turbidity={7.5} rayleigh={2.4} mieCoefficient={.004} mieDirectionalG={.82}/><ambientLight intensity={.42}/><hemisphereLight args={["#dcebf4","#263a31",1.05]}/><directionalLight position={[-45,90,35]} intensity={2.65} color="#fff0d8" castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-camera-left={-90} shadow-camera-right={90} shadow-camera-top={90} shadow-camera-bottom={-90} shadow-bias={-0.00012}/><directionalLight position={[65,32,-70]} intensity={.48} color="#9ec7e4"/><Stars radius={260} depth={80} count={600} fade factor={.45}/><Sparkles count={70} scale={[210,18,210]} color="#f4dfbf" size={1.3} speed={.12}/><mesh rotation={[-Math.PI/2,0,0]} position={[0,-.5,0]} receiveShadow><planeGeometry args={[280,280]}/><meshStandardMaterial color="#344d3f" map={groundMaps.color} roughnessMap={groundMaps.roughness} bumpMap={groundMaps.bump} bumpScale={0.12} roughness={0.96}/></mesh>
  <StreetGrid/>
-  {blocks.map((b,i)=><CityBuilding key={i} b={b} i={i}/>)}
+  {blocks.map((b,i)=><Detailed key={i} distances={[0,82,145]}><CityBuilding b={b} i={i}/><group position={[b.x,b.h/2,b.z]}><mesh><boxGeometry args={[b.w,b.h,b.d]}/><meshStandardMaterial color={b.color} roughness={.92}/></mesh></group><mesh position={[b.x,b.h/2,b.z]}><boxGeometry args={[b.w,b.h,b.d]}/><meshStandardMaterial color="#53616b" roughness={1}/></mesh></Detailed>)}
  {Array.from({length:10},(_,i)=><CityTraffic key={"traffic"+i} index={i}/>)}
- {places.filter(p=>!cityAssets.some(a=>a.id===p.id)).map(p=><CityDistrict key={p.id} p={p}/>)}{cityAssets.map((asset,i)=><Suspense key={asset.id} fallback={null}><CityAsset url={asset.url} position={asset.position} scale={asset.scale} rotation={asset.rotation}/></Suspense>)}{cityProps.map(asset=><Suspense key={asset.id} fallback={null}><CityAsset url={asset.url} position={asset.position} scale={asset.scale} rotation={asset.rotation}/></Suspense>)}
+ {places.filter(p=>!cityAssets.some(a=>a.id===p.id)).map(p=><CityDistrict key={p.id} p={p}/>)}{cityAssets.map(asset=><StreamedCityAsset key={asset.id} url={asset.url} position={asset.position} scale={asset.scale} rotation={asset.rotation}/>)}{cityProps.map(asset=><StreamedCityAsset key={asset.id} url={asset.url} position={asset.position} scale={asset.scale} rotation={asset.rotation}/>) }
  <Skyline/><AmbientCrowd/><group ref={avatar}><Avatar body={body} moving={moving} running={running}/><mesh position={[0,.04,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.72,.94,40]}/><meshBasicMaterial color="#62e6f1" toneMapped={false}/></mesh><Text position={[0,3.35,0]} fontSize={.34} color="#c8fbff" outlineWidth={.04} outlineColor="#08212a">YOU</Text></group>{remotePlayer&&<group ref={remote}><Avatar body={remotePlayer.character} moving={remotePlayer.moving}/><mesh position={[0,.04,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.72,.94,40]}/><meshBasicMaterial color="#f3c56e"/></mesh><Text position={[0,3.35,0]} fontSize={.32} color="#ffe2a2" outlineWidth={.04} outlineColor="#2a1d0b">PARTNER</Text></group>}<ContactShadows position={[0,-.48,0]} scale={180} blur={3} opacity={.28}/>
  </>;
 }
