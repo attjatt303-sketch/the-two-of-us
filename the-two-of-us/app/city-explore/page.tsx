@@ -2,7 +2,7 @@
 
 import "../../lib/polyfills/progress-event";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows, Detailed, Sky, Sparkles, Stars, Text, useAnimations, useGLTF } from "@react-three/drei";
+import { Sky, Text, useAnimations, useGLTF } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
