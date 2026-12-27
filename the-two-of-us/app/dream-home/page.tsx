@@ -36,6 +36,48 @@ function Apartment({rooms,orientation}:{rooms:string[];orientation:string}) {
         <mesh position={[0,.08,0]}><boxGeometry args={[3.35,.16,2.35]}/><meshStandardMaterial color={i%2?"#d2c3b2":"#a9b9ad"}/></mesh>
         <mesh position={[0,.55,0]}><boxGeometry args={[1.1,.85,.65]}/><meshStandardMaterial color={i%2?"#7e6257":"#647d78"}/></mesh>
         <mesh position={[0,1.1,-.9]}><boxGeometry args={[2.5,1.3,.08]}/><primitive object={mats.accent}/></mesh>
+        {r==="Living room"&&<group>
+          <mesh position={[0,.42,.45]}><boxGeometry args={[1.75,.55,.7]}/><meshStandardMaterial color="#637b78" roughness={.92}/></mesh>
+          <mesh position={[0,.82,.08]}><boxGeometry args={[1.75,.42,.18]}/><meshStandardMaterial color="#536c69" roughness={.94}/></mesh>
+          {[-.78,.78].map(x=><mesh key={x} position={[x,.62,.45]}><boxGeometry args={[.2,.72,.72]}/><meshStandardMaterial color="#4d625f" roughness={.9}/></mesh>)}
+          {[-.42,.42].map(x=><mesh key={x} position={[x,.73,.04]}><boxGeometry args={[.42,.3,.14]}/><meshStandardMaterial color={x<0?"#d4b9a0":"#b88f84"} roughness={.95}/></mesh>)}
+          <mesh position={[0,.23,-.68]}><boxGeometry args={[1.35,.12,.72]}/><meshStandardMaterial color="#8d6a4f" roughness={.5}/></mesh>
+          {[-.5,.5].map(x=><mesh key={x} position={[x,.1,-.68]}><cylinderGeometry args={[.045,.045,.22,8]}/><meshStandardMaterial color="#9b7959" metalness={.4}/></mesh>)}
+        </group>}
+        {r==="Kitchen"&&<group>
+          <mesh position={[0,.42,.38]}><boxGeometry args={[2.25,.78,.65]}/><meshStandardMaterial color="#8b928b" roughness={.65}/></mesh>
+          <mesh position={[0,.84,.38]}><boxGeometry args={[2.34,.1,.72]}/><meshStandardMaterial color="#d7d2c6" roughness={.24} metalness={.08}/></mesh>
+          {[-.72,0,.72].map(x=><mesh key={x} position={[x,.42,.72]}><boxGeometry args={[.62,.66,.025]}/><meshStandardMaterial color="#526b69" roughness={.48}/></mesh>)}
+          <mesh position={[-1.15,.92,-.55]}><boxGeometry args={[.48,1.8,.55]}/><meshStandardMaterial color="#b7b7ae" metalness={.18} roughness={.3}/></mesh>
+          <mesh position={[.35,.91,-.6]}><boxGeometry args={[.9,.06,.45]}/><meshStandardMaterial color="#303b3e" metalness={.5} roughness={.25}/></mesh>
+          {[-.3,.3].map(x=><mesh key={x} position={[x,.96,-.6]}><cylinderGeometry args={[.13,.13,.035,16]}/><meshStandardMaterial color="#151b20" metalness={.65}/></mesh>)}
+        </group>}
+        {(r.includes("bedroom")||r==="Primary bedroom")&&<group>
+          <mesh position={[0,.28,.45]}><boxGeometry args={[1.75,.38,1.45]}/><meshStandardMaterial color="#6d5145" roughness={.82}/></mesh>
+          <mesh position={[0,.52,.42]}><boxGeometry args={[1.72,.18,1.38]}/><meshStandardMaterial color="#e5ddd0" roughness={.96}/></mesh>
+          <mesh position={[0,.78,-.27]}><boxGeometry args={[1.82,.9,.13]}/><meshStandardMaterial color="#755d51" roughness={.8}/></mesh>
+          {[-.48,.48].map(x=><mesh key={x} position={[x,.66,-.08]}><boxGeometry args={[.58,.16,.4]}/><meshStandardMaterial color="#f3e9d8" roughness={.95}/></mesh>)}
+          {[-1,1].map(x=><group key={x} position={[x*1.05,0,-.25]}><mesh position={[0,.35,0]}><boxGeometry args={[.42,.7,.45]}/><meshStandardMaterial color="#8b7058" roughness={.72}/></mesh><mesh position={[0,.73,0]}><cylinderGeometry args={[.12,.12,.08,12]}/><meshStandardMaterial color="#d9b77c" emissive="#b98948" emissiveIntensity={.3}/></mesh></group>)}
+        </group>}
+        {r==="Study"&&<group>
+          <mesh position={[0,.76,.25]}><boxGeometry args={[1.9,.12,.72]}/><meshStandardMaterial color="#79583f" roughness={.72}/></mesh>
+          {[-.78,.78].map(x=><mesh key={x} position={[x,.38,.25]}><boxGeometry args={[.12,.76,.62]}/><meshStandardMaterial color="#614a3a" roughness={.8}/></mesh>)}
+          <mesh position={[0,1.12,.02]}><boxGeometry args={[.75,.055,.48]}/><meshStandardMaterial color="#27343a" metalness={.4}/></mesh>
+          <mesh position={[.72,1.28,.02]}><cylinderGeometry args={[.045,.045,.32,8]}/><meshStandardMaterial color="#d6b47b" metalness={.65}/></mesh>
+          <mesh position={[.72,1.47,.02]}><sphereGeometry args={[.14,10,8]}/><meshStandardMaterial color="#f1c77d" emissive="#d9a34e" emissiveIntensity={1.2}/></mesh>
+          {[-.5,-.2,.1].map((x,i)=><mesh key={x} position={[x,.88,-.08]}><boxGeometry args={[.22,.09,.25]}/><meshStandardMaterial color={["#7b594d","#5e7481","#b28d5b"][i]}/></mesh>)}
+        </group>}
+        {r==="Balcony"&&<group>
+          <mesh position={[0,.58,-.95]}><boxGeometry args={[2.45,1.05,.08]}/><meshStandardMaterial color="#6b7f7c" transparent opacity={.55} metalness={.25}/></mesh>
+          {[-.95,-.3,.35,1].map(x=><group key={x} position={[x,0,.65]}><mesh position={[0,.22,0]}><boxGeometry args={[.48,.44,.42]}/><meshStandardMaterial color="#a18c75" roughness={.9}/></mesh><mesh position={[0,.65,0]}><icosahedronGeometry args={[.38,1]}/><meshStandardMaterial color="#4d795d" roughness={1}/></mesh></group>)}
+        </group>}
+        {r==="Puja room"&&<group>
+          <mesh position={[0,.55,.35]}><boxGeometry args={[1.7,.9,.55]}/><meshStandardMaterial color="#8b6546" roughness={.72}/></mesh>
+          <mesh position={[0,1.1,.35]}><boxGeometry args={[1.9,.12,.7]}/><meshStandardMaterial color="#d4b47a" metalness={.35}/></mesh>
+          <mesh position={[0,1.48,.35]}><torusGeometry args={[.3,.065,8,28]}/><meshStandardMaterial color="#d4a34f" metalness={.7}/></mesh>
+          <mesh position={[0,1.28,.35]}><sphereGeometry args={[.12,12,10]}/><meshStandardMaterial color="#f3bd64" emissive="#db893e" emissiveIntensity={1.5}/></mesh>
+        </group>}
+
         <Html position={[0,1.75,0]} center distanceFactor={13}><div className="whitespace-nowrap rounded-full border border-white/30 bg-slate-950/85 px-2 py-1 text-[10px] text-white">{r}</div></Html>
       </group>;
     })}
