@@ -49,12 +49,16 @@
 
 ## Implementation milestones
 
-### Foundation slice (this change)
-- Introduce varied architectural silhouettes and visible destination signage.
-- Add static building collision and camera mouse-look/collision.
-- Replace primitive NPCs with realistic GLB avatars.
-- Remove incorrectly scaled parked-car assets and prevent moving traffic from entering the player safety radius.
-- Improve ground/road material layering and tree grounding.
+### Foundation slice (implemented in development branch; requires local verification)
+- Added six architectural silhouette families, varied heights, facade fins, instanced window bands and occasional named facade signs.
+- Reduced the number of repeated city blocks to create longer sightlines and fewer maze-like corridors.
+- Added static AABB collision for block buildings and destination landmarks, including a front-door opening.
+- Added right-mouse-drag camera yaw/pitch and camera boom shortening against building bounds.
+- Replaced primitive capsule/sphere pedestrians with the existing realistic male/female GLB avatars and walk animations; kept the crowd to six.
+- Removed unverified parked-car GLBs and added a player safety radius to moving traffic, with player-side vehicle collision checks.
+- Simplified the base ground shading and disabled receiving shadows on road/pavement layers to reduce noisy shadow artifacts.
+- Added a physical central wayfinding sign and kept the destination beacons/waypoint map.
+- Instanced facade windows and fins to limit the added draw-call cost.
 
 ### Next vertical-slice pass
 - Rebuild a representative boulevard and one destination precinct with authored modular storefronts, street signs, sidewalks, crosswalks and public-space props.
@@ -76,3 +80,4 @@
 ## Current limitations
 - Existing source only contains one primitive city block layout and a few externally hosted character GLBs; full art replacement and complete traffic simulation require asset QA and iterative browser playtesting.
 - This foundation is a controlled vertical slice, not a claim that the entire city is production-ready.
+\n\n## Foundation implementation notes\n- Code changes are committed on `development/world-foundation`; no local lint/build/browser test has been run from this environment.\n- Collision is currently a lightweight AABB approximation, not a full physics-engine character controller. Door gaps are approximated for destination buildings.\n- Traffic is deliberately limited to four simple vehicles. Parked vehicle GLBs are withheld until their source scale and collision bounds are verified.\n- Realistic pedestrians reuse the currently configured external male/female GLB models and existing idle/walk/run clips; variety in wardrobe and independent NPC behaviours remains a follow-up.\n- Exact return-to-building-position persistence, full pedestrian navigation and authored district street layouts remain in the next vertical-slice milestone.\n
