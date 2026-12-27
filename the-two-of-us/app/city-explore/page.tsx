@@ -202,7 +202,7 @@ function StreetGrid(){
   return geo;
  },[]);
  const blocks=useMemo(()=>Array.from({length:13},(_,ix)=>Array.from({length:13},(_,iz)=>({x:-99+ix*18,z:-99+iz*18}))).flat(),[]);
- const dashRef=useRef<THREE.InstancedMesh>(null);
+ const dashRef=useRef<THREE.InstancedMesh>(null),padRef=useRef<THREE.InstancedMesh>(null);
  const dashes=useMemo(()=>{
   const matrices:THREE.Matrix4[]=[];const dummy=new THREE.Object3D();
   for(let road=-108;road<=108;road+=18){
@@ -213,15 +213,12 @@ function StreetGrid(){
   }
   return matrices;
  },[]);
- useEffect(()=>{if(!dashRef.current)return;dashes.forEach((matrix,i)=>dashRef.current!.setMatrixAt(i,matrix));dashRef.current.instanceMatrix.needsUpdate=true;},[dashes]);
+ useEffect(()=>{if(dashRef.current){dashes.forEach((matrix,i)=>dashRef.current!.setMatrixAt(i,matrix));dashRef.current.instanceMatrix.needsUpdate=true;}if(padRef.current){const dummy=new THREE.Object3D();blocks.forEach((block,i)=>{dummy.position.set(block.x,-.425,block.z);dummy.rotation.set(-Math.PI/2,0,0);dummy.updateMatrix();padRef.current!.setMatrixAt(i,dummy.matrix);});padRef.current.instanceMatrix.needsUpdate=true;}},[dashes,blocks]);
  return <group>
   <mesh geometry={geometry} position={[0,-.44,0]} receiveShadow>
    <meshStandardMaterial color="#303a42" roughness={.94}/>
   </mesh>
-  {blocks.map((block,i)=><mesh key={i} position={[block.x,-.425,block.z]} rotation={[-Math.PI/2,0,0]} receiveShadow>
-   <planeGeometry args={[9.82,9.82]}/>
-   <meshStandardMaterial color="#aaa99f" roughness={.92}/>
-  </mesh>)}
+  <instancedMesh ref={padRef} args={[new THREE.PlaneGeometry(9.82,9.82),new THREE.MeshStandardMaterial({color:"#aaa99f",roughness:.92}),blocks.length]} receiveShadow/>
   <instancedMesh ref={dashRef} args={[new THREE.BoxGeometry(.14,.018,2.6),new THREE.MeshStandardMaterial({color:"#d9cba9",roughness:.82}),dashes.length]} receiveShadow={false}/>
  </group>;
 }
