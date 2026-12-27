@@ -331,7 +331,6 @@ function CityWorld({room,userId,slot,body,onNear,onEnter,onTelemetry,navigationT
  useEffect(()=>{onEnterRef.current=onEnter;},[onEnter]);
  const blocks=useMemo(()=>[] as {x:number;z:number;w:number;h:number;d:number;color:string;name?:string}[],[]);
  const buildingBounds=useMemo(()=>[...blocks.map(b=>new THREE.Box3(new THREE.Vector3(b.x-b.w/2,0,b.z-b.d/2),new THREE.Vector3(b.x+b.w/2,b.h,b.z+b.d/2))),...destinationPlaces.map(p=>new THREE.Box3(new THREE.Vector3(p.x-5.2,0,p.z-4.35),new THREE.Vector3(p.x+5.2,11,p.z+4.35)))],[blocks]);
- useEffect(()=>{try{const saved=sessionStorage.getItem("two-of-us-city-position");if(saved){const value=JSON.parse(saved) as {x:number;z:number};if(Number.isFinite(value.x)&&Number.isFinite(value.z))pos.current.set(THREE.MathUtils.clamp(value.x,-108,108),0,THREE.MathUtils.clamp(value.z,-108,108));}}catch{}},[]);
  useEffect(()=>{
   const down=(e:KeyboardEvent)=>{keys.current[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==="e"&&nearRef.current)onEnterRef.current(nearRef.current);};
   const up=(e:KeyboardEvent)=>{keys.current[e.key.toLowerCase()]=false;};
@@ -364,7 +363,7 @@ function CityWorld({room,userId,slot,body,onNear,onEnter,onTelemetry,navigationT
   if(avatar.current){avatar.current.position.copy(pos.current);if(movingNow)avatar.current.rotation.y=Math.atan2(v.x,v.z);else avatar.current.rotation.y=currentYaw;}
   const near=places.find(p=>Math.hypot(pos.current.x-p.x,pos.current.z-p.z)<13)?.id??null;if(near!==nearRef.current){nearRef.current=near;onNear(near);}
   sendPosition([pos.current.x,0,pos.current.z],avatar.current?.rotation.y??currentYaw,movingNow,body);
-  if(clock.elapsedTime-telemetryAt.current>.5){telemetryAt.current=clock.elapsedTime;onTelemetry([pos.current.x,0,pos.current.z],currentYaw);try{sessionStorage.setItem("two-of-us-city-position",JSON.stringify({x:pos.current.x,z:pos.current.z}));}catch{}}
+  if(clock.elapsedTime-telemetryAt.current>.5){telemetryAt.current=clock.elapsedTime;onTelemetry([pos.current.x,0,pos.current.z],currentYaw);}
   const lookAt=new THREE.Vector3(pos.current.x,1.45,pos.current.z),cameraTarget=new THREE.Vector3(pos.current.x-Math.sin(currentYaw)*9,4.7+cameraPitch.current*6,pos.current.z-Math.cos(currentYaw)*9);
   const rayDirection=cameraTarget.clone().sub(lookAt).normalize(),ray=new THREE.Ray(lookAt,rayDirection);let nearest=lookAt.distanceTo(cameraTarget);
   for(const box of buildingBounds){const hit=ray.intersectBox(box,new THREE.Vector3());if(hit){const distance=lookAt.distanceTo(hit);if(distance<nearest&&distance>.8)nearest=distance;}}
