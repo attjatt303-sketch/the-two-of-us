@@ -100,12 +100,13 @@ function getCityFacadeTexture() {
  cityFacadeTexture.magFilter=THREE.LinearFilter;cityFacadeTexture.anisotropy=4;cityFacadeTexture.needsUpdate=true;
  return cityFacadeTexture;
 }
+const CITY_BUILDING_PALETTES=["#d2c2aa","#879da4","#aa918b","#9398ad","#b99e79","#718d88"];
 function CityBuilding({b,i}:{b:{x:number;z:number;w:number;h:number;d:number;color:string;name?:string};i:number}) {
- const palettes=["#d2c2aa","#879da4","#aa918b","#9398ad","#b99e79","#718d88"],accents=["#dca45f","#cb7180","#5b9b91","#8c83b8","#78a9bd","#c28e61"];
+ const accents=["#dca45f","#cb7180","#5b9b91","#8c83b8","#78a9bd","#c28e61"];
  const texture=getCityFacadeTexture(),accent=accents[i%accents.length],style=i%6,floors=Math.max(2,Math.floor(b.h/3.4)),finCount=Math.max(2,Math.floor(b.w/2.2));
  const windowGeometry=useMemo(()=>new THREE.BoxGeometry(b.w*.68,1.65,.07),[b.w]),finGeometry=useMemo(()=>new THREE.BoxGeometry(.12,b.h,.16),[b.h]);
  const windowRef=useRef<THREE.InstancedMesh>(null),finRef=useRef<THREE.InstancedMesh>(null);
- const material=useMemo(()=>new THREE.MeshStandardMaterial({color:palettes[i%palettes.length],map:texture,roughness:.76,metalness:.08}),[i,texture]);
+ const material=useMemo(()=>new THREE.MeshStandardMaterial({color:CITY_BUILDING_PALETTES[i%CITY_BUILDING_PALETTES.length],map:texture,roughness:.76,metalness:.08}),[i,texture]);
  const trim=useMemo(()=>new THREE.MeshStandardMaterial({color:i%2?"#394953":"#5c625f",roughness:.68,metalness:.18}),[i]);
  const glass=useMemo(()=>new THREE.MeshPhysicalMaterial({color:style%2?"#8aaeb9":"#547888",roughness:.22,metalness:.22,clearcoat:.65}),[style]);
  const roof=useMemo(()=>new THREE.MeshStandardMaterial({color:accent,roughness:.62,metalness:.18}),[accent]);
@@ -146,7 +147,10 @@ function CityDistrict({p}:{p:(typeof places)[number]}){
 }
 function CityTraffic({index,playerPosition,trafficPositions}:{index:number;playerPosition:MutableRefObject<THREE.Vector3>;trafficPositions:MutableRefObject<[number,number][]>}){
  const ref=useRef<THREE.Group>(null),direction=index%2===0?1:-1,lane=index%2===0?-2.1:2.1,z=(Math.floor(index/2)-2)*18+lane;
- useFrame(({clock},dt)=>{if(ref.current){const phase=(clock.elapsedTime*.035*direction+index*.137)%1,t=(phase+1)%1,nextX=-112+t*224,current=ref.current.position.x;const safe=Math.hypot(nextX-playerPosition.current.x,z-playerPosition.current.z)>2.4;const x=safe?nextX:current;ref.current.position.set(x,0,z);trafficPositions.current[index]=[x,z];ref.current.rotation.y=direction>0?Math.PI/2:-Math.PI/2;}});
+ // The refs bridge the imperative R3F vehicle loop with the character collision test.
+ /* eslint-disable react-hooks/immutability */
+ useFrame(({clock})=>{if(ref.current){const phase=(clock.elapsedTime*.035*direction+index*.137)%1,t=(phase+1)%1,nextX=-112+t*224,current=ref.current.position.x;const safe=Math.hypot(nextX-playerPosition.current.x,z-playerPosition.current.z)>2.4;const x=safe?nextX:current;ref.current.position.set(x,0,z);trafficPositions.current[index]=[x,z];ref.current.rotation.y=direction>0?Math.PI/2:-Math.PI/2;}});
+ /* eslint-enable react-hooks/immutability */
  return <group ref={ref}>
   <mesh position={[0,.62,0]} castShadow><boxGeometry args={[1.15,.82,2.4]}/><meshStandardMaterial color={["#bd755e","#668a9a","#d2b16e","#687d6c"][index%4]} metalness={.25} roughness={.38}/></mesh>
   <mesh position={[0,1.12,0]}><boxGeometry args={[1.02,.48,1.12]}/><meshStandardMaterial color="#243a48" metalness={.45} roughness={.18}/></mesh>
@@ -259,7 +263,8 @@ function DistrictBeacon({p,active}:{p:(typeof places)[number];active:boolean}){
  </group>;
 }
 function CityWorld({room,userId,slot,body,onNear,onEnter,onTelemetry,navigationTarget}:{room:string|null;userId:string|null;slot:number|null;body:"man"|"woman";onNear:(p:string|null)=>void;onEnter:(id:string)=>void;onTelemetry:(position:[number,number,number],yaw:number)=>void;navigationTarget:string|null}){
- const onEnterRef=useRef(onEnter);onEnterRef.current=onEnter;const keys=useRef<Record<string,boolean>>({}),pos=useRef(new THREE.Vector3(slot===1?-2:slot===2?2:0,0,0)),yaw=useRef(0),avatar=useRef<THREE.Group>(null),remote=useRef<THREE.Group>(null),movingRef=useRef(false),runningRef=useRef(false);const [moving,setMoving]=useState(false),[running,setRunning]=useState(false);const nearRef=useRef<string|null>(null);const {camera,gl}=useThree();const cameraYaw=useRef(0),cameraPitch=useRef(.16);const telemetryAt=useRef(0);const {remotePlayer,sendPosition}=useRoomMultiplayer(room,userId,slot);
+ const onEnterRef=useRef(onEnter);const keys=useRef<Record<string,boolean>>({}),pos=useRef(new THREE.Vector3(slot===1?-2:slot===2?2:0,0,0)),yaw=useRef(0),avatar=useRef<THREE.Group>(null),remote=useRef<THREE.Group>(null),movingRef=useRef(false),runningRef=useRef(false);const [moving,setMoving]=useState(false),[running,setRunning]=useState(false);const nearRef=useRef<string|null>(null);const {camera,gl}=useThree();const cameraYaw=useRef(0),cameraPitch=useRef(.16);const telemetryAt=useRef(0);const {remotePlayer,sendPosition}=useRoomMultiplayer(room,userId,slot);
+ useEffect(()=>{onEnterRef.current=onEnter;},[onEnter]);
  const blocks=useMemo(()=>{const a:{x:number;z:number;w:number;h:number;d:number;color:string;name?:string}[]=[];for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++){const px=x*18+9,pz=z*18+9;if(Math.abs(px)<9||Math.abs(pz)<9)continue;if(Math.abs(x*3+z*5)%5===0)continue;if(places.some(p=>Math.hypot(px-p.x,pz-p.z)<14))continue;const seed=Math.abs((x*19+z*31)*7),h=9+(seed%5)*4,w=7+(Math.abs(x+z*2)%3)*2,d=7+(Math.abs(x-z*3)%3)*2;const names=["NORTH GATE","RIVER HOUSE","THE ATRIUM","PARKSIDE","CIVIC HOTEL","WEST COURT","EAST EXCHANGE","GARDEN LOFTS"];a.push({x:px,z:pz,w,h,d,color:["#263a4b","#35404b","#3d3b49","#304746"][Math.abs(x*7+z*3)%4],name:(Math.abs(x*11+z*17)%4===0?names[(Math.abs(x*3+z*5))%names.length]:undefined)});}return a;},[]);
  const buildingBounds=useMemo(()=>[...blocks.map(b=>new THREE.Box3(new THREE.Vector3(b.x-b.w/2,0,b.z-b.d/2),new THREE.Vector3(b.x+b.w/2,b.h,b.z+b.d/2))),...destinationPlaces.map(p=>new THREE.Box3(new THREE.Vector3(p.x-5.2,0,p.z-4.35),new THREE.Vector3(p.x+5.2,11,p.z+4.35)))],[blocks]);
  const trafficPositions=useRef<[number,number][]>(Array.from({length:4},()=>[999,999]));
