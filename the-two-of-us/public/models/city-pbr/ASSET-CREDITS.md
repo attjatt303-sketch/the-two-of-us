@@ -17,5 +17,11 @@ The following GLB models are bundled from the **Low-Poly City Kit** by Kayque Ro
 | `hospital.glb` | `variants/pbr/publicos/hospital.glb` |
 | `shopping-mall.glb` | `variants/pbr/comercial/shopping.glb` |
 | `dream-home.glb` | `variants/pbr/residencial/casa_alto_padrao.glb` |
+| `park.glb` | `variants/pbr/parques/parque.glb` |
+| `bench.glb` | `variants/pbr/mobiliario/banco_praca.glb` |
+| `street-lamp.glb` | `variants/pbr/mobiliario/poste_luz.glb` |
+| `bus-stop.glb` | `variants/pbr/mobiliario/ponto_onibus.glb` |
+| `golden-ipe-tree.glb` | `variants/pbr/vegetacao/ipe_amarelo.glb` |
+| `parked-car.glb` | `variants/pbr/veiculos/carro.glb` |
 
 The source pack describes these as detailed/PBR variants, not photorealistic AAA scans. They are used as optimised landmark assets in a stylised city. Preserve this notice and the CC0 licence with redistributed copies.
