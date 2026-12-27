@@ -113,7 +113,8 @@ function AnimatedPortal({color,onPlay}:{color:string;onPlay:()=>void}){
   </mesh>
  </Float>;
 }
-\nconst districtModels:Record<string,string>={
+
+const districtModels:Record<string,string>={
  romance:"/models/city-pbr/park.glb",
  bollywood:"/models/city-pbr/shopping-mall.glb",
  marvel:"/models/city-pbr/office-tower.glb",
