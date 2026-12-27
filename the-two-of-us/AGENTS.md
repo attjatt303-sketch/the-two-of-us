@@ -36,3 +36,7 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+## Game development agent skills
+
+For any game-development task, load the `router` skill first and follow the skill it points to. Preserve the existing engine and version unless the project owner explicitly requests an engine change. For visual changes, use the relevant art, asset, lighting, level-design and performance skills; validate the result in a running build and report what was actually tested.
