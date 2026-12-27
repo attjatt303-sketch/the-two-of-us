@@ -25,12 +25,13 @@ const places=[
 ];
 const male="https://models.codelove.in/models/male-adult-01.glb",female="https://models.codelove.in/models/female-adult-01.glb";
 const cityAssets=[
- {url:"https://raw.githubusercontent.com/kayquer/kit-cidade-lowpoly/main/models/comercial/loja_esquina.glb",position:[-25,0,-24] as [number,number,number],scale:4.5,rotation:0},
- {url:"https://raw.githubusercontent.com/kayquer/kit-cidade-lowpoly/main/models/residencial/predio_alto.glb",position:[25,0,-24] as [number,number,number],scale:4,rotation:0},
- {url:"https://raw.githubusercontent.com/kayquer/kit-cidade-lowpoly/main/models/publicos/hospital.glb",position:[25,0,24] as [number,number,number],scale:4,rotation:Math.PI/2},
- {url:"https://raw.githubusercontent.com/kayquer/kit-cidade-lowpoly/main/models/parques/parque.glb",position:[-25,0,24] as [number,number,number],scale:4,rotation:0},
- {url:"https://raw.githubusercontent.com/kayquer/kit-cidade-lowpoly/main/models/mobiliario/poste_luz.glb",position:[-12,0,-12] as [number,number,number],scale:3,rotation:0},
- {url:"https://raw.githubusercontent.com/kayquer/kit-cidade-lowpoly/main/models/mobiliario/semaforo.glb",position:[12,0,12] as [number,number,number],scale:3,rotation:0}
+ {id:"bollywood",url:"/models/city-pbr/shopping-mall.glb",position:[0,0,-58] as [number,number,number],scale:4.5,rotation:0},
+ {id:"heroes",url:"/models/city-pbr/office-tower.glb",position:[48,0,-42] as [number,number,number],scale:4.5,rotation:0},
+ {id:"knowledge",url:"/models/city-pbr/library.glb",position:[58,0,0] as [number,number,number],scale:4.5,rotation:0},
+ {id:"cinema",url:"/models/city-pbr/restaurant.glb",position:[48,0,46] as [number,number,number],scale:4.5,rotation:0},
+ {id:"velvet",url:"/models/city-pbr/hotel.glb",position:[0,0,60] as [number,number,number],scale:4.5,rotation:0},
+ {id:"home",url:"/models/city-pbr/dream-home.glb",position:[-42,0,48] as [number,number,number],scale:4.5,rotation:0},
+ {id:"mystery",url:"/models/city-pbr/hospital.glb",position:[-60,0,0] as [number,number,number],scale:4.5,rotation:0}
 ];
 function CityAsset({url,position,scale,rotation}:{url:string;position:[number,number,number];scale:number;rotation:number}){const {scene}=useGLTF(url);const model=useMemo(()=>cloneSkinned(scene),[scene]);return <primitive object={model} position={position} scale={scale} rotation={[0,rotation,0]}/>;}
 
@@ -172,7 +173,7 @@ function CityWorld({room,userId,slot,body,onNear,onEnter}:{room:string|null;user
  <StreetGrid/>
   {blocks.map((b,i)=><CityBuilding key={i} b={b} i={i}/>)}
  {Array.from({length:10},(_,i)=><CityTraffic key={"traffic"+i} index={i}/>)}
- {Array.from({length:12},(_,i)=><StreetLamp key={"lamp"+i} x={-90+i*16.3} z={i%2?9:-9}/>)}{Array.from({length:18},(_,i)=><CityTree key={"tree"+i} x={-92+(i%6)*36} z={i<6?-92:i<12?0:92}/>)}{places.map(p=><CityDistrict key={p.id} p={p}/>)}
+ {Array.from({length:12},(_,i)=><StreetLamp key={"lamp"+i} x={-90+i*16.3} z={i%2?9:-9}/>)}{Array.from({length:18},(_,i)=><CityTree key={"tree"+i} x={-92+(i%6)*36} z={i<6?-92:i<12?0:92}/>)}{places.filter(p=>!cityAssets.some(a=>a.id===p.id)).map(p=><CityDistrict key={p.id} p={p}/>)}{cityAssets.map((asset,i)=><Suspense key={asset.id} fallback={null}><CityAsset url={asset.url} position={asset.position} scale={asset.scale} rotation={asset.rotation}/></Suspense>)}
  <Skyline/><AmbientCrowd/><group ref={avatar}><Avatar body={body} moving={moving} running={running}/><mesh position={[0,.04,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.72,.94,40]}/><meshBasicMaterial color="#62e6f1" toneMapped={false}/></mesh><Text position={[0,3.35,0]} fontSize={.34} color="#c8fbff" outlineWidth={.04} outlineColor="#08212a">YOU</Text></group>{remotePlayer&&<group ref={remote}><Avatar body={remotePlayer.character} moving={remotePlayer.moving}/><mesh position={[0,.04,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.72,.94,40]}/><meshBasicMaterial color="#f3c56e"/></mesh><Text position={[0,3.35,0]} fontSize={.32} color="#ffe2a2" outlineWidth={.04} outlineColor="#2a1d0b">PARTNER</Text></group>}<ContactShadows position={[0,-.48,0]} scale={180} blur={3} opacity={.28}/>
  </>;
 }
