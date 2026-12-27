@@ -52,7 +52,7 @@ function Apartment({rooms,orientation}:{rooms:string[];orientation:string}) {
           <mesh position={[.35,.91,-.6]}><boxGeometry args={[.9,.06,.45]}/><meshStandardMaterial color="#303b3e" metalness={.5} roughness={.25}/></mesh>
           {[-.3,.3].map(x=><mesh key={x} position={[x,.96,-.6]}><cylinderGeometry args={[.13,.13,.035,16]}/><meshStandardMaterial color="#151b20" metalness={.65}/></mesh>)}
         </group>}
-        {(r.includes("bedroom")||r==="Primary bedroom")&&<group>
+        {r.toLowerCase().includes("bedroom")&&<group>
           <mesh position={[0,.28,.45]}><boxGeometry args={[1.75,.38,1.45]}/><meshStandardMaterial color="#6d5145" roughness={.82}/></mesh>
           <mesh position={[0,.52,.42]}><boxGeometry args={[1.72,.18,1.38]}/><meshStandardMaterial color="#e5ddd0" roughness={.96}/></mesh>
           <mesh position={[0,.78,-.27]}><boxGeometry args={[1.82,.9,.13]}/><meshStandardMaterial color="#755d51" roughness={.8}/></mesh>
