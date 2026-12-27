@@ -273,7 +273,7 @@ function StreetWayfinding(){
   <mesh position={[0,.16,0]}><cylinderGeometry args={[.48,.58,.28,12]}/><meshStandardMaterial color="#776d5d" roughness={.8}/></mesh>
  </group>;
 }
-function DestinationSignage(function DestinationSignage({p}:{p:(typeof places)[number]}){
+function DestinationSignage({p}:{p:(typeof places)[number]}){
  const purpose:Record<string,string>={love:"PARK · ROMANTIC EXPERIENCES",bollywood:"STAGE · MUSIC & PERFORMANCE",heroes:"HERO ACADEMY · MARVEL GAMES",knowledge:"LIBRARY · QUIZZES & LEARNING",cinema:"CINEMA · MOVIE GAMES",velvet:"LOUNGE · AFTER-DARK GAMES",home:"RESIDENCE · BUILD YOUR DREAM HOME",mystery:"INVESTIGATION · MYSTERY STORIES",arcade:"ARCADE · COMPETITIVE GAMES",couplequiz:"COUPLE LAB · TWO-PLAYER CHALLENGES"};
  return <group position={[p.x,0,p.z+9.2]}>
   <mesh position={[0,3.35,0]} castShadow><boxGeometry args={[9.2,2.45,.3]}/><meshStandardMaterial color="#101c25" metalness={.18} roughness={.55}/></mesh>
