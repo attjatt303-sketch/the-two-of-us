@@ -128,20 +128,6 @@ function CityBuilding({b,i}:{b:{x:number;z:number;w:number;h:number;d:number;col
    <Text position={[0,-.04,.12]} fontSize={Math.min(.48,Math.max(.25,b.w*.055))} maxWidth={b.w+.4} textAlign="center" color="#f7e5bf" outlineWidth={.025} outlineColor="#101820" anchorX="center">{b.name}</Text>
   </group>}
  </group>;
-}:{b:{x:number;z:number;w:number;h:number;d:number;color:string};i:number}) {
- const palettes=["#d2c2aa","#879da4","#aa918b","#9398ad","#b99e79"];
- const accent=["#dca45f","#cb7180","#5b9b91","#8c83b8","#78a9bd"][i%5];
- const texture=getCityFacadeTexture();
- const material=useMemo(()=>new THREE.MeshStandardMaterial({color:palettes[i%palettes.length],map:texture,roughness:.78,metalness:.08}),[i,texture]);
- const trim=useMemo(()=>new THREE.MeshStandardMaterial({color:i%2?"#394953":"#5c625f",roughness:.72,metalness:.16}),[i]);
- const roof=useMemo(()=>new THREE.MeshStandardMaterial({color:accent,roughness:.68,metalness:.12}),[accent]);
- const style=i%4;
- return <group position={[b.x,0,b.z]}>
-  <mesh position={[0,b.h/2,0]} material={material}><boxGeometry args={[b.w,b.h,b.d]}/></mesh>
-  <mesh position={[0,b.h+.13,0]} material={trim}><boxGeometry args={[b.w+.55,.26,b.d+.55]}/></mesh>
-  {style===0?<mesh position={[0,b.h+.55,0]} material={trim}><boxGeometry args={[b.w*.48,.62,b.d*.5]}/></mesh>:style===1?<mesh position={[0,b.h+.38,0]} material={roof}><cylinderGeometry args={[Math.min(b.w,b.d)*.31,Math.min(b.w,b.d)*.36,.58,12]}/></mesh>:style===2?<mesh position={[0,b.h+.48,0]} material={trim}><boxGeometry args={[b.w*.72,.5,b.d*.68]}/></mesh>:<mesh position={[0,b.h+.5,0]} material={roof}><torusGeometry args={[Math.min(b.w,b.d)*.24,.13,6,20]}/></mesh>}
-  <mesh position={[0,.48,b.d/2+.035]} material={trim}><boxGeometry args={[b.w*.82,.96,.08]}/></mesh>
- </group>;
 }
 function CivicPlaza(){
  return <group position={[0,-.03,0]}>
@@ -183,36 +169,7 @@ function CityNPC({index,origin,scale=1}:{index:number;origin:[number,number,numb
 function AmbientCrowd() {
  const people=useMemo(()=>Array.from({length:6},(_,i)=>{const a=i*2.399,r=17+(i%3)*6;return {p:[Math.cos(a)*r,0,Math.sin(a)*r] as [number,number,number],scale:.92+(i%3)*.05};}),[]);
  return <>{people.map((p,i)=><CityNPC key={i} index={i} origin={p.p} scale={p.scale}/>)}</>;
-}:{index:number;origin:[number,number,number];shirt:string;skin:string;hair:string;scale?:number}) {
- const root=useRef<THREE.Group>(null),ll=useRef<THREE.Group>(null),rr=useRef<THREE.Group>(null),la=useRef<THREE.Group>(null),ra=useRef<THREE.Group>(null);
- useFrame(({clock},dt)=>{if(!root.current)return;const t=clock.elapsedTime*.55+index*1.7,r=2.5+(index%4)*.55;root.current.position.x=THREE.MathUtils.damp(root.current.position.x,origin[0]+Math.sin(t*.45)*r,2,dt);root.current.position.z=THREE.MathUtils.damp(root.current.position.z,origin[2]+Math.cos(t*.45)*r,2,dt);root.current.rotation.y=Math.atan2(Math.cos(t*.45),-Math.sin(t*.45));const step=Math.sin(t*2.8)*.34;if(ll.current)ll.current.rotation.x=step;if(rr.current)rr.current.rotation.x=-step;if(la.current)la.current.rotation.x=-step*.65;if(ra.current)ra.current.rotation.x=step*.65;});
- const trouser=["#303642","#344a55","#51483f","#343447"][index%4],shoe="#171e25";
- return <group ref={root} position={origin} scale={scale}>
-  <mesh position={[0,.88,0]} castShadow><capsuleGeometry args={[.29,.72,5,10]}/><meshStandardMaterial color={shirt} roughness={.72}/></mesh>
-  <mesh position={[0,1.3,.012]}><boxGeometry args={[.48,.28,.3]}/><meshStandardMaterial color={shirt} roughness={.8}/></mesh>
-  <mesh position={[0,1.48,0]}><cylinderGeometry args={[.075,.085,.18,10]}/><meshStandardMaterial color={skin}/></mesh>
-  <mesh position={[0,1.72,0]} castShadow><sphereGeometry args={[.235,16,12]}/><meshStandardMaterial color={skin} roughness={.8}/></mesh>
-  <mesh position={[0,1.84,-.035]}><sphereGeometry args={[.24,14,10,0,Math.PI*2,0,Math.PI*.5]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>
-  <mesh position={[0,1.73,.213]}><boxGeometry args={[.16,.055,.025]}/><meshStandardMaterial color="#282321"/></mesh>
-  <mesh position={[0,1.02,.285]}><boxGeometry args={[.055,.56,.025]}/><meshStandardMaterial color={index%3===0?"#d7bd91":"#28323a"} roughness={.7}/></mesh>
-  <mesh position={[-.18,1.04,.23]}><boxGeometry args={[.19,.2,.035]}/><meshStandardMaterial color={shirt} roughness={.78}/></mesh>
-  <mesh position={[0,1.27,.18]} rotation={[0,0,Math.PI]}><coneGeometry args={[.13,.2,4]}/><meshStandardMaterial color={index%2?"#d5c4a8":"#273744"} roughness={.82}/></mesh>
-  {[-.245,.245].map(x=><mesh key={"ear"+x} position={[x,1.72,0]}><sphereGeometry args={[.065,8,7]}/><meshStandardMaterial color={skin} roughness={.86}/></mesh>)}
-  {[-.075,.075].map(x=><mesh key={"brow"+x} position={[x,1.795,.218]} rotation={[0,0,x<0?-.12:.12]}><boxGeometry args={[.065,.018,.018]}/><meshStandardMaterial color={hair} roughness={.9}/></mesh>)}
-  {[-.075,.075].map(x=><mesh key={x} position={[x,1.75,.218]}><sphereGeometry args={[.018,8,6]}/><meshStandardMaterial color="#17191b"/></mesh>)}
-  <mesh position={[0,1.68,.245]}><sphereGeometry args={[.025,8,6]}/><meshStandardMaterial color={skin}/></mesh>
-  <group ref={la} position={[-.31,1.15,0]}><mesh position={[0,-.25,0]} castShadow><capsuleGeometry args={[.09,.43,4,8]}/><meshStandardMaterial color={shirt}/></mesh><mesh position={[0,-.51,.01]}><sphereGeometry args={[.085,8,6]}/><meshStandardMaterial color={skin}/></mesh></group>
-  <group ref={ra} position={[.31,1.15,0]}><mesh position={[0,-.25,0]} castShadow><capsuleGeometry args={[.09,.43,4,8]}/><meshStandardMaterial color={shirt}/></mesh><mesh position={[0,-.51,.01]}><sphereGeometry args={[.085,8,6]}/><meshStandardMaterial color={skin}/></mesh></group>
-  <group ref={ll} position={[-.13,.52,0]}><mesh position={[0,-.24,0]} castShadow><capsuleGeometry args={[.115,.48,4,8]}/><meshStandardMaterial color={trouser}/></mesh><mesh position={[0,-.51,.12]}><boxGeometry args={[.2,.12,.34]}/><meshStandardMaterial color={shoe}/></mesh></group>
-  <group ref={rr} position={[.13,.52,0]}><mesh position={[0,-.24,0]} castShadow><capsuleGeometry args={[.115,.48,4,8]}/><meshStandardMaterial color={trouser}/></mesh><mesh position={[0,-.51,.12]}><boxGeometry args={[.2,.12,.34]}/><meshStandardMaterial color={shoe}/></mesh></group>
-  {index%5===0&&<mesh position={[.2,1.08,-.17]} rotation={[0,0,-.12]}><boxGeometry args={[.24,.38,.12]}/><meshStandardMaterial color="#7b5643" roughness={.9}/></mesh>}
- </group>;
 }
-function AmbientCrowd() {
- const people=useMemo(()=>{const shirts=["#c76f55","#497c91","#d0a34e","#7d6ca6","#4f886e","#c47d9c","#6d7783","#b7a78e"],skins=["#e7b995","#c9906e","#a96e4e","#71452f","#d9a27e"],hair=["#241c1a","#4c3328","#b98b55","#252a32"];return Array.from({length:10},(_,i)=>{const a=i*2.399,r=13+(i%5)*5;let x=Math.cos(a)*r,z=Math.sin(a)*r;if(i%4===0){x=Math.round(x/18)*18+(x>0?-5:5);z=Math.round(z/18)*18+(z>0?-5:5);}return {p:[x,0,z] as [number,number,number],shirt:shirts[i%shirts.length],skin:skins[i%skins.length],hair:hair[i%hair.length],scale:.86+(i%4)*.07};});},[]);
- return <>{people.slice(0,6).map((p,i)=><CityNPC key={i} index={i} origin={p.p} shirt={p.shirt} skin={p.skin} hair={p.hair} scale={p.scale}/>)}</>;
-}
-
 function StreetLamp({x,z}:{x:number;z:number}){return <group position={[x,0,z]}><mesh position={[0,2.45,0]}><cylinderGeometry args={[.07,.11,4.9,7]}/><meshStandardMaterial color="#26313b" metalness={.5}/></mesh><mesh position={[.42,4.85,0]} rotation={[0,0,-.3]}><boxGeometry args={[1,.08,.08]}/><meshStandardMaterial color="#26313b"/></mesh><mesh position={[.82,4.7,0]}><sphereGeometry args={[.17,10,10]}/><meshStandardMaterial color="#ffe0a2" emissive="#ffc56f" emissiveIntensity={2}/></mesh><pointLight position={[.82,4.6,0]} color="#ffd49a" intensity={.35} distance={7}/></group>;}
 function CityTree({x,z}:{x:number;z:number}){return <group position={[x,0,z]}>
  <mesh position={[0,1.45,0]} castShadow><cylinderGeometry args={[.18,.34,2.9,9]}/><meshStandardMaterial color="#60462f" roughness={1}/></mesh>
