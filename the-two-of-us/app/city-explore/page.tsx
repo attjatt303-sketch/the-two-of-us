@@ -189,7 +189,7 @@ function AmbientCrowd() {
 function CityVegetation(){
  const trunks=useRef<THREE.InstancedMesh>(null),crowns=useRef<THREE.InstancedMesh>(null),grass=useRef<THREE.InstancedMesh>(null),shrubs=useRef<THREE.InstancedMesh>(null),beds=useRef<THREE.InstancedMesh>(null);
  const trees=useMemo(()=>{const out:{x:number;z:number;scale:number}[]=[];for(let i=0;i<18;i++){const v=-96+i*11;out.push({x:v,z:-96,scale:.85+(i%4)*.1},{x:v,z:96,scale:.9+(i%3)*.12});const q=-84+i*10;out.push({x:-96,z:q,scale:.9+(i%4)*.08},{x:96,z:q,scale:.85+(i%3)*.1});}for(let i=0;i<10;i++){const a=i*Math.PI/5;out.push({x:-42+Math.cos(a)*13,z:-42+Math.sin(a)*13,scale:1.05},{x:-42+Math.cos(a)*13,z:48+Math.sin(a)*13,scale:.92});}return out;},[]);
- const grassPatches=useMemo(()=>Array.from({length:96},(_,i)=>({x:-88+(i%12)*16+(i%3)*1.3,z:-80+Math.floor(i/12)*22+(i%4)*1.1,scale:.7+(i%5)*.12})),[]);
+ const grassPatches=useMemo(()=>Array.from({length:96},(_,i)=>{const park=i<48?0:1,index=i%48,angle=index*2.399,radius=8.5+(index%5)*1.35,cx=-42,cz=park===0?-42:48;return {x:cx+Math.cos(angle)*radius,z:cz+Math.sin(angle)*radius,scale:.7+(index%5)*.12};}),[]);
  useEffect(()=>{
   if(!trunks.current||!crowns.current||!grass.current||!shrubs.current||!beds.current)return;
   const dummy=new THREE.Object3D();
