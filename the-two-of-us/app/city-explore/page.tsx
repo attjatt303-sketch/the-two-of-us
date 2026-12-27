@@ -187,24 +187,24 @@ function AmbientCrowd() {
  return <>{people.map((p,i)=><CityNPC key={i} index={i} origin={p.p} scale={p.scale}/>)}</>;
 }
 function CityVegetation(){
- const trunks=useRef<THREE.InstancedMesh>(null),crowns=useRef<THREE.InstancedMesh>(null),grass=useRef<THREE.InstancedMesh>(null),shrubs=useRef<THREE.InstancedMesh>(null);
+ const trunks=useRef<THREE.InstancedMesh>(null),crowns=useRef<THREE.InstancedMesh>(null),grass=useRef<THREE.InstancedMesh>(null),shrubs=useRef<THREE.InstancedMesh>(null),beds=useRef<THREE.InstancedMesh>(null);
  const trees=useMemo(()=>{const out:{x:number;z:number;scale:number}[]=[];for(let i=0;i<18;i++){const v=-96+i*11;out.push({x:v,z:-96,scale:.85+(i%4)*.1},{x:v,z:96,scale:.9+(i%3)*.12});const q=-84+i*10;out.push({x:-96,z:q,scale:.9+(i%4)*.08},{x:96,z:q,scale:.85+(i%3)*.1});}for(let i=0;i<10;i++){const a=i*Math.PI/5;out.push({x:-42+Math.cos(a)*13,z:-42+Math.sin(a)*13,scale:1.05},{x:-42+Math.cos(a)*13,z:48+Math.sin(a)*13,scale:.92});}return out;},[]);
  const grassPatches=useMemo(()=>Array.from({length:96},(_,i)=>({x:-88+(i%12)*16+(i%3)*1.3,z:-80+Math.floor(i/12)*22+(i%4)*1.1,scale:.7+(i%5)*.12})),[]);
  useEffect(()=>{
-  if(!trunks.current||!crowns.current||!grass.current||!shrubs.current)return;
+  if(!trunks.current||!crowns.current||!grass.current||!shrubs.current||!beds.current)return;
   const dummy=new THREE.Object3D();
   trees.forEach((tree,i)=>{
    dummy.position.set(tree.x,1.05*tree.scale,tree.z);dummy.scale.set(tree.scale,tree.scale,tree.scale);dummy.rotation.set(0,(i%7)*.3,0);dummy.updateMatrix();trunks.current!.setMatrixAt(i,dummy.matrix);
-   dummy.position.set(tree.x,2.75*tree.scale,tree.z);dummy.scale.set(tree.scale*1.2,tree.scale*1.42,tree.scale*1.2);dummy.updateMatrix();crowns.current!.setMatrixAt(i,dummy.matrix);
+   for(let cluster=0;cluster<3;cluster++){dummy.position.set(tree.x+(cluster-1)*.58*tree.scale,2.45*tree.scale+(cluster===1?.55:0),tree.z+(cluster===0?-.42:cluster===2?.42:0));dummy.scale.set(tree.scale*.82,tree.scale*(cluster===1?1.02:.86),tree.scale*.82);dummy.updateMatrix();crowns.current!.setMatrixAt(i*3+cluster,dummy.matrix);}dummy.position.set(tree.x,.08,tree.z);dummy.scale.set(tree.scale*1.55,.12,tree.scale*1.55);dummy.updateMatrix();beds.current!.setMatrixAt(i,dummy.matrix);
   });
-  grassPatches.forEach((patch,i)=>{dummy.position.set(patch.x,.2,patch.z);dummy.scale.set(patch.scale,patch.scale,patch.scale);dummy.rotation.set(0,i*.71,0);dummy.updateMatrix();grass.current!.setMatrixAt(i,dummy.matrix);dummy.position.set(patch.x+1.1,.35,patch.z+.7);dummy.scale.setScalar(patch.scale*.8);dummy.updateMatrix();shrubs.current!.setMatrixAt(i,dummy.matrix);});
-  trunks.current.instanceMatrix.needsUpdate=true;crowns.current.instanceMatrix.needsUpdate=true;grass.current.instanceMatrix.needsUpdate=true;shrubs.current.instanceMatrix.needsUpdate=true;
+  grassPatches.forEach((patch,i)=>{for(let blade=0;blade<5;blade++){const angle=blade*Math.PI*2/5;dummy.position.set(patch.x+Math.cos(angle)*.36,.2,patch.z+Math.sin(angle)*.36);dummy.scale.set(patch.scale*(.65+(blade%2)*.22),patch.scale*(.8+(blade%3)*.18),patch.scale*(.65+(blade%2)*.22));dummy.rotation.set(.08*Math.cos(angle),angle,.08*Math.sin(angle));dummy.updateMatrix();grass.current!.setMatrixAt(i*5+blade,dummy.matrix);}dummy.position.set(patch.x+1.1,.35,patch.z+.7);dummy.scale.setScalar(patch.scale*.8);dummy.updateMatrix();shrubs.current!.setMatrixAt(i,dummy.matrix);});
+  trunks.current.instanceMatrix.needsUpdate=true;crowns.current.instanceMatrix.needsUpdate=true;grass.current.instanceMatrix.needsUpdate=true;shrubs.current.instanceMatrix.needsUpdate=true;beds.current.instanceMatrix.needsUpdate=true;
  },[trees,grassPatches]);
  return <group>
   <instancedMesh ref={trunks} args={[new THREE.CylinderGeometry(.17,.28,2.1,8),new THREE.MeshStandardMaterial({color:"#70513a",roughness:1}),trees.length]} castShadow/>
-  <instancedMesh ref={crowns} args={[new THREE.SphereGeometry(1,10,8),new THREE.MeshStandardMaterial({color:"#477b4b",roughness:1}),trees.length]} castShadow/>
-  <instancedMesh ref={grass} args={[new THREE.ConeGeometry(.12,.7,5),new THREE.MeshStandardMaterial({color:"#68934f",roughness:1}),grassPatches.length]} castShadow/>
-  <instancedMesh ref={shrubs} args={[new THREE.DodecahedronGeometry(.65,0),new THREE.MeshStandardMaterial({color:"#527c48",roughness:1}),grassPatches.length]} castShadow/>
+  <instancedMesh ref={crowns} args={[new THREE.SphereGeometry(1,10,8),new THREE.MeshStandardMaterial({color:"#477b4b",roughness:1}),trees.length*3]} castShadow/>
+  <instancedMesh ref={grass} args={[new THREE.ConeGeometry(.12,.7,5),new THREE.MeshStandardMaterial({color:"#68934f",roughness:1}),grassPatches.length*5]} castShadow/>
+  <instancedMesh ref={shrubs} args={[new THREE.DodecahedronGeometry(.65,0),new THREE.MeshStandardMaterial({color:"#527c48",roughness:1}),grassPatches.length]} castShadow/><instancedMesh ref={beds} args={[new THREE.CylinderGeometry(1,1,.16,12),new THREE.MeshStandardMaterial({color:"#75614a",roughness:1}),trees.length]}/>
  </group>;
 }
 function StreetGrid(){
