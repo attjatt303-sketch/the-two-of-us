@@ -55,14 +55,55 @@ function Avatar({body,moving,running=false}:{body:"man"|"woman";moving:boolean;r
 }
 
 function CityBuilding({b,i}:{b:{x:number;z:number;w:number;h:number;d:number;color:string};i:number}) {
- const floors=Math.max(2,Math.floor(b.h/3));
- const cols=Math.max(2,Math.floor(b.w/2));
+ const floors=Math.max(2,Math.floor(b.h/3)),cols=Math.max(2,Math.floor(b.w/2));
+ const accent=["#dca45f","#cb7180","#5b9b91","#8c83b8"][i%4];
  return <group position={[b.x,0,b.z]}>
-  <mesh position={[0,b.h/2,0]} castShadow receiveShadow><boxGeometry args={[b.w,b.h,b.d]}/><meshStandardMaterial color={b.color} roughness={.78}/></mesh>
-  <mesh position={[0,b.h+.16,0]}><boxGeometry args={[b.w+.35,.32,b.d+.35]}/><meshStandardMaterial color={["#202e3b","#4a4144","#344b48"][i%3]}/></mesh>
-  {Array.from({length:floors*cols},(_,n)=>{const row=Math.floor(n/cols),col=n%cols,x=-b.w/2+.9+col*(b.w-1.8)/Math.max(1,cols-1),y=1.65+row*2.8,lit=(n+i)%6===0;return <group key={n}><mesh position={[x,y,b.d/2+.025]}><boxGeometry args={[.72,1.25,.05]}/><meshStandardMaterial color="#14232e"/></mesh><mesh position={[x,y,b.d/2+.06]}><boxGeometry args={[.57,1.08,.035]}/><meshStandardMaterial color={lit?"#f1c77f":"#78a9ba"} emissive={lit?"#e9ad60":"#315d70"} emissiveIntensity={lit?.32:.12}/></mesh></group>;})}
-  {i%4===0&&<mesh position={[0,b.h+.55,0]}><boxGeometry args={[b.w*.32,.7,b.d*.35]}/><meshStandardMaterial color="#1e2932"/></mesh>}
-  {i%5===0&&<mesh position={[0,1.1,b.d/2+.08]}><boxGeometry args={[b.w*.72,.42,.18]}/><meshStandardMaterial color={["#dca45f","#cb7180","#5b9b91"][i%3]} emissive={["#dca45f","#cb7180","#5b9b91"][i%3]} emissiveIntensity={.25}/></mesh>}
+  <mesh position={[0,b.h/2,0]} castShadow receiveShadow><boxGeometry args={[b.w,b.h,b.d]}/><meshStandardMaterial color={b.color} roughness={.72} metalness={.08}/></mesh>
+  <mesh position={[0,b.h+.16,0]} castShadow><boxGeometry args={[b.w+.5,.32,b.d+.5]}/><meshStandardMaterial color={["#202e3b","#4a4144","#344b48","#3c4657"][i%4]} roughness={.8}/></mesh>
+  {Array.from({length:floors*cols},(_,n)=>{const row=Math.floor(n/cols),col=n%cols,x=-b.w/2+.9+col*(b.w-1.8)/Math.max(1,cols-1),y=1.65+row*2.8,lit=(n+i)%6===0;return <group key={n}>
+   <mesh position={[x,y,b.d/2+.035]}><boxGeometry args={[.82,1.38,.08]}/><meshStandardMaterial color="#14232e" roughness={.35}/></mesh>
+   <mesh position={[x,y,b.d/2+.085]}><boxGeometry args={[.62,1.12,.035]}/><meshStandardMaterial color={lit?"#f1c77f":"#78a9ba"} emissive={lit?"#e9ad60":"#315d70"} emissiveIntensity={lit?.28:.1}/></mesh>
+   {row>0&&<mesh position={[x,y-.76,b.d/2+.13]}><boxGeometry args={[.92,.08,.28]}/><meshStandardMaterial color="#59636b" metalness={.25}/></mesh>}
+  </group>;})}
+  {Array.from({length:Math.max(2,Math.floor(b.d/3))},(_,n)=>{const z=-b.d/2+.9+n*(b.d-1.8)/Math.max(1,Math.floor(b.d/3)-1);return <mesh key={"side"+n} position={[b.w/2+.035,2.1,z]}><boxGeometry args={[.06,1.25,.72]}/><meshStandardMaterial color="#83a9b5" emissive="#315d70" emissiveIntensity={.12}/></mesh>;})}
+  {i%3===0?<group position={[0,b.h+.55,0]}><mesh><boxGeometry args={[b.w*.42,.8,b.d*.42]}/><meshStandardMaterial color="#1e2932"/></mesh><mesh position={[0,.48,0]}><cylinderGeometry args={[.38,.38,.85,12]}/><meshStandardMaterial color="#71818a" metalness={.35}/></mesh></group>:i%3===1?<mesh position={[0,b.h+.45,0]}><coneGeometry args={[Math.max(b.w,b.d)*.48,1.1,4]}/><meshStandardMaterial color="#303d49"/></mesh>:<mesh position={[0,b.h+.35,0]}><boxGeometry args={[b.w*.7,.45,b.d*.7]}/><meshStandardMaterial color="#263b42"/></mesh>}
+  {i%4===0&&<group position={[0,1.2,b.d/2+.14]}><mesh><boxGeometry args={[b.w*.78,.52,.18]}/><meshStandardMaterial color={accent} emissive={accent} emissiveIntensity={.22}/></mesh><Text position={[0,.02,.11]} fontSize={.24} color="#fff6e9" anchorX="center">OPEN</Text></group>}
+ </group>;
+}
+function CivicPlaza(){
+ return <group position={[0,-.03,0]}>
+  <mesh rotation={[-Math.PI/2,0,0]}><circleGeometry args={[14,64]}/><meshStandardMaterial color="#b6aa94" roughness={.92}/></mesh>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,.025,0]}><ringGeometry args={[10.5,11.2,64]}/><meshStandardMaterial color="#6c817d" roughness={.9}/></mesh>
+  <mesh position={[0,.32,0]}><cylinderGeometry args={[3.1,3.6,.55,32]}/><meshStandardMaterial color="#637d80" roughness={.35} metalness={.25}/></mesh>
+  <mesh position={[0,.62,0]}><cylinderGeometry args={[2.45,2.7,.12,32]}/><meshStandardMaterial color="#9ac4c4" transparent opacity={.82} roughness={.18}/></mesh>
+  <mesh position={[0,1.12,0]}><cylinderGeometry args={[.2,.32,.9,12]}/><meshStandardMaterial color="#d9c49b" metalness={.4}/></mesh>
+  <mesh position={[0,1.62,0]}><sphereGeometry args={[.32,16,12]}/><meshStandardMaterial color="#b7e8e4" emissive="#5aa9ad" emissiveIntensity={.65}/></mesh>
+  {Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return <group key={i} position={[Math.cos(a)*8.3,0,Math.sin(a)*8.3]} rotation={[0,-a,0]}>
+   <mesh position={[0,.38,0]}><boxGeometry args={[2.2,.14,.55]}/><meshStandardMaterial color="#514b45"/></mesh>
+   <mesh position={[0,.68,-.2]}><boxGeometry args={[2.2,.55,.12]}/><meshStandardMaterial color="#66594d"/></mesh>
+  </group>;})}
+  {Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return <group key={"planter"+i} position={[Math.cos(a)*12.2,0,Math.sin(a)*12.2]}><mesh position={[0,.22,0]}><cylinderGeometry args={[.7,.82,.44,8]}/><meshStandardMaterial color="#6d6256"/></mesh><mesh position={[0,1.15,0]}><icosahedronGeometry args={[.9,1]}/><meshStandardMaterial color="#47785a" roughness={1}/></mesh></group>;})}
+ </group>;
+}
+function CityDistrict({p}:{p:(typeof places)[number]}){
+ const type=places.findIndex(x=>x.id===p.id)%5;
+ return <group position={[p.x,0,p.z]}>
+  <mesh position={[0,.12,0]}><boxGeometry args={[15,.24,13]}/><meshStandardMaterial color="#4c5a5c" roughness={.9}/></mesh>
+  <mesh position={[0,2.5,0]}><boxGeometry args={[10,5,8]}/><meshStandardMaterial color={["#c8b39a","#8b9c9a","#b1a2a0","#a4a6b4","#c5a36e"][type]} roughness={.8}/></mesh>
+  {type===0?<><mesh position={[0,5.4,0]}><coneGeometry args={[6,2,4]}/><meshStandardMaterial color="#755b52"/></mesh><mesh position={[0,1.5,4.08]}><boxGeometry args={[3,2.8,.12]}/><meshStandardMaterial color="#263744"/></mesh></>:type===1?<><mesh position={[0,5.8,0]}><boxGeometry args={[7,.9,6]}/><meshStandardMaterial color="#2c333d"/></mesh><mesh position={[0,3.2,4.08]}><boxGeometry args={[6,.55,.16]}/><meshStandardMaterial color={p.c} emissive={p.c} emissiveIntensity={.6}/></mesh></>:type===2?<><mesh position={[0,5.2,0]}><cylinderGeometry args={[3.7,4.6,1.3,12]}/><meshStandardMaterial color="#334b61"/></mesh><mesh position={[0,3,4.08]}><boxGeometry args={[5,2,.14]}/><meshStandardMaterial color="#1b2837"/></mesh></>:type===3?<><mesh position={[0,5.4,0]}><boxGeometry args={[7,1,6]}/><meshStandardMaterial color="#314d48"/></mesh><mesh position={[0,2,4.1]}><boxGeometry args={[6,2,.16]}/><meshStandardMaterial color="#b6d4bd" emissive="#426d56" emissiveIntensity={.2}/></mesh></>:<><mesh position={[0,5.3,0]}><torusGeometry args={[3.3,.3,10,32]}/><meshStandardMaterial color={p.c} emissive={p.c} emissiveIntensity={1.1}/></mesh><mesh position={[0,2.1,4.1]}><boxGeometry args={[6,2.8,.16]}/><meshStandardMaterial color="#202c3b"/></mesh></>}
+  <mesh position={[0,1.8,4.18]}><boxGeometry args={[1.35,2.9,.08]}/><meshStandardMaterial color="#182b35"/></mesh>
+  <Text position={[0,7.5,0]} fontSize={1.35} color="#fff8ee" outlineWidth={.055} outlineColor="#111923" anchorX="center">{p.name}</Text>
+  <mesh position={[0,.2,7.3]}><boxGeometry args={[3.8,.38,.8]}/><meshStandardMaterial color={p.c} emissive={p.c} emissiveIntensity={.3}/></mesh>
+ </group>;
+}
+function CityTraffic({index}:{index:number}){
+ const ref=useRef<THREE.Group>(null),direction=index%2===0?1:-1,lane=index%2===0?-2.1:2.1,z=(Math.floor(index/2)-2)*18+lane;
+ useFrame(({clock})=>{if(ref.current){const t=(clock.elapsedTime*.12+index*.137)%1;ref.current.position.set(-112+t*224,0,z);ref.current.rotation.y=direction>0?Math.PI/2:-Math.PI/2;}});
+ return <group ref={ref}>
+  <mesh position={[0,.62,0]} castShadow><boxGeometry args={[2.4,.82,1.15]}/><meshStandardMaterial color={["#bd755e","#668a9a","#d2b16e","#687d6c"][index%4]} metalness={.25} roughness={.38}/></mesh>
+  <mesh position={[0,1.12,0]}><boxGeometry args={[1.12,.48,1.02]}/><meshStandardMaterial color="#243a48" metalness={.45} roughness={.18}/></mesh>
+  {[-.72,.72].map(x=><mesh key={x} position={[x,.25,.59]}><boxGeometry args={[.38,.3,.08]}/><meshStandardMaterial color="#ffe0a5" emissive="#ffc86c" emissiveIntensity={1.5}/></mesh>)}
+  {[-.78,.78].map(x=>[-.48,.48].map(z0=><mesh key={x+":"+z0} position={[x,.27,z0]} rotation={[0,0,Math.PI/2]}><cylinderGeometry args={[.23,.23,.13,12]}/><meshStandardMaterial color="#17212b"/></mesh>))}
  </group>;
 }
 function CityNPC({index,origin,shirt,skin,hair,scale=1}:{index:number;origin:[number,number,number];shirt:string;skin:string;hair:string;scale?:number}) {
@@ -94,8 +135,8 @@ function CityWorld({room,userId,slot,body,onNear,onEnter}:{room:string|null;user
  {Array.from({length:13},(_,i)=><group key={"x"+i}><mesh position={[-108+i*18,-.22,0]}><boxGeometry args={[8,.1,230]}/><meshStandardMaterial color="#202a32"/></mesh>{Array.from({length:22},(_,j)=><mesh key={j} position={[-108+i*18,-.14,-105+j*10]}><boxGeometry args={[.12,.02,4]}/><meshBasicMaterial color="#d8c99e" transparent opacity={.45}/></mesh>)}</group>)}
  {Array.from({length:13},(_,i)=><mesh key={"z"+i} position={[0,-.22,-108+i*18]}><boxGeometry args={[230,.1,8]}/><meshStandardMaterial color="#202a32"/></mesh>)}
  {blocks.map((b,i)=><CityBuilding key={i} b={b} i={i}/>)}
- {cityAssets.map((asset,i)=><Suspense key={i} fallback={null}><CityAsset {...asset}/></Suspense>)}
- {Array.from({length:12},(_,i)=><StreetLamp key={"lamp"+i} x={-90+i*16.3} z={i%2?9:-9}/>)}{Array.from({length:18},(_,i)=><CityTree key={"tree"+i} x={-92+(i%6)*36} z={i<6?-92:i<12?0:92}/>)}{places.map(p=><group key={p.id} position={[p.x,0,p.z]}><mesh position={[0,1.8,0]}><boxGeometry args={[11,3.6,9]}/><meshStandardMaterial color="#243746" roughness={.75}/></mesh><mesh position={[0,4,0]}><boxGeometry args={[8,1,7]}/><meshStandardMaterial color={p.c} emissive={p.c} emissiveIntensity={.25}/></mesh><mesh position={[0,6.5,0]}><torusGeometry args={[2,.18,10,28]}/><meshStandardMaterial color={p.c} emissive={p.c} emissiveIntensity={1.4}/></mesh><Text position={[0,8.5,0]} fontSize={1.8} color="white" outlineWidth={.07} outlineColor="#111923">{p.name}</Text></group>)}
+ {Array.from({length:10},(_,i)=><CityTraffic key={"traffic"+i} index={i}/>)}
+ {Array.from({length:12},(_,i)=><StreetLamp key={"lamp"+i} x={-90+i*16.3} z={i%2?9:-9}/>)}{Array.from({length:18},(_,i)=><CityTree key={"tree"+i} x={-92+(i%6)*36} z={i<6?-92:i<12?0:92}/>)}{places.map(p=><CityDistrict key={p.id} p={p}/>)}
  <AmbientCrowd/><group ref={avatar}><Avatar body={body} moving={moving} running={running}/><mesh position={[0,.04,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.72,.94,40]}/><meshBasicMaterial color="#62e6f1" toneMapped={false}/></mesh><Text position={[0,3.35,0]} fontSize={.34} color="#c8fbff" outlineWidth={.04} outlineColor="#08212a">YOU</Text></group>{remotePlayer&&<group ref={remote}><Avatar body={remotePlayer.character} moving={remotePlayer.moving}/><mesh position={[0,.04,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.72,.94,40]}/><meshBasicMaterial color="#f3c56e"/></mesh><Text position={[0,3.35,0]} fontSize={.32} color="#ffe2a2" outlineWidth={.04} outlineColor="#2a1d0b">PARTNER</Text></group>}<ContactShadows position={[0,-.48,0]} scale={180} blur={3} opacity={.28}/>
  </>;
 }
