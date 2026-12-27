@@ -261,7 +261,7 @@ function StreetWayfinding(){
   if(dx<0&&dz>0)return "↙";
   return "↖";
  };
- const boards=places.slice(0,3).map((p,i)=>({y:3.55-i*.77,text:p.name.toUpperCase()+"  "+arrowFor(p),x:(i-1)*.15,c:p.c}));
+ const boards=["love","knowledge","velvet"].map((id,i)=>{const p=places.find(item=>item.id===id)!;return {y:3.55-i*.77,text:p.name.toUpperCase()+"  "+arrowFor(p),x:(i-1)*.15,c:p.c};});
  return <group position={[0,0,8]}>
   <mesh position={[0,1.85,0]}><cylinderGeometry args={[.11,.16,3.7,10]}/><meshStandardMaterial color="#35434a" metalness={.55} roughness={.42}/></mesh>
   {boards.map((b,i)=><group key={b.text} position={[b.x,b.y,.12]}>
