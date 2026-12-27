@@ -27,6 +27,19 @@ export function useWorldPerformance(): WorldPerformanceState {
     qualityRef.current = quality;
   }, [quality]);
 
+  // Start conservatively, then unlock high quality on capable desktop hardware.
+  // This avoids a heavy first frame on office laptops and mobile browsers.
+  useEffect(() => {
+    const nav = navigator as Navigator & { deviceMemory?: number };
+    const cores = nav.hardwareConcurrency || 4;
+    const memory = nav.deviceMemory || 4;
+    const initial: GraphicsQuality =
+      cores <= 4 || memory <= 4 ? "low" :
+      cores >= 8 && memory >= 8 ? "high" : "balanced";
+    qualityRef.current = initial;
+    setQualityState(initial);
+  }, []);
+
   useEffect(() => {
     if (!automatic) return;
     let frame = 0;
