@@ -285,7 +285,7 @@ function DestinationSignage({p}:{p:(typeof places)[number]}){
   {[-3.85,3.85].map(x=><mesh key={x} position={[x,1.55,0]}><cylinderGeometry args={[.1,.14,3.1,8]}/><meshStandardMaterial color="#53636a" metalness={.55}/></mesh>)}
  </group>;
 }
-function CityBoulevards(){function CityBoulevards(){
+function CityBoulevards(){
  return <group>
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.405,0]}><planeGeometry args={[13,224]}/><meshStandardMaterial color="#252e35" roughness={.96}/></mesh>
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.404,0]}><planeGeometry args={[224,13]}/><meshStandardMaterial color="#252e35" roughness={.96}/></mesh>
