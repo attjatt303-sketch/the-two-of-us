@@ -10,7 +10,6 @@ import { useSearchParams } from "next/navigation";
 import { createClient } from "../../utils/supabase/client";
 import { useRoomMultiplayer } from "../../hooks/useRoomMultiplayer";
 import { useWorldPerformance } from "../../hooks/useWorldPerformance";
-import { getSurfaceMaps } from "../../lib/world/surface-materials";
 
 const places=[
  {id:"love",name:"Love Island",x:-42,z:-42,c:"#ef9bb8",href:"/district?district=romance"},
@@ -100,28 +99,28 @@ function getCityFacadeTexture() {
 }
 function CityBuilding({b,i}:{b:{x:number;z:number;w:number;h:number;d:number;color:string;name?:string};i:number}) {
  const palettes=["#d2c2aa","#879da4","#aa918b","#9398ad","#b99e79","#718d88"],accents=["#dca45f","#cb7180","#5b9b91","#8c83b8","#78a9bd","#c28e61"];
- const texture=getCityFacadeTexture(),accent=accents[i%accents.length],style=i%6;
+ const texture=getCityFacadeTexture(),accent=accents[i%accents.length],style=i%6,floors=Math.max(2,Math.floor(b.h/3.4)),finCount=Math.max(2,Math.floor(b.w/2.2));
+ const windowRef=useRef<THREE.InstancedMesh>(null),finRef=useRef<THREE.InstancedMesh>(null);
  const material=useMemo(()=>new THREE.MeshStandardMaterial({color:palettes[i%palettes.length],map:texture,roughness:.76,metalness:.08}),[i,texture]);
  const trim=useMemo(()=>new THREE.MeshStandardMaterial({color:i%2?"#394953":"#5c625f",roughness:.68,metalness:.18}),[i]);
  const glass=useMemo(()=>new THREE.MeshPhysicalMaterial({color:style%2?"#8aaeb9":"#547888",roughness:.22,metalness:.22,clearcoat:.65}),[style]);
  const roof=useMemo(()=>new THREE.MeshStandardMaterial({color:accent,roughness:.62,metalness:.18}),[accent]);
- const floors=Math.max(2,Math.floor(b.h/3.4));
+ useEffect(()=>{
+  if(windowRef.current){const dummy=new THREE.Object3D();for(let floor=0;floor<floors;floor++){dummy.position.set(0,1.25+floor*3.1,b.d/2+.055);dummy.updateMatrix();windowRef.current.setMatrixAt(floor,dummy.matrix);}windowRef.current.instanceMatrix.needsUpdate=true;}
+  if(finRef.current){const dummy=new THREE.Object3D();for(let j=0;j<finCount;j++){dummy.position.set(-b.w/2+.5+j*(b.w-1)/Math.max(1,finCount-1),b.h/2,b.d/2+.08);dummy.updateMatrix();finRef.current.setMatrixAt(j,dummy.matrix);}finRef.current.instanceMatrix.needsUpdate=true;}
+ },[b.d,b.h,b.w,floors,finCount]);
  return <group position={[b.x,0,b.z]}>
   <mesh position={[0,b.h/2,0]} material={material} castShadow receiveShadow><boxGeometry args={[b.w,b.h,b.d]}/></mesh>
   <mesh position={[0,.35,0]} material={trim} castShadow><boxGeometry args={[b.w+.5,.7,b.d+.5]}/></mesh>
   <mesh position={[0,b.h+.13,0]} material={trim}><boxGeometry args={[b.w+.42,.26,b.d+.42]}/></mesh>
   {style===0&&<><mesh position={[0,b.h+.85,0]} material={glass}><boxGeometry args={[b.w*.62,1.4,b.d*.62]}/></mesh><mesh position={[0,b.h+1.6,0]} material={roof}><cylinderGeometry args={[.35,.35,.18,16]}/></mesh></>}
-  {style===1&&<><mesh position={[0,b.h+.6,0]} material={roof}><coneGeometry args={[Math.min(b.w,b.d)*.48,1.2,4]}/></mesh><mesh position={[0,b.h+.22,0]} material={trim}><boxGeometry args={[b.w*.82,.2,b.d*.82]}/></mesh></>}
-  {style===2&&<><mesh position={[0,b.h+.7,0]} material={trim}><boxGeometry args={[b.w*.45,1.1,b.d*.45]}/></mesh><mesh position={[0,b.h+.3,0]} material={roof}><boxGeometry args={[b.w*.9,.18,b.d*.9]}/></mesh></>}
-  {style===3&&<><mesh position={[0,b.h+.4,0]} material={glass}><cylinderGeometry args={[Math.min(b.w,b.d)*.28,Math.min(b.w,b.d)*.3,.8,16]}/></mesh><mesh position={[0,b.h+.9,0]} material={roof}><cylinderGeometry args={[.16,.16,.9,10]}/></mesh></>}
-  {style===4&&<><mesh position={[0,b.h+.55,0]} material={trim}><boxGeometry args={[b.w*.72,.85,b.d*.72]}/></mesh><mesh position={[0,b.h+1.02,0]} material={roof}><boxGeometry args={[b.w*.42,.12,b.d*.42]}/></mesh></>}
-  {style===5&&<><mesh position={[0,b.h+.48,0]} material={roof}><torusGeometry args={[Math.min(b.w,b.d)*.3,.18,8,28]}/></mesh><mesh position={[0,b.h+.22,0]} material={trim}><boxGeometry args={[b.w*.88,.18,b.d*.88]}/></mesh></>}
-  {Array.from({length:floors},(_,floor)=><group key={floor} position={[0,1.25+floor*3.1,b.d/2+.055]}>
-   <mesh material={glass}><boxGeometry args={[b.w*.68,1.65,.07]}/></mesh>
-   <mesh position={[0,-.94,.04]} material={trim}><boxGeometry args={[b.w*.78,.12,.22]}/></mesh>
-   {style===1&&<mesh position={[0,-.28,.14]} material={roof}><boxGeometry args={[b.w*.78,.12,.34]}/></mesh>}
-  </group>)}
-  {Array.from({length:Math.max(2,Math.floor(b.w/2.2))},(_,j)=><mesh key={"fin"+j} position={[-b.w/2+.5+j*(b.w-1)/Math.max(1,Math.floor(b.w/2.2)-1),b.h/2,b.d/2+.08]} material={trim}><boxGeometry args={[.12,b.h,.16]}/></mesh>)}
+  {style===1&&<mesh position={[0,b.h+.6,0]} material={roof}><coneGeometry args={[Math.min(b.w,b.d)*.48,1.2,4]}/></mesh>}
+  {style===2&&<mesh position={[0,b.h+.7,0]} material={trim}><boxGeometry args={[b.w*.45,1.1,b.d*.45]}/></mesh>}
+  {style===3&&<mesh position={[0,b.h+.4,0]} material={glass}><cylinderGeometry args={[Math.min(b.w,b.d)*.28,Math.min(b.w,b.d)*.3,.8,16]}/></mesh>}
+  {style===4&&<mesh position={[0,b.h+.55,0]} material={trim}><boxGeometry args={[b.w*.72,.85,b.d*.72]}/></mesh>}
+  {style===5&&<mesh position={[0,b.h+.48,0]} material={roof}><torusGeometry args={[Math.min(b.w,b.d)*.3,.18,8,28]}/></mesh>}
+  <instancedMesh ref={windowRef} args={[new THREE.BoxGeometry(b.w*.68,1.65,.07),glass,floors]}/>
+  <instancedMesh ref={finRef} args={[new THREE.BoxGeometry(.12,b.h,.16),trim,finCount]}/>
   <mesh position={[0,1.35,b.d/2+.16]} material={trim}><boxGeometry args={[Math.min(3.2,b.w*.56),2.2,.18]}/></mesh>
   <mesh position={[0,1.4,b.d/2+.27]} material={glass}><boxGeometry args={[Math.min(2.7,b.w*.46),1.55,.045]}/></mesh>
   {b.name&&<group position={[0,b.h+1.15,b.d/2+.12]}>
@@ -274,7 +273,7 @@ function DistrictBeacon({p,active}:{p:(typeof places)[number];active:boolean}){
  </group>;
 }
 function CityWorld({room,userId,slot,body,onNear,onEnter,onTelemetry,navigationTarget}:{room:string|null;userId:string|null;slot:number|null;body:"man"|"woman";onNear:(p:string|null)=>void;onEnter:(id:string)=>void;onTelemetry:(position:[number,number,number],yaw:number)=>void;navigationTarget:string|null}){
- const onEnterRef=useRef(onEnter);onEnterRef.current=onEnter;const groundMaps=useMemo(()=>getSurfaceMaps("concrete"),[]);const keys=useRef<Record<string,boolean>>({}),pos=useRef(new THREE.Vector3(slot===1?-2:slot===2?2:0,0,0)),yaw=useRef(0),avatar=useRef<THREE.Group>(null),remote=useRef<THREE.Group>(null),movingRef=useRef(false),runningRef=useRef(false);const [moving,setMoving]=useState(false),[running,setRunning]=useState(false);const nearRef=useRef<string|null>(null);const {camera,gl}=useThree();const cameraYaw=useRef(0),cameraPitch=useRef(.16);const telemetryAt=useRef(0);const {remotePlayer,connected,sendPosition}=useRoomMultiplayer(room,userId,slot);
+ const onEnterRef=useRef(onEnter);onEnterRef.current=onEnter;const keys=useRef<Record<string,boolean>>({}),pos=useRef(new THREE.Vector3(slot===1?-2:slot===2?2:0,0,0)),yaw=useRef(0),avatar=useRef<THREE.Group>(null),remote=useRef<THREE.Group>(null),movingRef=useRef(false),runningRef=useRef(false);const [moving,setMoving]=useState(false),[running,setRunning]=useState(false);const nearRef=useRef<string|null>(null);const {camera,gl}=useThree();const cameraYaw=useRef(0),cameraPitch=useRef(.16);const telemetryAt=useRef(0);const {remotePlayer,connected,sendPosition}=useRoomMultiplayer(room,userId,slot);
  const blocks=useMemo(()=>{const a:{x:number;z:number;w:number;h:number;d:number;color:string;name?:string}[]=[];for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++){const px=x*18+9,pz=z*18+9;if(Math.abs(px)<9||Math.abs(pz)<9)continue;if(Math.abs(x*3+z*5)%5===0)continue;if(places.some(p=>Math.hypot(px-p.x,pz-p.z)<14))continue;const seed=Math.abs((x*19+z*31)*7),h=9+(seed%5)*4,w=7+(Math.abs(x+z*2)%3)*2,d=7+(Math.abs(x-z*3)%3)*2;const names=["NORTH GATE","RIVER HOUSE","THE ATRIUM","PARKSIDE","CIVIC HOTEL","WEST COURT","EAST EXCHANGE","GARDEN LOFTS"];a.push({x:px,z:pz,w,h,d,color:["#263a4b","#35404b","#3d3b49","#304746"][Math.abs(x*7+z*3)%4],name:(Math.abs(x*11+z*17)%4===0?names[(Math.abs(x*3+z*5))%names.length]:undefined)});}return a;},[]);
  const buildingBounds=useMemo(()=>[...blocks.map(b=>new THREE.Box3(new THREE.Vector3(b.x-b.w/2,0,b.z-b.d/2),new THREE.Vector3(b.x+b.w/2,b.h,b.z+b.d/2))),...destinationPlaces.map(p=>new THREE.Box3(new THREE.Vector3(p.x-5.2,0,p.z-4.35),new THREE.Vector3(p.x+5.2,11,p.z+4.35)))],[blocks]);
  const trafficPositions=useRef<[number,number][]>(Array.from({length:4},()=>[999,999]));
