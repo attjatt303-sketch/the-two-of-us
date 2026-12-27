@@ -15,7 +15,7 @@ type WorldPerformanceState = {
 };
 
 export function useWorldPerformance(): WorldPerformanceState {
-  const [quality, setQualityState] = useState<GraphicsQuality>("balanced");
+  const [quality, setQualityState] = useState<GraphicsQuality>("low");
   const [automatic, setAutomatic] = useState(true);
   const [fps, setFps] = useState(0);
   const frameCount = useRef(0);
@@ -27,18 +27,8 @@ export function useWorldPerformance(): WorldPerformanceState {
     qualityRef.current = quality;
   }, [quality]);
 
-  // Start conservatively, then unlock high quality on capable desktop hardware.
-  // This avoids a heavy first frame on office laptops and mobile browsers.
-  useEffect(() => {
-    const nav = navigator as Navigator & { deviceMemory?: number };
-    const cores = nav.hardwareConcurrency || 4;
-    const memory = nav.deviceMemory || 4;
-    const initial: GraphicsQuality =
-      cores <= 4 || memory <= 4 ? "low" :
-      cores >= 8 && memory >= 8 ? "high" : "balanced";
-    qualityRef.current = initial;
-    setQualityState(initial);
-  }, []);
+  // Start in the low-cost profile. Automatic mode can raise quality only after
+  // sustained headroom is measured, avoiding a slideshow on integrated GPUs.
 
   useEffect(() => {
     if (!automatic) return;
