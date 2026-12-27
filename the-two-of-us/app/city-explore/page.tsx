@@ -12,27 +12,27 @@ import { useRoomMultiplayer } from "../../hooks/useRoomMultiplayer";
 import { useWorldPerformance } from "../../hooks/useWorldPerformance";
 
 const places=[
- {id:"love",name:"Love Island",x:-42,z:-42,c:"#ef9bb8",href:"/district?district=romance"},
- {id:"bollywood",name:"Bollywood Boulevard",x:0,z:-58,c:"#e8b35d",href:"/district?district=bollywood"},
- {id:"heroes",name:"Hero Academy",x:48,z:-42,c:"#78bfff",href:"/district?district=marvel"},
- {id:"knowledge",name:"Knowledge Quarter",x:58,z:0,c:"#83d5ac",href:"/district?district=knowledge"},
- {id:"cinema",name:"Cinema City",x:48,z:46,c:"#bba0fa",href:"/district?district=movies"},
- {id:"velvet",name:"Velvet Lounge",x:0,z:60,c:"#e88fbe",href:"/district?district=spicy"},
- {id:"home",name:"Our Dream Home",x:-42,z:48,c:"#d7bb8c",href:"/dream-home"},
- {id:"mystery",name:"Mystery District",x:-60,z:0,c:"#d2bd91",href:"/district?district=mystery"},
- {id:"arcade",name:"Arcade Central",x:-48,z:42,c:"#77d0df",href:"/district?district=competitive"},
- {id:"couplequiz",name:"Couple Lab",x:-58,z:-38,c:"#eeadc3",href:"/couples-quiz"}
+ {id:"love",name:"Love Island",x:-88,z:0,c:"#ef9bb8",href:"/district?district=romance"},
+ {id:"bollywood",name:"Bollywood Boulevard",x:-71,z:-52,c:"#e8b35d",href:"/district?district=bollywood"},
+ {id:"heroes",name:"Hero Academy",x:-27,z:-84,c:"#78bfff",href:"/district?district=marvel"},
+ {id:"knowledge",name:"Knowledge Quarter",x:27,z:-84,c:"#83d5ac",href:"/district?district=knowledge"},
+ {id:"cinema",name:"Cinema City",x:71,z:-52,c:"#bba0fa",href:"/district?district=movies"},
+ {id:"velvet",name:"Velvet Lounge",x:88,z:0,c:"#e88fbe",href:"/district?district=spicy"},
+ {id:"home",name:"Our Dream Home",x:71,z:52,c:"#d7bb8c",href:"/dream-home"},
+ {id:"mystery",name:"Mystery District",x:27,z:84,c:"#d2bd91",href:"/district?district=mystery"},
+ {id:"arcade",name:"Arcade Central",x:-27,z:84,c:"#77d0df",href:"/district?district=competitive"},
+ {id:"couplequiz",name:"Couple Lab",x:-71,z:52,c:"#eeadc3",href:"/couples-quiz"}
 ];
 const destinationPlaces=places.filter(p=>p.id!=="love");
 const male="https://models.codelove.in/models/male-adult-01.glb",female="https://models.codelove.in/models/female-adult-01.glb";
 const cityAssets=[
-  {id:"love",url:"/models/city-pbr/park.glb",position:[-42,0,-42] as [number,number,number],scale:4.5,rotation:0},
- {id:"bollywood",url:"/models/city-pbr/shopping-mall.glb",position:[0,0,-58] as [number,number,number],scale:4.5,rotation:0},
- {id:"heroes",url:"/models/city-pbr/office-tower.glb",position:[48,0,-42] as [number,number,number],scale:4.5,rotation:0},
- {id:"knowledge",url:"/models/city-pbr/library.glb",position:[58,0,0] as [number,number,number],scale:4.5,rotation:0},
- {id:"cinema",url:"/models/city-pbr/restaurant.glb",position:[48,0,46] as [number,number,number],scale:4.5,rotation:0},
- {id:"home",url:"/models/city-pbr/dream-home.glb",position:[-42,0,48] as [number,number,number],scale:4.5,rotation:0},
- {id:"mystery",url:"/models/city-pbr/hospital.glb",position:[-60,0,0] as [number,number,number],scale:4.5,rotation:0}
+ {id:"love",url:"/models/city-pbr/park.glb",position:[-88,0,0] as [number,number,number],scale:3.6,rotation:0},
+ {id:"bollywood",url:"/models/city-pbr/shopping-mall.glb",position:[-71,0,-52] as [number,number,number],scale:3.6,rotation:0},
+ {id:"heroes",url:"/models/city-pbr/office-tower.glb",position:[-27,0,-84] as [number,number,number],scale:3.6,rotation:0},
+ {id:"knowledge",url:"/models/city-pbr/library.glb",position:[27,0,-84] as [number,number,number],scale:3.6,rotation:0},
+ {id:"cinema",url:"/models/city-pbr/restaurant.glb",position:[71,0,-52] as [number,number,number],scale:3.6,rotation:0},
+ {id:"home",url:"/models/city-pbr/dream-home.glb",position:[71,0,52] as [number,number,number],scale:3.6,rotation:0},
+ {id:"mystery",url:"/models/city-pbr/hospital.glb",position:[27,0,84] as [number,number,number],scale:3.6,rotation:0}
 ];
 const cityProps=[
  ...Array.from({length:10},(_,i)=>({id:"lamp-"+i,url:"/models/city-pbr/street-lamp.glb",position:[-90+i*20,0,i%2?9:-9] as [number,number,number],scale:2.35,rotation:0})),
@@ -228,105 +228,9 @@ function StreetGrid(){
   geo.rotateX(-Math.PI/2);
   return geo;
  },[]);
- const blocks=useMemo(()=>Array.from({length:13},(_,ix)=>Array.from({length:13},(_,iz)=>({x:-99+ix*18,z:-99+iz*18}))).flat(),[]);
- const dashRef=useRef<THREE.InstancedMesh>(null),padRef=useRef<THREE.InstancedMesh>(null);
- const dashes=useMemo(()=>{
-  const matrices:THREE.Matrix4[]=[];const dummy=new THREE.Object3D();
-  for(let road=-108;road<=108;road+=18){
-   for(let t=-102;t<=102;t+=12){
-    dummy.position.set(road,-.418,t);dummy.rotation.set(0,0,0);dummy.updateMatrix();matrices.push(dummy.matrix.clone());
-    dummy.position.set(t,-.418,road);dummy.rotation.set(0,Math.PI/2,0);dummy.updateMatrix();matrices.push(dummy.matrix.clone());
-   }
-  }
-  return matrices;
- },[]);
- useEffect(()=>{if(dashRef.current){dashes.forEach((matrix,i)=>dashRef.current!.setMatrixAt(i,matrix));dashRef.current.instanceMatrix.needsUpdate=true;}if(padRef.current){const dummy=new THREE.Object3D();blocks.forEach((block,i)=>{dummy.position.set(block.x,-.425,block.z);dummy.rotation.set(-Math.PI/2,0,0);dummy.updateMatrix();padRef.current!.setMatrixAt(i,dummy.matrix);});padRef.current.instanceMatrix.needsUpdate=true;}},[dashes,blocks]);
- return <group>
-  <mesh geometry={geometry} position={[0,-.44,0]}>
-   <meshStandardMaterial color="#303a42" roughness={.94}/>
-  </mesh>
-  <instancedMesh ref={padRef} args={[new THREE.PlaneGeometry(9.82,9.82),new THREE.MeshStandardMaterial({color:"#aaa99f",roughness:.92}),blocks.length]}/>
-  <instancedMesh ref={dashRef} args={[new THREE.BoxGeometry(.14,.018,2.6),new THREE.MeshStandardMaterial({color:"#d9cba9",roughness:.82}),dashes.length]} receiveShadow={false}/>
- </group>;
-}
-function Skyline(){return null;}
-function StreetWayfinding(){
- const boardX=0,boardZ=8;
- const arrowFor=(p:(typeof places)[number])=>{
-  const dx=p.x-boardX,dz=p.z-boardZ;
-  if(Math.abs(dx)<12)return dz>=0?"↑":"↓";
-  if(Math.abs(dz)<12)return dx>=0?"→":"←";
-  if(dx>0&&dz>0)return "↘";
-  if(dx>0&&dz<0)return "↗";
-  if(dx<0&&dz>0)return "↙";
-  return "↖";
- };
- const boards=["love","knowledge","velvet"].map((id,i)=>{const p=places.find(item=>item.id===id)!;return {y:3.55-i*.77,text:p.name.toUpperCase()+"  "+arrowFor(p),x:(i-1)*.15,c:p.c};});
- return <group position={[0,0,8]}>
-  <mesh position={[0,1.85,0]}><cylinderGeometry args={[.11,.16,3.7,10]}/><meshStandardMaterial color="#35434a" metalness={.55} roughness={.42}/></mesh>
-  {boards.map((b,i)=><group key={b.text} position={[b.x,b.y,.12]}>
-   <mesh><boxGeometry args={[i===1?5.3:4.8,.56,.16]}/><meshStandardMaterial color="#13222b" metalness={.24} roughness={.38}/></mesh>
-   <mesh position={[0,0,.095]}><boxGeometry args={[i===1?5.08:4.58,.43,.025]}/><meshStandardMaterial color={b.c} emissive={b.c} emissiveIntensity={.1}/></mesh>
-   <Text position={[0,-.045,.12]} fontSize={.22} maxWidth={4.95} color="#101a21" anchorX="center" outlineWidth={.012} outlineColor="#ffffff">{b.text}</Text>
-   <Text position={[0,-.045,-.12]} rotation={[0,Math.PI,0]} fontSize={.22} maxWidth={4.95} color="#101a21" anchorX="center" outlineWidth={.012} outlineColor="#ffffff">{b.text}</Text>
-  </group>)}
-  <mesh position={[0,.16,0]}><cylinderGeometry args={[.48,.58,.28,12]}/><meshStandardMaterial color="#776d5d" roughness={.8}/></mesh>
- </group>;
-}
-function DestinationSignage({p}:{p:(typeof places)[number]}){
- const purpose:Record<string,string>={love:"PARK · ROMANTIC EXPERIENCES",bollywood:"STAGE · MUSIC & PERFORMANCE",heroes:"HERO ACADEMY · MARVEL GAMES",knowledge:"LIBRARY · QUIZZES & LEARNING",cinema:"CINEMA · MOVIE GAMES",velvet:"LOUNGE · AFTER-DARK GAMES",home:"RESIDENCE · BUILD YOUR DREAM HOME",mystery:"INVESTIGATION · MYSTERY STORIES",arcade:"ARCADE · COMPETITIVE GAMES",couplequiz:"COUPLE LAB · TWO-PLAYER CHALLENGES"};
- return <group position={[p.x,0,p.z+9.2]}>
-  <mesh position={[0,3.35,0]} castShadow><boxGeometry args={[9.2,2.45,.3]}/><meshStandardMaterial color="#101c25" metalness={.18} roughness={.55}/></mesh>
-  <mesh position={[0,3.35,.18]}><boxGeometry args={[8.9,2.15,.035]}/><meshStandardMaterial color={p.c} emissive={p.c} emissiveIntensity={.12} roughness={.82}/></mesh>
-  <Text position={[0,3.72,.22]} fontSize={.62} maxWidth={8.5} textAlign="center" color="#13212a" anchorX="center" outlineWidth={.018} outlineColor="#fff">{p.name.toUpperCase()}</Text>
-  <Text position={[0,3.05,.22]} fontSize={.25} maxWidth={8.4} textAlign="center" color="#1a2931" anchorX="center">{purpose[p.id]??"CITY DESTINATION"}</Text>
-  <Text position={[0,3.72,-.22]} rotation={[0,Math.PI,0]} fontSize={.62} maxWidth={8.5} textAlign="center" color="#13212a" anchorX="center" outlineWidth={.018} outlineColor="#fff">{p.name.toUpperCase()}</Text>
-  <Text position={[0,3.05,-.22]} rotation={[0,Math.PI,0]} fontSize={.25} maxWidth={8.4} textAlign="center" color="#1a2931" anchorX="center">{purpose[p.id]??"CITY DESTINATION"}</Text>
-  {[-3.85,3.85].map(x=><mesh key={x} position={[x,1.55,0]}><cylinderGeometry args={[.1,.14,3.1,8]}/><meshStandardMaterial color="#53636a" metalness={.55}/></mesh>)}
- </group>;
-}
-function CityBoulevards(){
- return <group>
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.405,0]}><planeGeometry args={[13,224]}/><meshStandardMaterial color="#252e35" roughness={.96}/></mesh>
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.404,0]}><planeGeometry args={[224,13]}/><meshStandardMaterial color="#252e35" roughness={.96}/></mesh>
-  {[-5.5,5.5].map(x=><mesh key={"curb-v"+x} position={[x,-.34,0]}><boxGeometry args={[.22,.2,224]}/><meshStandardMaterial color="#b5ab98" roughness={.9}/></mesh>)}
-  {[-5.5,5.5].map(z=><mesh key={"curb-h"+z} position={[0,-.34,z]}><boxGeometry args={[224,.2,.22]}/><meshStandardMaterial color="#b5ab98" roughness={.9}/></mesh>)}
-  {Array.from({length:18},(_,i)=><mesh key={"lane-v"+i} position={[0,-.385,-102+i*12]}><boxGeometry args={[.12,.025,4.4]}/><meshStandardMaterial color="#e6d8b8" roughness={.8}/></mesh>)}
-  {Array.from({length:18},(_,i)=><mesh key={"lane-h"+i} position={[-102+i*12,-.385,0]}><boxGeometry args={[4.4,.025,.12]}/><meshStandardMaterial color="#e6d8b8" roughness={.8}/></mesh>)}
- </group>;
-}
-function VelvetLoungeModel(){
- const gold="#d6b17b",rose="#d86fa7",dark="#211622";
- return <group position={[0,0,60]}>
-  <mesh position={[0,.22,0]} receiveShadow><boxGeometry args={[16,.44,13]}/><meshStandardMaterial color="#3b3038" roughness={.8}/></mesh>
-  <mesh position={[0,4.2,0]} castShadow receiveShadow><boxGeometry args={[12,7.5,8.5]}/><meshStandardMaterial color={dark} roughness={.62} metalness={.12}/></mesh>
-  <mesh position={[0,8.05,0]} castShadow><boxGeometry args={[13,.35,9.3]}/><meshStandardMaterial color={gold} metalness={.45} roughness={.38}/></mesh>
-  <mesh position={[0,8.55,-.2]} castShadow><boxGeometry args={[10,.7,7.2]}/><meshStandardMaterial color="#3a2438" roughness={.5}/></mesh>
-  {[-5.7,5.7].map(x=><group key={x} position={[x,4.1,4.34]}><mesh><boxGeometry args={[.32,7.4,.34]}/><meshStandardMaterial color={gold} metalness={.55} roughness={.32}/></mesh><mesh position={[0,3.65,0]}><boxGeometry args={[.65,.18,.5]}/><meshStandardMaterial color={rose} emissive={rose} emissiveIntensity={1.4}/></mesh></group>)}
-  {[-3.9,3.9].map(x=><group key={x} position={[x,4.5,4.38]}><mesh><boxGeometry args={[2.25,3.5,.18]}/><meshStandardMaterial color="#6a365b" emissive="#4b1d49" emissiveIntensity={.25} roughness={.3}/></mesh><mesh position={[0,0,.12]}><boxGeometry args={[1.85,3.05,.06]}/><meshStandardMaterial color="#18212b" metalness={.25} roughness={.22}/></mesh><mesh position={[0,0,.17]}><boxGeometry args={[.06,3.1,.06]}/><meshStandardMaterial color={gold} metalness={.6}/></mesh></group>)}
-  <mesh position={[0,2.25,4.48]}><boxGeometry args={[2.9,4.4,.28]}/><meshStandardMaterial color="#100e18" metalness={.25} roughness={.28}/></mesh>
-  <mesh position={[0,2.3,4.66]}><boxGeometry args={[2.35,3.95,.08]}/><meshStandardMaterial color="#4b2448" emissive="#6f2d66" emissiveIntensity={.42} roughness={.24}/></mesh>
-  <mesh position={[0,4.3,4.78]} rotation={[0,0,0]}><torusGeometry args={[1.75,.14,12,48]}/><meshStandardMaterial color={rose} emissive={rose} emissiveIntensity={1.8} metalness={.25}/></mesh>
-  <mesh position={[0,7.15,4.48]}><boxGeometry args={[8.6,1.15,.28]}/><meshStandardMaterial color="#120e18" metalness={.35} roughness={.32}/></mesh>
-  <Text position={[0,7.22,4.67]} fontSize={.72} color="#ffe6f1" outlineWidth={.035} outlineColor="#381c32" anchorX="center">VELVET LOUNGE</Text>
-  <Text position={[0,6.55,4.66]} fontSize={.22} letterSpacing={.2} color={gold} anchorX="center">PRIVATE DATE NIGHT · AFTER HOURS</Text>
-  {[-4.7,4.7].map(x=><group key={x} position={[x,1.7,5.2]}><mesh position={[0,.8,0]}><cylinderGeometry args={[.09,.12,1.6,10]}/><meshStandardMaterial color={gold} metalness={.55}/></mesh><mesh position={[0,1.65,0]}><sphereGeometry args={[.24,12,10]}/><meshStandardMaterial color={rose} emissive={rose} emissiveIntensity={2}/></mesh><pointLight position={[0,1.7,.2]} color={rose} intensity={.55} distance={7}/></group>)}
-  <mesh position={[0,.05,7.3]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[2.5,3.2,48]}/><meshBasicMaterial color={rose} transparent opacity={.65} toneMapped={false}/></mesh>
- </group>;
-}
-function DistrictBeacon({p,active}:{p:(typeof places)[number];active:boolean}){
- return <group position={[p.x,0,p.z]}>
-  <mesh position={[0,.045,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[2.5,3.1,40]}/><meshBasicMaterial color={p.c} transparent opacity={active?.95:.42} toneMapped={false}/></mesh>
-  {active&&<mesh position={[0,.06,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[3.25,3.34,40]}/><meshBasicMaterial color={p.c} transparent opacity={.75} toneMapped={false}/></mesh>}
- </group>;
-}
-function CityWorld({room,userId,slot,body,onNear,onEnter,onTelemetry,navigationTarget}:{room:string|null;userId:string|null;slot:number|null;body:"man"|"woman";onNear:(p:string|null)=>void;onEnter:(id:string)=>void;onTelemetry:(position:[number,number,number],yaw:number)=>void;navigationTarget:string|null}){
- const onEnterRef=useRef(onEnter);const keys=useRef<Record<string,boolean>>({}),pos=useRef(new THREE.Vector3(slot===1?-2:slot===2?2:0,0,0)),yaw=useRef(0),avatar=useRef<THREE.Group>(null),remote=useRef<THREE.Group>(null),movingRef=useRef(false),runningRef=useRef(false);const [moving,setMoving]=useState(false),[running,setRunning]=useState(false);const nearRef=useRef<string|null>(null);const {camera,gl}=useThree();const cameraYaw=useRef(0),cameraPitch=useRef(.16);const telemetryAt=useRef(0);const {remotePlayer,sendPosition}=useRoomMultiplayer(room,userId,slot);
- useEffect(()=>{onEnterRef.current=onEnter;},[onEnter]);
- const blocks=useMemo(()=>{const a:{x:number;z:number;w:number;h:number;d:number;color:string;name?:string}[]=[];for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++){const px=x*18+9,pz=z*18+9;if(Math.abs(px)<9||Math.abs(pz)<9)continue;if(Math.abs(x*3+z*5)%5===0)continue;if(places.some(p=>Math.hypot(px-p.x,pz-p.z)<14))continue;const seed=Math.abs((x*19+z*31)*7),h=6.5+(seed%3)*1.7,w=8+(Math.abs(x+z*2)%3)*2,d=8+(Math.abs(x-z*3)%3)*2;const names=["NORTH GATE","RIVER HOUSE","THE ATRIUM","PARKSIDE","CIVIC HOTEL","WEST COURT","EAST EXCHANGE","GARDEN LOFTS"];a.push({x:px,z:pz,w,h,d,color:["#263a4b","#35404b","#3d3b49","#304746"][Math.abs(x*7+z*3)%4],name:(Math.abs(x*11+z*17)%4===0?names[(Math.abs(x*3+z*5))%names.length]:undefined)});}return a;},[]);
+ const blocks=useMemo(()=>[] as {x:number;z:number;w:number;h:number;d:number;color:string;name?:string}[],[]);
  const buildingBounds=useMemo(()=>[...blocks.map(b=>new THREE.Box3(new THREE.Vector3(b.x-b.w/2,0,b.z-b.d/2),new THREE.Vector3(b.x+b.w/2,b.h,b.z+b.d/2))),...destinationPlaces.map(p=>new THREE.Box3(new THREE.Vector3(p.x-5.2,0,p.z-4.35),new THREE.Vector3(p.x+5.2,11,p.z+4.35)))],[blocks]);
- const trafficPositions=useRef<[number,number][]>(Array.from({length:4},()=>[999,999]));
- const npcPositions=useRef<[number,number][]>(Array.from({length:6},()=>[999,999]));
+
  useEffect(()=>{try{const saved=sessionStorage.getItem("two-of-us-city-position");if(saved){const value=JSON.parse(saved) as {x:number;z:number};if(Number.isFinite(value.x)&&Number.isFinite(value.z))pos.current.set(THREE.MathUtils.clamp(value.x,-108,108),0,THREE.MathUtils.clamp(value.z,-108,108));}}catch{}},[]);
  useEffect(()=>{
   const down=(e:KeyboardEvent)=>{keys.current[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==="e"&&nearRef.current)onEnterRef.current(nearRef.current);};
@@ -351,7 +255,7 @@ function CityWorld({room,userId,slot,body,onNear,onEnter,onTelemetry,navigationT
   const speed=keys.current.shift?4.5:2.2,next=pos.current.clone().addScaledVector(v,speed*d);
   next.x=THREE.MathUtils.clamp(next.x,-108,108);next.z=THREE.MathUtils.clamp(next.z,-108,108);
   const radius=.72;
-  const blocked=(x:number,z:number)=>buildingBounds.some((box,index)=>{const inside=x>box.min.x-radius&&x<box.max.x+radius&&z>box.min.z-radius&&z<box.max.z+radius;if(!inside)return false;if(index>=blocks.length){const p=destinationPlaces[index-blocks.length];return !(p&&Math.abs(x-p.x)<1.25&&z>p.z+3.15);}return true;})||trafficPositions.current.some(([tx,tz])=>Math.hypot(x-tx,z-tz)<2.15)||npcPositions.current.some(([nx,nz])=>Math.hypot(x-nx,z-nz)<1.18);
+  const blocked=(x:number,z:number)=>buildingBounds.some((box,index)=>{const inside=x>box.min.x-radius&&x<box.max.x+radius&&z>box.min.z-radius&&z<box.max.z+radius;if(!inside)return false;if(index>=blocks.length){const p=destinationPlaces[index-blocks.length];return !(p&&Math.abs(x-p.x)<1.25&&z>p.z+3.15);}return true;});
   if(!blocked(next.x,pos.current.z))pos.current.x=next.x;
   if(!blocked(pos.current.x,next.z))pos.current.z=next.z;
   const movingNow=v.lengthSq()>.01;
@@ -369,11 +273,10 @@ function CityWorld({room,userId,slot,body,onNear,onEnter,onTelemetry,navigationT
   if(remote.current&&remotePlayer){remote.current.position.lerp(new THREE.Vector3(...remotePlayer.position),1-Math.exp(-d*8));remote.current.rotation.y=remotePlayer.rotation;}
  });
  return <><color attach="background" args={["#a9c2cb"]}/><fog attach="fog" args={["#a9c2cb",118,245]}/><Sky distance={450000} sunPosition={[95,28,80]} inclination={.49} azimuth={.22} turbidity={7.5} rayleigh={2.4} mieCoefficient={.004} mieDirectionalG={.82}/><ambientLight intensity={.42}/><hemisphereLight args={["#dcebf4","#263a31",1.05]}/><directionalLight position={[-45,90,35]} intensity={2.65} color="#fff0d8" castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-camera-left={-90} shadow-camera-right={90} shadow-camera-top={90} shadow-camera-bottom={-90} shadow-bias={-0.00012}/><directionalLight position={[65,32,-70]} intensity={.48} color="#9ec7e4"/><mesh rotation={[-Math.PI/2,0,0]} position={[0,-.5,0]}><planeGeometry args={[280,280]}/><meshStandardMaterial color="#344d3f" roughness={0.98}/></mesh>
- <StreetGrid/><CityBoulevards/><StreetWayfinding/><CityVegetation/>{places.map(p=><Fragment key={p.id}><DistrictBeacon p={p} active={navigationTarget===p.id}/><DestinationSignage p={p}/></Fragment>)}
-  {blocks.map((b,i)=><CityBuilding key={i} b={b} i={i}/>)}
- {Array.from({length:4},(_,i)=><CityTraffic key={"traffic"+i} index={i} playerPosition={pos} trafficPositions={trafficPositions}/>)}
+ {places.map(p=><Fragment key={p.id}><DistrictBeacon p={p} active={navigationTarget===p.id}/><DestinationSignage p={p}/></Fragment>)}
+ 
  {places.filter(p=>!cityAssets.some(a=>a.id===p.id)&&p.id!=="velvet").map(p=><CityDistrict key={p.id} p={p}/>)}<VelvetLoungeModel/>{cityAssets.map(asset=><StreamedCityAsset key={asset.id} url={asset.url} position={asset.position} scale={asset.scale} rotation={asset.rotation}/>)}{cityProps.filter(asset=>!asset.id.startsWith("parked-car-")).map(asset=><StreamedCityAsset key={asset.id} url={asset.url} position={asset.position} scale={asset.scale} rotation={asset.rotation}/>) }
- <Skyline/><AmbientCrowd positions={npcPositions}/><group ref={avatar}><Avatar body={body} moving={moving} running={running}/><mesh position={[0,.04,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.72,.94,40]}/><meshBasicMaterial color="#62e6f1" toneMapped={false}/></mesh><Text position={[0,3.35,0]} rotation={[0,Math.PI,0]} fontSize={.34} color="#c8fbff" outlineWidth={.04} outlineColor="#08212a">YOU</Text></group>{remotePlayer&&<group ref={remote}><Avatar body={remotePlayer.character} moving={remotePlayer.moving}/><mesh position={[0,.04,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.72,.94,40]}/><meshBasicMaterial color="#f3c56e"/></mesh><Text position={[0,3.35,0]} rotation={[0,Math.PI,0]} fontSize={.32} color="#ffe2a2" outlineWidth={.04} outlineColor="#2a1d0b">PARTNER</Text></group>}
+ <group ref={avatar}><Avatar body={body} moving={moving} running={running}/><mesh position={[0,.04,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.72,.94,40]}/><meshBasicMaterial color="#62e6f1" toneMapped={false}/></mesh><Text position={[0,3.35,0]} rotation={[0,Math.PI,0]} fontSize={.34} color="#c8fbff" outlineWidth={.04} outlineColor="#08212a">YOU</Text></group>{remotePlayer&&<group ref={remote}><Avatar body={remotePlayer.character} moving={remotePlayer.moving}/><mesh position={[0,.04,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.72,.94,40]}/><meshBasicMaterial color="#f3c56e"/></mesh><Text position={[0,3.35,0]} rotation={[0,Math.PI,0]} fontSize={.32} color="#ffe2a2" outlineWidth={.04} outlineColor="#2a1d0b">PARTNER</Text></group>}
  </>;
 }
 function CityExploreInner(){const params=useSearchParams(),room=params.get("room");const graphics=useWorldPerformance();const [player,setPlayer]=useState<{id:string|null;slot:number|null;body:"man"|"woman"}|null>(null),[error,setError]=useState(""),[near,setNear]=useState<string|null>(null);const [showDistricts,setShowDistricts]=useState(false);const [navigationTarget,setNavigationTarget]=useState<string|null>(null);const [telemetry,setTelemetry]=useState<{x:number;z:number;yaw:number}>({x:0,z:0,yaw:0});useEffect(()=>{let alive=true;async function load(){const s=createClient(),{data:{user}}=await s.auth.getUser();if(!room){if(alive)setPlayer({id:null,slot:null,body:"man"});return;}if(!user){setError("Sign in through the lobby first, then create or join a room.");return;}const {data,error}=await s.from("room_players").select("user_id,character_slot,character_choice").eq("room_id",room).eq("user_id",user.id).maybeSingle();if(error||!data){setError("This account is not a member of this room.");return;}if(alive)setPlayer({id:user.id,slot:data.character_slot,body:data.character_choice==="woman"?"woman":"man"});}void load();return()=>{alive=false;};},[room]);const selected=places.find(p=>p.id===near);const target=places.find(p=>p.id===navigationTarget);const targetDistance=target?Math.round(Math.hypot(target.x-telemetry.x,target.z-telemetry.z)):null;const mapMarkers=places.map(p=>{const dx=p.x-telemetry.x,dz=p.z-telemetry.z,rx=dx*Math.cos(telemetry.yaw)-dz*Math.sin(telemetry.yaw),forward=dx*Math.sin(telemetry.yaw)+dz*Math.cos(telemetry.yaw),length=Math.hypot(rx,forward),scale=length>0?Math.min(1,76/(length*.55)):1;return {p,x:100+rx*.55*scale,y:100-forward*.55*scale,distance:Math.round(length)};});if(error)return <main className="grid min-h-screen place-items-center bg-[#081421] text-white"><div className="text-center"><p>{error}</p><a href="/play" className="mt-4 inline-block text-rose-200">Return to lobby</a></div></main>;if(!player)return <main className="grid min-h-screen place-items-center bg-[#081421] text-white">Loading city…</main>;return <main className="relative h-[100svh] overflow-hidden bg-[#081421] text-white">
