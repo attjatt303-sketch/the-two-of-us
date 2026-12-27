@@ -1,0 +1,40 @@
+name: City foundation checks
+
+on:
+  push:
+    branches:
+      - development/world-foundation
+    paths:
+      - "the-two-of-us/**"
+      - ".github/workflows/city-foundation-ci.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "the-two-of-us/**"
+      - ".github/workflows/city-foundation-ci.yml"
+
+jobs:
+  lint-and-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: the-two-of-us
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder-key
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: the-two-of-us/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Run ESLint
+        run: npm run lint
+      - name: Build Next.js application
+        run: npm run build
