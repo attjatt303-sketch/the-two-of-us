@@ -1,9 +1,10 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import { Html, OrbitControls } from "@react-three/drei";
+import { ContactShadows, Html, OrbitControls } from "@react-three/drei";
 import { Suspense, useMemo, useState } from "react";
 import * as THREE from "three";
+import { getSurfaceMaps } from "../../lib/world/surface-materials";
 
 const cities = ["Panchkula","Gurugram","Hyderabad","Zirakpur","Mohali"];
 const roomTypes = ["Living room","Kitchen","Primary bedroom","Bedroom 2","Bedroom 3","Study","Balcony","Puja room"];
@@ -17,12 +18,15 @@ const vastu = [
 ] as const;
 
 function Apartment({rooms,orientation}:{rooms:string[];orientation:string}) {
-  const mats = useMemo(()=>({
-    floor:new THREE.MeshStandardMaterial({color:"#bca58d",roughness:.88}),
-    wall:new THREE.MeshStandardMaterial({color:"#e7dfd2",roughness:.95}),
-    accent:new THREE.MeshStandardMaterial({color:"#526c70",roughness:.8}),
-    glass:new THREE.MeshStandardMaterial({color:"#9fc8d0",transparent:true,opacity:.48,metalness:.2,roughness:.12}),
-  }),[]);
+  const mats = useMemo(()=>{
+    const stone=getSurfaceMaps("stone"), plaster=getSurfaceMaps("concrete"), wood=getSurfaceMaps("wood");
+    return {
+      floor:new THREE.MeshStandardMaterial({color:"#bca58d",map:stone.color,roughnessMap:stone.roughness,bumpMap:stone.bump,bumpScale:.075,roughness:.9}),
+      wall:new THREE.MeshStandardMaterial({color:"#e7dfd2",map:plaster.color,roughnessMap:plaster.roughness,bumpMap:plaster.bump,bumpScale:.035,roughness:.96}),
+      accent:new THREE.MeshStandardMaterial({color:"#526c70",map:wood.color,roughnessMap:wood.roughness,bumpMap:wood.bump,bumpScale:.045,roughness:.82}),
+      glass:new THREE.MeshStandardMaterial({color:"#9fc8d0",transparent:true,opacity:.48,metalness:.2,roughness:.12}),
+    };
+  },[]);
   return <group rotation={[0,orientation==="North at top"?0:Math.PI/2,0]}>
     <mesh position={[0,-.12,0]} receiveShadow><boxGeometry args={[12,.24,9]}/><primitive object={mats.floor}/></mesh>
     {[[0,0,-4.4,12,.15,.15],[0,0,4.4,12,.15,.15],[-5.9,0,0,.15,.15,9],[5.9,0,0,.15,.15,9]].map((p,i)=><mesh key={i} position={[p[0],1.3,p[2]]}><boxGeometry args={[p[3],2.6,p[5]]}/><primitive object={mats.wall}/></mesh>)}
@@ -58,7 +62,7 @@ export default function DreamHomePage(){
       <div className="mt-9 grid gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(320px,.7fr)]">
         <div className="overflow-hidden rounded-3xl border border-white/10 bg-[#111f29]">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 p-4"><div><p className="text-[9px] tracking-widest text-white/40">LIVE 3D FLOOR PLAN</p><p className="mt-1 font-serif text-xl">{city} · {bhk}</p></div><span className="rounded-full border border-emerald-200/20 px-3 py-1 text-[9px] text-emerald-100">CONCEPT MODE</span></div>
-          <div className="h-[480px]"><Canvas shadows camera={{position:[12,11,13],fov:42}}><color attach="background" args={["#101e28"]}/><ambientLight intensity={1.1}/><directionalLight position={[7,12,5]} intensity={2} castShadow/><Suspense fallback={null}><Apartment rooms={rooms} orientation={orientation}/></Suspense><OrbitControls makeDefault enableDamping maxPolarAngle={Math.PI/2.05}/><gridHelper args={[30,30,"#29404a","#1a2c35"]} position={[0,-.28,0]}/></Canvas></div>
+          <div className="h-[480px]"><Canvas shadows dpr={[.85,1.35]} camera={{position:[12,11,13],fov:42}} gl={{antialias:true,alpha:false,powerPreference:"high-performance",toneMapping:THREE.ACESFilmicToneMapping,toneMappingExposure:1.08}}><color attach="background" args={["#101e28"]}/><ambientLight intensity={.48}/><hemisphereLight args={["#e8eff4","#766454",.95]}/><directionalLight position={[7,12,5]} intensity={2.25} color="#ffe6c6" castShadow shadow-mapSize={[1536,1536]}/><directionalLight position={[-8,5,-6]} intensity={.48} color="#9ec9d8"/><Suspense fallback={null}><Apartment rooms={rooms} orientation={orientation}/></Suspense><ContactShadows position={[0,-.28,0]} scale={24} opacity={.28} blur={2.4}/><OrbitControls makeDefault enableDamping maxPolarAngle={Math.PI/2.05}/><gridHelper args={[30,30,"#29404a","#1a2c35"]} position={[0,-.28,0]}/></Canvas></div>
           <div className="flex flex-wrap gap-2 border-t border-white/10 p-4">{["North at top","East at top"].map(v=><button key={v} onClick={()=>setOrientation(v)} className={`rounded-full px-3 py-2 text-[10px] ${orientation===v?"bg-amber-100 text-slate-950":"border border-white/15 text-white/65"}`}>{v}</button>)}<span className="ml-auto self-center text-[10px] text-white/35">Drag to orbit · Scroll to zoom</span></div>
         </div>
         <aside className="space-y-4">
