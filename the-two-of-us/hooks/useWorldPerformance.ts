@@ -15,7 +15,7 @@ type WorldPerformanceState = {
 };
 
 export function useWorldPerformance(): WorldPerformanceState {
-  const [quality, setQualityState] = useState<GraphicsQuality>("balanced");
+  const [quality, setQualityState] = useState<GraphicsQuality>("high");
   const [automatic, setAutomatic] = useState(true);
   const [fps, setFps] = useState(0);
   const frameCount = useRef(0);
