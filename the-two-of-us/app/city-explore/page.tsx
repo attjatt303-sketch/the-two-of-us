@@ -152,11 +152,11 @@ function StreetGrid(){
  return <group>
   {Array.from({length:13},(_,i)=>{const c=-108+i*18;return <group key={i}>
    <mesh position={[c,.015,0]}><boxGeometry args={[8.1,.08,230]}/><meshStandardMaterial color="#30363b" roughness={.94}/></mesh>
-   {[-5.35,5.35].map(side=><group key={side}><mesh position={[c+side,.035,0]}><boxGeometry args={[2.45,.12,230]}/><meshStandardMaterial color="#8e918d" roughness={.92}/></mesh><mesh position={[c+side*1.95,.12,0]}><boxGeometry args={[.22,.22,230]}/><meshStandardMaterial color="#c2b8a2" roughness={.85}/></mesh></group>)}
+   {[-5.35,5.35].map(side=><group key={side}><mesh position={[c+side,.035,0]}><boxGeometry args={[2.45,.12,230]}/><meshStandardMaterial color="#8e918d" roughness={.92}/></mesh><mesh position={[c+side*1.25,.12,0]}><boxGeometry args={[.22,.22,230]}/><meshStandardMaterial color="#c2b8a2" roughness={.85}/></mesh></group>)}
   </group>;})}
   {Array.from({length:13},(_,i)=>{const c=-108+i*18;return <group key={"cross"+i}>
    <mesh position={[0,.015,c]}><boxGeometry args={[230,.08,8.1]}/><meshStandardMaterial color="#30363b" roughness={.94}/></mesh>
-   {[-5.35,5.35].map(side=><group key={side}><mesh position={[0,.035,c+side]}><boxGeometry args={[230,.12,2.45]}/><meshStandardMaterial color="#8e918d" roughness={.92}/></mesh><mesh position={[0,.12,c+side*1.95]}><boxGeometry args={[230,.22,.22]}/><meshStandardMaterial color="#c2b8a2" roughness={.85}/></mesh></group>)}
+   {[-5.35,5.35].map(side=><group key={side}><mesh position={[0,.035,c+side]}><boxGeometry args={[230,.12,2.45]}/><meshStandardMaterial color="#8e918d" roughness={.92}/></mesh><mesh position={[0,.12,c+side*1.25]}><boxGeometry args={[230,.22,.22]}/><meshStandardMaterial color="#c2b8a2" roughness={.85}/></mesh></group>)}
   </group>;})}
   <instancedMesh ref={dashRef} args={[new THREE.BoxGeometry(.16,.035,3.4),new THREE.MeshStandardMaterial({color:"#e5c777",roughness:.72}),dashes.length]} castShadow={false} receiveShadow={false}/>
   <instancedMesh ref={crossRef} args={[new THREE.BoxGeometry(.65,.04,.16),new THREE.MeshStandardMaterial({color:"#e5e1d4",roughness:.85}),crossings.length]} castShadow={false} receiveShadow={false}/>
