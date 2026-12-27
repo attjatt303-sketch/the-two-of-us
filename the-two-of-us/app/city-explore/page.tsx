@@ -129,17 +129,6 @@ function CityBuilding({b,i}:{b:{x:number;z:number;w:number;h:number;d:number;col
   </group>}
  </group>;
 }
-function CivicPlaza(){
- return <group position={[0,-.03,0]}>
-  <mesh rotation={[-Math.PI/2,0,0]}><circleGeometry args={[14,64]}/><meshStandardMaterial color="#b6aa94" roughness={.92}/></mesh>
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,.025,0]}><ringGeometry args={[10.5,11.2,64]}/><meshStandardMaterial color="#6c817d" roughness={.9}/></mesh>
-  <mesh position={[0,.32,0]}><cylinderGeometry args={[3.1,3.6,.55,32]}/><meshStandardMaterial color="#637d80" roughness={.35} metalness={.25}/></mesh>
-  <mesh position={[0,.62,0]}><cylinderGeometry args={[2.45,2.7,.12,32]}/><meshStandardMaterial color="#9ac4c4" transparent opacity={.82} roughness={.18}/></mesh>
-  <mesh position={[0,1.12,0]}><cylinderGeometry args={[.2,.32,.9,12]}/><meshStandardMaterial color="#d9c49b" metalness={.4}/></mesh>
-  <mesh position={[0,1.62,0]}><sphereGeometry args={[.32,16,12]}/><meshStandardMaterial color="#b7e8e4" emissive="#5aa9ad" emissiveIntensity={.65}/></mesh>
-  {Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return <group key={"planter"+i} position={[Math.cos(a)*12.2,0,Math.sin(a)*12.2]}><mesh position={[0,.22,0]}><cylinderGeometry args={[.7,.82,.44,8]}/><meshStandardMaterial color="#6d6256"/></mesh><mesh position={[0,1.15,0]}><icosahedronGeometry args={[.9,1]}/><meshStandardMaterial color="#47785a" roughness={1}/></mesh></group>;})}
- </group>;
-}
 function CityDistrict({p}:{p:(typeof places)[number]}){
  const type=places.findIndex(x=>x.id===p.id)%5;
  return <group position={[p.x,0,p.z]}>
@@ -170,13 +159,6 @@ function AmbientCrowd() {
  const people=useMemo(()=>Array.from({length:6},(_,i)=>{const a=i*2.399,r=17+(i%3)*6;return {p:[Math.cos(a)*r,0,Math.sin(a)*r] as [number,number,number],scale:.92+(i%3)*.05};}),[]);
  return <>{people.map((p,i)=><CityNPC key={i} index={i} origin={p.p} scale={p.scale}/>)}</>;
 }
-function StreetLamp({x,z}:{x:number;z:number}){return <group position={[x,0,z]}><mesh position={[0,2.45,0]}><cylinderGeometry args={[.07,.11,4.9,7]}/><meshStandardMaterial color="#26313b" metalness={.5}/></mesh><mesh position={[.42,4.85,0]} rotation={[0,0,-.3]}><boxGeometry args={[1,.08,.08]}/><meshStandardMaterial color="#26313b"/></mesh><mesh position={[.82,4.7,0]}><sphereGeometry args={[.17,10,10]}/><meshStandardMaterial color="#ffe0a2" emissive="#ffc56f" emissiveIntensity={2}/></mesh><pointLight position={[.82,4.6,0]} color="#ffd49a" intensity={.35} distance={7}/></group>;}
-function CityTree({x,z}:{x:number;z:number}){return <group position={[x,0,z]}>
- <mesh position={[0,1.45,0]} castShadow><cylinderGeometry args={[.18,.34,2.9,9]}/><meshStandardMaterial color="#60462f" roughness={1}/></mesh>
- {Array.from({length:7},(_,i)=>{const a=i*2.399,r=.25+(i%3)*.26;return <group key={i} position={[Math.cos(a)*r,2.2+(i%3)*.56,Math.sin(a)*r]}><mesh castShadow><icosahedronGeometry args={[1.05-(i%3)*.12,2]}/><meshStandardMaterial color={["#2f654c","#3e7958","#527f5b"][i%3]} roughness={1}/></mesh></group>;})}
- <mesh position={[0,.12,0]}><cylinderGeometry args={[.82,.9,.22,10]}/><meshStandardMaterial color="#72685a" roughness={.9}/></mesh>
- </group>;}
-
 function CityVegetation(){
  const trunks=useRef<THREE.InstancedMesh>(null),crowns=useRef<THREE.InstancedMesh>(null);
  const trees=useMemo(()=>{const out:{x:number;z:number;scale:number}[]=[];for(let i=0;i<18;i++){const v=-96+i*11;out.push({x:v,z:-96,scale:.85+(i%4)*.1},{x:v,z:96,scale:.9+(i%3)*.12});const q=-84+i*10;out.push({x:-96,z:q,scale:.9+(i%4)*.08},{x:96,z:q,scale:.85+(i%3)*.1});}for(let i=0;i<10;i++){const a=i*Math.PI/5;out.push({x:-42+Math.cos(a)*13,z:-42+Math.sin(a)*13,scale:1.05},{x:-42+Math.cos(a)*13,z:48+Math.sin(a)*13,scale:.92});}return out;},[]);
