@@ -34,6 +34,7 @@ function DistrictSetup() {
   const room = params.get("room");
   const id = params.get("district") || "romance";
   const theme = themes[id] || themes.romance;
+  const difficultyOptions = id === "spicy" ? [{id:"casual" as Difficulty,label:"Gentle",detail:"Warm, playful prompts"},{id:"standard" as Difficulty,label:"Flirty",detail:"A little more personal"},{id:"expert" as Difficulty,label:"Bold",detail:"More intimate, always optional"}] : difficulties;
   const [player, setPlayer] = useState<{ body: string; slot: number } | null>(null);
   const [error, setError] = useState("");
   const [difficulty, setDifficulty] = useState<Difficulty>("standard");
@@ -88,9 +89,9 @@ function DistrictSetup() {
           </div>
           <section className="rounded-[28px] border border-white/10 bg-[#111a28]/90 p-5 shadow-2xl shadow-black/30 backdrop-blur-xl md:p-7">
             <div className="flex items-center justify-between"><div><p className="text-[9px] tracking-[.25em] text-white/40">01 / SET YOUR CHALLENGE</p><h2 className="mt-2 font-serif text-3xl">How do you want to play?</h2></div><span className="text-[10px]" style={{ color: theme.accent }}>✦</span></div>
-            <p className="mb-3 mt-7 text-[9px] tracking-[.2em] text-white/40">DIFFICULTY</p>
+            <p className="mb-3 mt-7 text-[9px] tracking-[.2em] text-white/40">{id === "spicy" ? "COMFORT LEVEL" : "DIFFICULTY"}</p>
             <div className="grid gap-2 sm:grid-cols-3">
-              {difficulties.map((option) => <button key={option.id} onClick={() => setDifficulty(option.id)} className={`rounded-xl border p-3 text-left transition ${difficulty === option.id ? "border-white/35 bg-white/[.09]" : "border-white/[.08] bg-white/[.025] hover:bg-white/[.06]"}`} style={difficulty === option.id ? { boxShadow: `inset 0 0 0 1px ${theme.accent}55` } : undefined}><span className="block text-sm" style={{ color: difficulty === option.id ? theme.accent : "#f6f0e8" }}>{option.label}</span><span className="mt-2 block text-[10px] leading-4 text-white/40">{option.detail}</span></button>)}
+              {difficultyOptions.map((option) => <button key={option.id} onClick={() => setDifficulty(option.id)} className={`rounded-xl border p-3 text-left transition ${difficulty === option.id ? "border-white/35 bg-white/[.09]" : "border-white/[.08] bg-white/[.025] hover:bg-white/[.06]"}`} style={difficulty === option.id ? { boxShadow: `inset 0 0 0 1px ${theme.accent}55` } : undefined}><span className="block text-sm" style={{ color: difficulty === option.id ? theme.accent : "#f6f0e8" }}>{option.label}</span><span className="mt-2 block text-[10px] leading-4 text-white/40">{option.detail}</span></button>)}
             </div>
             <div className="mb-3 mt-7 flex items-end justify-between"><p className="text-[9px] tracking-[.2em] text-white/40">GAME MODE</p><span className="text-[9px] tracking-widest text-white/30">SESSION LENGTH</span></div>
             <div className="grid gap-2">
