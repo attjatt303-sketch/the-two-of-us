@@ -26,7 +26,7 @@ This is the approved sourcing shortlist for the shared world. Prefer CC0 assets 
 
 ## Integrated city landmark assets
 
-The following CC0 PBR GLBs are now bundled under `public/models/city-pbr/` and used by the City Explorer hub as streamed landmark models: hotel, restaurant, office tower, public library, hospital, shopping mall and luxury home. These are the detailed/PBR variants from Kayque Rotondo and Cláudia Dias Roxinol's Low-Poly City Kit. They include procedural PBR textures and more geometric detail than the base pack. Provenance and the CC0 1.0 licence are preserved in `public/models/city-pbr/ASSET-CREDITS.md` and `CC0-LICENSE.txt`.
+The following CC0 PBR GLBs are now bundled under `public/models/city-pbr/` and used by the City Explorer hub as streamed landmark models: hotel, restaurant, office tower, public library, hospital, shopping mall, luxury home and park, plus PBR street lamps, benches, bus stops, golden-ipe trees and parked cars. These are the detailed/PBR variants from Kayque Rotondo and Cláudia Dias Roxinol's Low-Poly City Kit. They include procedural PBR textures and more geometric detail than the base pack. Provenance and the CC0 1.0 licence are preserved in `public/models/city-pbr/ASSET-CREDITS.md` and `CC0-LICENSE.txt`.
 
 This is a meaningful move from generated box-only landmarks toward authored GLB assets, but the current pack is still stylised and should not be described as photorealistic AAA. The next asset pass should source higher-fidelity licensed modular façades, vehicles, vegetation, street furniture and character outfits, with LODs and texture compression before expanding the streamed world.
 
