@@ -1,1 +1,1 @@
-export { default } from "./world/page";
+export { default } from "./city-explore/page";

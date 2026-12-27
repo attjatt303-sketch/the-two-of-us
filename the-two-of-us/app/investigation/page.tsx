@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 import { createClient } from "../../utils/supabase/client";
 import { useRoomMultiplayer } from "../../hooks/useRoomMultiplayer";
 import { useSharedGameState } from "../../hooks/useSharedGameState";
+import { getSurfaceMaps } from "../../lib/world/surface-materials";
 
 type Clue = { id?: string; title: string; detail: string; byUser?: string; createdAt?: string };
 type Choice = { title: string; description: string; reaction: string; clue?: Clue; points: number };
@@ -119,23 +120,12 @@ function InvestigatorAvatar({character,moving}:{character:"man"|"woman";moving:R
  </group>;
 }
 function Station(){
- const concreteMaps=useMemo(()=>{
-  const size=256, data=new Uint8Array(size*size*4);
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-   const i=(y*size+x)*4;
-   const n=128+Math.floor((Math.random()-.5)*58)+Math.floor(Math.sin(x*.17+y*.11)*8);
-   data[i]=n;data[i+1]=n;data[i+2]=n;data[i+3]=255;
-  }
-  const tex=new THREE.DataTexture(data,size,size,THREE.RGBAFormat);
-  tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(10,8);tex.colorSpace=THREE.SRGBColorSpace;tex.needsUpdate=true;
-  const rough=tex.clone();rough.colorSpace=THREE.NoColorSpace;rough.needsUpdate=true;
-  return {color:tex,rough};
- },[]);
+ const concreteMaps=useMemo(()=>getSurfaceMaps("concrete"),[]);
  return <group>
   {/* Large continuous platform and track bed */}
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.22,0]} receiveShadow>
    <planeGeometry args={[60,50]}/>
-   <meshPhysicalMaterial color="#353a3f" map={concreteMaps.color} roughnessMap={concreteMaps.rough} bumpMap={concreteMaps.rough} bumpScale={.055} roughness={.42} metalness={.12} clearcoat={.58} clearcoatRoughness={.24}/>
+   <meshPhysicalMaterial color="#353a3f" map={concreteMaps.color} roughnessMap={concreteMaps.roughness} bumpMap={concreteMaps.bump} bumpScale={.09} roughness={.82} metalness={.06} clearcoat={.16} clearcoatRoughness={.42}/>
   </mesh>
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.205,0]} receiveShadow>
    <planeGeometry args={[60,50]}/>
