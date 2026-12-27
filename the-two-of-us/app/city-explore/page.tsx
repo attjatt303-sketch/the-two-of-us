@@ -314,6 +314,40 @@ function VelvetLoungeModel(){
   <mesh position={[0,.05,7.3]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[2.5,3.2,48]}/><meshBasicMaterial color={rose} transparent opacity={.65} toneMapped={false}/></mesh>
  </group>;
 }
+function DistrictPathway({p}:{p:(typeof places)[number]}){
+ const angle=Math.atan2(p.x,p.z),start=14.5,end=72.5,length=end-start,mid=(start+end)/2;
+ const purpose:Record<string,string>={love:"ROMANTIC EXPERIENCES",bollywood:"MUSIC · DANCE · PERFORMANCE",heroes:"MARVEL HEROES · TRIVIA",knowledge:"WORLD KNOWLEDGE · QUIZZES",cinema:"MOVIES · BOLLYWOOD · FILM GAMES",velvet:"AFTER DARK · COUPLES GAMES",home:"DESIGN · BUILD · DECORATE",mystery:"CO-OP MYSTERY · INVESTIGATIONS",arcade:"ARCADE · COMPETITIVE GAMES",couplequiz:"COUPLE CHALLENGES · DATE NIGHT"};
+ return <group rotation={[0,angle,0]}>
+  <group position={[0,0,mid]}>
+   <mesh position={[0,-.31,0]} receiveShadow><boxGeometry args={[6.2,.24,length]}/><meshStandardMaterial color="#111c25" roughness={.94}/></mesh>
+   <mesh position={[0,-.175,0]}><boxGeometry args={[5.5,.08,length-.2]}/><meshStandardMaterial color="#71818a" roughness={.88}/></mesh>
+   <mesh position={[-2.78,-.12,0]}><boxGeometry args={[.12,.12,length]}/><meshStandardMaterial color={p.c} emissive={p.c} emissiveIntensity={.3}/></mesh>
+   <mesh position={[2.78,-.12,0]}><boxGeometry args={[.12,.12,length]}/><meshStandardMaterial color={p.c} emissive={p.c} emissiveIntensity={.3}/></mesh>
+   {Array.from({length:9},(_,i)=><mesh key={i} position={[0,-.125,-length/2+4+i*5.8]}><boxGeometry args={[.18,.025,2.1]}/><meshStandardMaterial color="#e7e2d4" roughness={.8}/></mesh>)}
+  </group>
+  <group position={[0,0,mid-7]}>
+   {[-3.25,3.25].map(x=><mesh key={x} position={[x,1.65,0]}><cylinderGeometry args={[.12,.16,3.3,8]}/><meshStandardMaterial color="#293943" metalness={.45}/></mesh>)}
+   <mesh position={[0,3.25,0]}><boxGeometry args={[7.2,1.55,.22]}/><meshStandardMaterial color="#101c25" metalness={.25} roughness={.45}/></mesh>
+   <mesh position={[0,3.25,.14]}><boxGeometry args={[6.95,1.3,.035]}/><meshStandardMaterial color={p.c} roughness={.8}/></mesh>
+   <Text position={[0,3.52,.18]} fontSize={.48} maxWidth={6.5} textAlign="center" anchorX="center" color="#111c25">{p.name.toUpperCase()}</Text>
+   <Text position={[0,3.08,.18]} fontSize={.22} maxWidth={6.5} textAlign="center" anchorX="center" color="#172630">{purpose[p.id]}</Text>
+   <Text position={[0,3.52,-.18]} rotation={[0,Math.PI,0]} fontSize={.48} maxWidth={6.5} textAlign="center" anchorX="center" color="#111c25">{p.name.toUpperCase()}</Text>
+   <Text position={[0,3.08,-.18]} rotation={[0,Math.PI,0]} fontSize={.22} maxWidth={6.5} textAlign="center" anchorX="center" color="#172630">{purpose[p.id]}</Text>
+  </group>
+  <mesh position={[0,.02,end-1]}><boxGeometry args={[5.8,.045,1.3]}/><meshBasicMaterial color={p.c} toneMapped={false}/></mesh>
+ </group>;
+}
+function CentralPlaza(){
+ return <group>
+  <mesh position={[0,-.28,0]}><cylinderGeometry args={[15,.15,0.32,64]}/><meshStandardMaterial color="#35434b" roughness={.88}/></mesh>
+  <mesh position={[0,-.105,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[11.8,12.2,64]}/><meshBasicMaterial color="#d5c8ae"/></mesh>
+  <mesh position={[0,-.08,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[8.8,9.0,64]}/><meshBasicMaterial color="#7e9aa0"/></mesh>
+  <mesh position={[0,.05,0]}><cylinderGeometry args={[2.2,2.4,.25,32]}/><meshStandardMaterial color="#657e87" metalness={.3} roughness={.35}/></mesh>
+  <mesh position={[0,.32,0]}><cylinderGeometry args={[1.15,1.3,.35,32]}/><meshStandardMaterial color="#a8c4c6" metalness={.5} roughness={.22}/></mesh>
+  <mesh position={[0,.53,0]}><sphereGeometry args={[.22,16,12]}/><meshStandardMaterial color="#d7edf1" emissive="#9acbd8" emissiveIntensity={.4}/></mesh>
+  <Text position={[0,2.2,0]} fontSize={.72} color="#f5f0e6" outlineWidth={.035} outlineColor="#18252d" anchorX="center">THE COMMONS</Text>
+ </group>;
+}
 function DistrictPlatform({p}:{p:(typeof places)[number]}){
  return <group position={[p.x,0,p.z]}>
   <mesh position={[0,-.22,0]} receiveShadow><cylinderGeometry args={[14,14,.42,48]}/><meshStandardMaterial color="#202b34" roughness={.9}/></mesh>
@@ -372,7 +406,7 @@ function CityWorld({room,userId,slot,body,onNear,onEnter,onTelemetry,navigationT
   if(remote.current&&remotePlayer){remote.current.position.lerp(new THREE.Vector3(...remotePlayer.position),1-Math.exp(-d*8));remote.current.rotation.y=remotePlayer.rotation;}
  });
  return <><color attach="background" args={["#a9c2cb"]}/><fog attach="fog" args={["#a9c2cb",118,245]}/><Sky distance={450000} sunPosition={[95,28,80]} inclination={.49} azimuth={.22} turbidity={7.5} rayleigh={2.4} mieCoefficient={.004} mieDirectionalG={.82}/><ambientLight intensity={.42}/><hemisphereLight args={["#dcebf4","#263a31",1.05]}/><directionalLight position={[-45,90,35]} intensity={2.65} color="#fff0d8" castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-camera-left={-90} shadow-camera-right={90} shadow-camera-top={90} shadow-camera-bottom={-90} shadow-bias={-0.00012}/><directionalLight position={[65,32,-70]} intensity={.48} color="#9ec7e4"/><mesh rotation={[-Math.PI/2,0,0]} position={[0,-.5,0]}><planeGeometry args={[280,280]}/><meshStandardMaterial color="#29343b" roughness={0.94}/></mesh>
- {places.map(p=><Fragment key={p.id}><DistrictPlatform p={p}/><DistrictBeacon p={p} active={navigationTarget===p.id}/><DestinationSignage p={p}/></Fragment>)}
+ <CentralPlaza/>{places.map(p=><Fragment key={p.id}><DistrictPathway p={p}/><DistrictPlatform p={p}/><DistrictBeacon p={p} active={navigationTarget===p.id}/><DestinationSignage p={p}/></Fragment>)}
  
  {places.filter(p=>!cityAssets.some(a=>a.id===p.id)&&p.id!=="velvet").map(p=><CityDistrict key={p.id} p={p}/>)}<VelvetLoungeModel/>{cityAssets.map(asset=><StreamedCityAsset key={asset.id} url={asset.url} position={asset.position} scale={asset.scale} rotation={asset.rotation}/>)}
  <group ref={avatar}><Avatar body={body} moving={moving} running={running}/><mesh position={[0,.04,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.72,.94,40]}/><meshBasicMaterial color="#62e6f1" toneMapped={false}/></mesh><Text position={[0,3.35,0]} rotation={[0,Math.PI,0]} fontSize={.34} color="#c8fbff" outlineWidth={.04} outlineColor="#08212a">YOU</Text></group>{remotePlayer&&<group ref={remote}><Avatar body={remotePlayer.character} moving={remotePlayer.moving}/><mesh position={[0,.04,0]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.72,.94,40]}/><meshBasicMaterial color="#f3c56e"/></mesh><Text position={[0,3.35,0]} rotation={[0,Math.PI,0]} fontSize={.32} color="#ffe2a2" outlineWidth={.04} outlineColor="#2a1d0b">PARTNER</Text></group>}
