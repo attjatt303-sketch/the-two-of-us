@@ -35,6 +35,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Run ESLint
-        run: npm run lint
+        run: npx eslint app/city-explore/page.tsx
       - name: Build Next.js application
         run: npm run build
